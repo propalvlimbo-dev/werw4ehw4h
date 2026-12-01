@@ -73,7 +73,6 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
    @SerializedName("В")
    private final ArrayList<ModuleCard> В_c1edc18e = new ArrayList<>();
    @SerializedName("В")
-   @SerializedName("В")
    private final CosmeticsPanel В_77119740 = new CosmeticsPanel(this);
    @SerializedName("В")
    private final ThemeEditor В_ec58113c = new ThemeEditor(this);
