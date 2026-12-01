@@ -3,9 +3,9 @@
 #  Node.js-слушатель шлёт сюда события TikTok по TCP, а этот
 #  файл решает, что из этого происходит в игре.
 #
-#  Действие (action) бывает трёх типов:
-#    - type: command    -> value: "любая команда консоли"
-#    - type: drop_tnt    -> визуально красивая падающая зажжённая бомба
+#  Действие (action) бывает четырёх типов:
+#    - type: command     -> value: "любая команда консоли"
+#    - type: drop_tnt     -> визуально красивая падающая зажжённая мини-ракета
 #                          (текстуру/модель задаёт текстур-пак сервера),
 #                          которая реально падает на цель, ПРИЗЕМЛЯЕТСЯ и
 #                          ещё немного лежит и шипит, прежде чем взорваться
@@ -13,37 +13,63 @@
 #                            power       — сила взрыва (ванильный TNT ~4.0)
 #                            height      — с какой высоты падает (блоков)
 #                            fuseTicks   — запас времени НА ПОЛЁТ (подстраховка,
-#                                          если бомба вдруг никогда не коснётся
+#                                          если ракета вдруг никогда не коснётся
 #                                          земли — улетит в воду/пустоту и т.п.)
-#                            groundTicks — сколько тиков бомба лежит и шипит
+#                            groundTicks — сколько тиков ракета лежит и шипит
 #                                          на земле ПОСЛЕ приземления, прежде
 #                                          чем взорваться (20 тиков = 1 сек)
 #                            spread      — случайный разброс по X/Z при спавне
 #                            fire        — поджигать ли после взрыва
 #                            at          — random_player | all_players
-#                            label       — ник, который светится над бомбой
+#                            label       — ник, который светится над ракетой
 #                                          (по умолчанию "%player%")
-#    - type: explode     -> мгновенный взрыв без видимого падения (для
-#                          дополнительных эффектов типа мега-взрыва)
+#    - type: mega_rocket  -> ОТДЕЛЬНАЯ огромная ракета с СОБСТВЕННОЙ 3D-моделью
+#                          (не похожа на обычную мини-ракету), взрывается сразу
+#                          при ударе о землю. Поля те же (кроме fuseTicks/groundTicks
+#                          — их нет, взрыв мгновенный при касании земли).
+#    - type: explode      -> мгновенный взрыв без видимого падения (для
+#                          дополнительных эффектов)
 # ============================================================
 
 # Версия схемы конфига — НЕ ТРОГАТЬ руками. При обновлении плагина
 # устаревший config.yml автоматически бэкапится и заменяется новым,
-# чтобы новые правила (например groundTicks) всегда применялись после
-# замены .jar, без ручного удаления файла.
-configVersion: 3
+# чтобы новые правила всегда применялись после замены .jar, без
+# ручного удаления файла.
+configVersion: 4
 
 bridge:
   # порт, на котором плагин ждёт подключение от Node.js-слушателя
   port: 7700
-  # максимум действий (взрывов/бомб/команд) за один игровой тик —
-  # защита от лагов при шквале лайков/подарков
-  actionsPerTick: 2
+  # максимум действий (взрывов/ракет/команд) за один игровой тик —
+  # защита от лагов при шквале лайков/подарков/сообщений чата
+  actionsPerTick: 3
 
 # -------------------- ЛАЙКИ --------------------
-# можно задать сколько угодно порогов, они считаются независимо
 likes:
   enabled: true
+
+  # Одноразовая МЕГА-награда за ОБЩИЙ итог лайков за весь текущий эфир
+  # (поле total от TikTok) — срабатывает один раз, когда общий счётчик
+  # лайков в стриме впервые достигнет threshold. Если стрим начнётся заново
+  # (счётчик лайков сбросится), сработает заново.
+  megaMilestone:
+    enabled: true
+    threshold: 10000
+    actions:
+      - type: mega_rocket
+        power: 24.0
+        height: 35
+        spread: 4.0
+        fire: false
+        at: random_player
+        label: "%player%"
+      - type: command
+        value: 'playsound minecraft:entity.wither.spawn master @a'
+      - type: command
+        value: 'title @a title {"text":"10 000 ЛАЙКОВ — МЕГА-РАКЕТА!","color":"gold","bold":true}'
+
+  # можно задать сколько угодно дополнительных повторяющихся порогов,
+  # они считаются независимо от мега-награды выше
   tiers:
     - threshold: 100
       actions:
@@ -56,60 +82,46 @@ likes:
           fire: false
           at: random_player
 
-    - threshold: 10000
-      actions:
-        # "дождь" из нескольких падающих бомб разом — мега-эффект
-        - type: drop_tnt
-          power: 14.0
-          height: 20
-          fuseTicks: 200
-          groundTicks: 60
-          spread: 3.0
-          fire: false
-          at: random_player
-        - type: drop_tnt
-          power: 14.0
-          height: 22
-          fuseTicks: 200
-          groundTicks: 65
-          spread: 3.0
-          fire: false
-          at: random_player
-        - type: drop_tnt
-          power: 14.0
-          height: 18
-          fuseTicks: 200
-          groundTicks: 55
-          spread: 3.0
-          fire: false
-          at: random_player
-        - type: command
-          value: 'playsound minecraft:entity.wither.spawn master @a'
-        - type: command
-          value: 'title @a title {"text":"МЕГА-ВЗРЫВ!","color":"gold","bold":true}'
-
 # -------------------- ЧАТ --------------------
 chat:
   enabled: true
-  cooldownSeconds: 1
+
+  # ЛЮБОЕ сообщение в чате спавнит мини-ракету (кулдаун — персонально
+  # на каждого зрителя, чтобы один флудер не закидал всё бомбами).
+  anyMessage:
+    enabled: true
+    cooldownSeconds: 2
+    actions:
+      - type: drop_tnt
+        power: 2.0        # мини — слабее ванильного TNT (4.0)
+        height: 8          # ниже падает — быстрее и не так драматично
+        fuseTicks: 200
+        groundTicks: 25    # всего ~1.25 сек шипит перед взрывом
+        spread: 0.5
+        fire: false
+        at: random_player
+
+  # необязательные ключевые слова — доп. усиленный эффект ПОВЕРХ обычной
+  # мини-ракеты выше, если конкретное слово встретилось в сообщении
+  cooldownSeconds: 3
   keywords:
     "тнт":
       actions:
         - type: drop_tnt
-          power: 6.0
+          power: 7.0
           height: 15
           fuseTicks: 200
-          groundTicks: 50
+          groundTicks: 45
           spread: 1.0
           fire: false
           at: random_player
     "tnt":
       actions:
         - type: drop_tnt
-          power: 6.0
+          power: 7.0
           height: 15
           fuseTicks: 200
-          groundTicks: 50
+          groundTicks: 45
           spread: 1.0
           fire: false
           at: random_player
@@ -121,7 +133,7 @@ gifts:
   onlyOnStreakEnd: true
   rules:
     rose:
-      # x1 роза = 3 падающие бомбы
+      # x1 роза = 3 падающие ракеты
       maxRepeat: 30
       actions:
         - type: drop_tnt
@@ -149,7 +161,7 @@ gifts:
           fire: false
           at: random_player
   default:
-    # любой подарок от 10 монет = 31 падающая бомба
+    # любой подарок от 10 монет = 31 падающая ракета
     minCoinsForDefault: 10
     repeatCount: 31
     maxRepeat: 60

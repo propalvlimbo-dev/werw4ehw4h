@@ -17,6 +17,10 @@ public class RuleEngine {
     private final FileConfiguration cfg;
     private final Map<Integer, Double> likeAccumulators = new HashMap<>();
     private final Map<String, Long> chatCooldowns = new HashMap<>();
+    /** Уже сработала ли "мега" награда за общий итог лайков в ТЕКУЩЕМ эфире. */
+    private boolean megaLikesFired = false;
+    /** Последний увиденный общий итог лайков — нужен, чтобы понять, что начался НОВЫЙ эфир (итог сбросился). */
+    private double lastSeenLikeTotal = 0;
 
     public RuleEngine(FileConfiguration cfg) {
         this.cfg = cfg;
@@ -29,6 +33,33 @@ public class RuleEngine {
         }
 
         double delta = asDouble(event.get("count"), 0);
+        String player = asString(event.get("player"), "viewer");
+        double total = asDouble(event.get("total"), 0);
+
+        // TikTok присылает ОБЩИЙ итог лайков за эфир в поле total. Если он вдруг
+        // стал МЕНЬШЕ, чем был — значит начался новый эфир (счётчик сбросился),
+        // и мега-награду можно выдать заново.
+        if (total < lastSeenLikeTotal) {
+            megaLikesFired = false;
+        }
+        lastSeenLikeTotal = total;
+
+        // -------- одноразовая "мега" награда за ОБЩИЙ итог лайков за эфир --------
+        ConfigurationSection mega = cfg.getConfigurationSection("likes.megaMilestone");
+        if (mega != null && mega.getBoolean("enabled", true) && !megaLikesFired) {
+            double threshold = mega.getDouble("threshold", 10000);
+            if (threshold > 0 && total >= threshold) {
+                megaLikesFired = true;
+                List<Action> actions = Action.listFromRaw(mega.getList("actions"));
+                Map<String, String> vars = Map.of(
+                        "player", player,
+                        "count", String.valueOf((long) threshold),
+                        "total", String.valueOf((long) total)
+                );
+                out.addAll(renderAll(actions, vars));
+            }
+        }
+
         if (delta <= 0) {
             return out;
         }
@@ -37,9 +68,6 @@ public class RuleEngine {
         if (tiers == null) {
             return out;
         }
-
-        String player = asString(event.get("player"), "viewer");
-        double total = asDouble(event.get("total"), 0);
 
         for (Object rawTier : tiers) {
             if (!(rawTier instanceof Map<?, ?> rawMap)) {
@@ -83,30 +111,44 @@ public class RuleEngine {
             return out;
         }
 
-        String text = asString(event.get("text"), "").toLowerCase();
+        String rawText = asString(event.get("text"), "");
+        String text = rawText.toLowerCase();
         String player = asString(event.get("player"), "viewer");
-        long cooldownMs = (long) (cfg.getDouble("chat.cooldownSeconds", 1.0) * 1000);
         long now = System.currentTimeMillis();
+        Map<String, String> vars = Map.of("player", player, "message", rawText);
 
-        ConfigurationSection keywords = cfg.getConfigurationSection("chat.keywords");
-        if (keywords == null) {
-            return out;
+        // -------- ЛЮБОЕ сообщение в чате -> мини-тротил (кулдаун персонально на игрока) --------
+        ConfigurationSection any = cfg.getConfigurationSection("chat.anyMessage");
+        if (any != null && any.getBoolean("enabled", true) && !rawText.isBlank()) {
+            long anyCooldownMs = (long) (any.getDouble("cooldownSeconds", 2.0) * 1000);
+            String cooldownKey = "any:" + player;
+            long last = chatCooldowns.getOrDefault(cooldownKey, 0L);
+            if (now - last >= anyCooldownMs) {
+                chatCooldowns.put(cooldownKey, now);
+                List<Action> actions = Action.listFromRaw(any.getList("actions"));
+                out.addAll(renderAll(actions, vars));
+            }
         }
 
-        for (String keyword : keywords.getKeys(false)) {
-            String kw = keyword.toLowerCase();
-            if (!text.contains(kw)) {
-                continue;
-            }
-            long last = chatCooldowns.getOrDefault(kw, 0L);
-            if (now - last < cooldownMs) {
-                continue;
-            }
-            chatCooldowns.put(kw, now);
+        // -------- доп. ключевые слова — можно задать особые усиленные эффекты --------
+        ConfigurationSection keywords = cfg.getConfigurationSection("chat.keywords");
+        if (keywords != null) {
+            long cooldownMs = (long) (cfg.getDouble("chat.cooldownSeconds", 1.0) * 1000);
+            for (String keyword : keywords.getKeys(false)) {
+                String kw = keyword.toLowerCase();
+                if (!text.contains(kw)) {
+                    continue;
+                }
+                String cooldownKey = "kw:" + kw;
+                long last = chatCooldowns.getOrDefault(cooldownKey, 0L);
+                if (now - last < cooldownMs) {
+                    continue;
+                }
+                chatCooldowns.put(cooldownKey, now);
 
-            List<Action> actions = Action.listFromRaw(keywords.getList(keyword + ".actions"));
-            Map<String, String> vars = Map.of("player", player, "message", asString(event.get("text"), ""));
-            out.addAll(renderAll(actions, vars));
+                List<Action> actions = Action.listFromRaw(keywords.getList(keyword + ".actions"));
+                out.addAll(renderAll(actions, vars));
+            }
         }
         return out;
     }

@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  */
 public class Action {
 
-    public enum Type { COMMAND, EXPLODE, DROP_TNT }
+    public enum Type { COMMAND, EXPLODE, DROP_TNT, MEGA_ROCKET }
 
     private static final Pattern RAND_PATTERN = Pattern.compile("\\{rand:(-?\\d+):(-?\\d+)\\}");
 
@@ -63,6 +63,16 @@ public class Action {
         return new Action(Type.DROP_TNT, null, power, fire, true, at, height, fuseTicks, spread, label, groundTicks);
     }
 
+    /**
+     * Отдельная ОГРОМНАЯ падающая ракета с собственной 3D-моделью (не похожей
+     * на обычную мини-ракету) — для мега-награды за общий итог лайков.
+     * Взрывается сразу при ударе о землю.
+     */
+    public static Action megaRocket(double power, boolean fire, String at, double height, double spread,
+                                     String label) {
+        return new Action(Type.MEGA_ROCKET, null, power, fire, true, at, height, 0, spread, label, 0);
+    }
+
     /** Разбирает список actions из YAML-конфига (List<Map> или список строк). */
     @SuppressWarnings("unchecked")
     public static List<Action> listFromRaw(Object raw) {
@@ -96,6 +106,14 @@ public class Action {
                     // groundTicks — сколько шипит уже ЛЁЖА на земле перед взрывом
                     int groundTicks = (int) toDouble(map.get("groundTicks"), 50.0);
                     actions.add(Action.dropTnt(power, fire, at, height, fuseTicks, spread, label, groundTicks));
+                } else if ("mega_rocket".equalsIgnoreCase(type) || "mega".equalsIgnoreCase(type)) {
+                    double power = toDouble(map.get("power"), 20.0);
+                    boolean fire = toBoolean(map.get("fire"), false);
+                    String at = map.get("at") == null ? "random_player" : String.valueOf(map.get("at"));
+                    double height = toDouble(map.get("height"), 30.0);
+                    double spread = toDouble(map.get("spread"), 3.0);
+                    String label = map.get("label") == null ? "%player%" : String.valueOf(map.get("label"));
+                    actions.add(Action.megaRocket(power, fire, at, height, spread, label));
                 } else {
                     String value = String.valueOf(map.getOrDefault("value", ""));
                     actions.add(Action.command(value));
@@ -112,6 +130,12 @@ public class Action {
                 return this;
             }
             return Action.dropTnt(power, fire, at, height, fuseTicks, spread, substituteVars(label, vars), groundTicks);
+        }
+        if (type == Type.MEGA_ROCKET) {
+            if (label == null) {
+                return this;
+            }
+            return Action.megaRocket(power, fire, at, height, spread, substituteVars(label, vars));
         }
         if (type != Type.COMMAND || command == null) {
             return this;
