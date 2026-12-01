@@ -158,6 +158,46 @@ def make_bottom_texture():
     return img
 
 
+def make_rope_texture():
+    """Сплошная текстура для объёмных верёвочных обвязок (выступают над кубом)."""
+    img = Image.new("RGB", (SIZE, SIZE), ROPE)
+    draw = ImageDraw.Draw(img)
+    for y in range(SIZE):
+        for x in range(SIZE):
+            shade = ROPE if (x + y) % 5 < 3 else ROPE_DARK
+            draw.point((x, y), fill=shade)
+    draw.rectangle([0, 0, SIZE - 1, SIZE - 1], outline=ROPE_DARK)
+    return img
+
+
+def make_fuse_texture():
+    """Текстура для торчащего объёмного фитиля: верхняя половина — яркая искра
+    (используется для верхней грани), нижняя половина — серый шнур (для боковых
+    граней). UV 0-16 всегда соответствует всему файлу, поэтому верх/низ можно
+    адресовать отдельными UV-прямоугольниками одной текстуры."""
+    img = Image.new("RGB", (SIZE, SIZE), FUSE_GREY)
+    draw = ImageDraw.Draw(img)
+
+    # нижняя половина — серый перекрученный шнур
+    cord_top = SIZE // 2
+    for y in range(cord_top, SIZE):
+        for x in range(SIZE):
+            shade = FUSE_GREY if (x + y) % 6 < 3 else lerp(FUSE_GREY, (60, 58, 56), 1.0)
+            draw.point((x, y), fill=shade)
+
+    # верхняя половина — яркая искра/пламя
+    draw.rectangle([0, 0, SIZE - 1, cord_top - 1], fill=lerp(SPARK_OUTER, (120, 40, 0), 0.6))
+    cx, cy = SIZE // 2, cord_top // 2
+    draw.ellipse([cx - 14, cy - 12, cx + 14, cy + 12], fill=SPARK_OUTER)
+    draw.ellipse([cx - 8, cy - 7, cx + 8, cy + 7], fill=SPARK_INNER)
+    for ang in range(0, 360, 30):
+        dx = round(16 * math.cos(math.radians(ang)))
+        dy = round(13 * math.sin(math.radians(ang)))
+        draw.line([(cx, cy), (cx + dx, cy + dy)], fill=SPARK_OUTER, width=1)
+
+    return img
+
+
 side = make_side_texture()
 side.save(os.path.join(OUT_DIR, "tnt_side.png"))
 
@@ -166,5 +206,11 @@ top.save(os.path.join(OUT_DIR, "tnt_top.png"))
 
 bottom = make_bottom_texture()
 bottom.save(os.path.join(OUT_DIR, "tnt_bottom.png"))
+
+rope = make_rope_texture()
+rope.save(os.path.join(OUT_DIR, "tnt_rope.png"))
+
+fuse = make_fuse_texture()
+fuse.save(os.path.join(OUT_DIR, "tnt_fuse.png"))
 
 print("Saved textures to", OUT_DIR)

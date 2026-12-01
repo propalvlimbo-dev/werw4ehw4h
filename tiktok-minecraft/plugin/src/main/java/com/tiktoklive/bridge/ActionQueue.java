@@ -99,6 +99,10 @@ public class ActionQueue {
             tnt.setFuseTicks(Math.max(1, action.fuseTicks));
             tnt.setYield((float) action.power);
             tnt.setIsIncendiary(action.fire);
+            if (action.label != null && !action.label.isBlank()) {
+                tnt.setCustomName("§e§l" + action.label);
+                tnt.setCustomNameVisible(true);
+            }
         });
     }
 

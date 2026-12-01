@@ -26,9 +26,11 @@ public class Action {
     public final double height;
     public final int fuseTicks;
     public final double spread;
+    /** Шаблон ника, который будет написан над падающей шашкой (например "%player%"), или null. */
+    public final String label;
 
     private Action(Type type, String command, double power, boolean fire, boolean breakBlocks, String at,
-                    double height, int fuseTicks, double spread) {
+                    double height, int fuseTicks, double spread, String label) {
         this.type = type;
         this.command = command;
         this.power = power;
@@ -38,19 +40,21 @@ public class Action {
         this.height = height;
         this.fuseTicks = fuseTicks;
         this.spread = spread;
+        this.label = label;
     }
 
     public static Action command(String command) {
-        return new Action(Type.COMMAND, command, 0, false, false, null, 0, 0, 0);
+        return new Action(Type.COMMAND, command, 0, false, false, null, 0, 0, 0, null);
     }
 
     public static Action explode(double power, boolean fire, boolean breakBlocks, String at) {
-        return new Action(Type.EXPLODE, null, power, fire, breakBlocks, at, 0, 0, 0);
+        return new Action(Type.EXPLODE, null, power, fire, breakBlocks, at, 0, 0, 0, null);
     }
 
     /** Падающий зажжённый тротил (визуально красивый, с текстур-паком) с настраиваемой силой взрыва. */
-    public static Action dropTnt(double power, boolean fire, String at, double height, int fuseTicks, double spread) {
-        return new Action(Type.DROP_TNT, null, power, fire, true, at, height, fuseTicks, spread);
+    public static Action dropTnt(double power, boolean fire, String at, double height, int fuseTicks, double spread,
+                                  String label) {
+        return new Action(Type.DROP_TNT, null, power, fire, true, at, height, fuseTicks, spread, label);
     }
 
     /** Разбирает список actions из YAML-конфига (List<Map> или список строк). */
@@ -79,7 +83,9 @@ public class Action {
                     double height = toDouble(map.get("height"), 15.0);
                     int fuseTicks = (int) toDouble(map.get("fuseTicks"), 40.0);
                     double spread = toDouble(map.get("spread"), 1.0);
-                    actions.add(Action.dropTnt(power, fire, at, height, fuseTicks, spread));
+                    // по умолчанию над падающей шашкой пишется ник того, кто вызвал событие
+                    String label = map.get("label") == null ? "%player%" : String.valueOf(map.get("label"));
+                    actions.add(Action.dropTnt(power, fire, at, height, fuseTicks, spread, label));
                 } else {
                     String value = String.valueOf(map.getOrDefault("value", ""));
                     actions.add(Action.command(value));
@@ -89,8 +95,14 @@ public class Action {
         return actions;
     }
 
-    /** Подставляет %player%, %count% и т.д., а также {rand:min:max} в команду. */
+    /** Подставляет %player%, %count% и т.д., а также {rand:min:max} в команду или в label шашки. */
     public Action render(Map<String, String> vars) {
+        if (type == Type.DROP_TNT) {
+            if (label == null) {
+                return this;
+            }
+            return Action.dropTnt(power, fire, at, height, fuseTicks, spread, substituteVars(label, vars));
+        }
         if (type != Type.COMMAND || command == null) {
             return this;
         }
@@ -105,15 +117,19 @@ public class Action {
             m.appendReplacement(sb, String.valueOf(value));
         }
         m.appendTail(sb);
-        String rendered = sb.toString();
-
-        for (Map.Entry<String, String> entry : vars.entrySet()) {
-            rendered = rendered.replace("%" + entry.getKey() + "%", entry.getValue());
-        }
+        String rendered = substituteVars(sb.toString(), vars);
         if (rendered.startsWith("/")) {
             rendered = rendered.substring(1);
         }
         return Action.command(rendered);
+    }
+
+    private static String substituteVars(String text, Map<String, String> vars) {
+        String result = text;
+        for (Map.Entry<String, String> entry : vars.entrySet()) {
+            result = result.replace("%" + entry.getKey() + "%", entry.getValue());
+        }
+        return result;
     }
 
     private static double toDouble(Object o, double def) {
