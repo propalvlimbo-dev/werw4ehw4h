@@ -19,8 +19,48 @@ const connection = new TikTokLiveConnection(config.tiktok.username, {
   signApiKey: config.tiktok.signApiKey || undefined,
 });
 
+// tiktok-live-connector 2.5.0 перешёл на "сырые" protobuf-поля — многие
+// названия полей поменялись по сравнению со старыми версиями библиотеки.
+// Эти хелперы понимают ОБА варианта (новый и старый), чтобы код не ломался
+// снова при следующем обновлении зависимости.
 function playerOf(data) {
-  return data.user?.uniqueId || data.uniqueId || data.user?.nickname || data.nickname || "viewer";
+  return (
+    data.user?.displayId || // новое имя (2.5.0+)
+    data.user?.uniqueId || // старое имя
+    data.uniqueId ||
+    data.user?.nickname ||
+    data.nickname ||
+    "viewer"
+  );
+}
+
+// В новой схеме текст сообщения чата лежит в "content", а не в "comment"
+function chatTextOf(data) {
+  return data.content ?? data.comment ?? "";
+}
+
+// В новой схеме подарок лежит в "gift" (name/type/diamondCount), а не в
+// "giftDetails" (giftName/giftType)
+function giftOf(data) {
+  const gift = data.gift || data.giftDetails || {};
+  return {
+    name: gift.name || gift.giftName || data.giftName || "",
+    type: toNumber(gift.type ?? gift.giftType ?? data.giftType, 0),
+    diamondCount: toNumber(gift.diamondCount ?? data.diamondCount, 0),
+  };
+}
+
+function toNumber(value, def = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : def;
+}
+
+function toBool(value, def) {
+  if (value === undefined || value === null || value === "") return def;
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0;
+  if (typeof value === "string") return value === "true" || value === "1";
+  return def;
 }
 
 // ----------------------------------------------------------------
@@ -36,32 +76,32 @@ function setupPluginMode() {
   bridge.connect();
 
   connection.on(WebcastEvent.LIKE, (data) => {
-    bridge.send({
-      type: "like",
-      count: data.likeCount,
-      total: data.totalLikeCount,
-      player: playerOf(data),
-    });
+    const count = toNumber(data.count ?? data.likeCount, 0);
+    const total = toNumber(data.total ?? data.totalLikeCount, 0);
+    console.log(`👍 ${playerOf(data)}: +${count} лайков (всего ${total})`);
+    bridge.send({ type: "like", count, total, player: playerOf(data) });
   });
 
   connection.on(WebcastEvent.GIFT, (data) => {
+    const gift = giftOf(data);
+    const repeatCount = toNumber(data.repeatCount, 1);
+    const repeatEnd = toBool(data.repeatEnd, true);
+    console.log(`🎁 ${playerOf(data)}: "${gift.name}" x${repeatCount} (конец стрика: ${repeatEnd})`);
     bridge.send({
       type: "gift",
-      name: data.giftDetails?.giftName || data.giftName || "",
-      repeatCount: data.repeatCount,
-      repeatEnd: data.repeatEnd ?? true,
-      giftType: data.giftDetails?.giftType ?? data.giftType ?? 0,
-      diamondCount: data.giftDetails?.diamondCount ?? data.diamondCount ?? 0,
+      name: gift.name,
+      repeatCount,
+      repeatEnd,
+      giftType: gift.type,
+      diamondCount: gift.diamondCount,
       player: playerOf(data),
     });
   });
 
   connection.on(WebcastEvent.CHAT, (data) => {
-    bridge.send({
-      type: "chat",
-      text: data.comment || "",
-      player: playerOf(data),
-    });
+    const text = chatTextOf(data);
+    console.log(`💬 ${playerOf(data)}: ${text}`);
+    bridge.send({ type: "chat", text, player: playerOf(data) });
   });
 
   connection.on(WebcastEvent.FOLLOW, (data) => {
@@ -103,20 +143,31 @@ function setupRconMode() {
     }
   }
 
-  connection.on(WebcastEvent.LIKE, (data) => push(rules.handleLike({ ...data, uniqueId: playerOf(data) })));
-  connection.on(WebcastEvent.GIFT, (data) =>
+  connection.on(WebcastEvent.LIKE, (data) =>
+    push(
+      rules.handleLike({
+        ...data,
+        likeCount: toNumber(data.count ?? data.likeCount, 0),
+        totalLikeCount: toNumber(data.total ?? data.totalLikeCount, 0),
+        uniqueId: playerOf(data),
+      })
+    )
+  );
+  connection.on(WebcastEvent.GIFT, (data) => {
+    const gift = giftOf(data);
     push(
       rules.handleGift({
         ...data,
         uniqueId: playerOf(data),
-        giftName: data.giftDetails?.giftName || data.giftName,
-        giftType: data.giftDetails?.giftType ?? data.giftType,
-        diamondCount: data.giftDetails?.diamondCount ?? data.diamondCount,
+        giftName: gift.name,
+        giftType: gift.type,
+        diamondCount: gift.diamondCount,
+        repeatEnd: toBool(data.repeatEnd, true),
       })
-    )
-  );
+    );
+  });
   connection.on(WebcastEvent.CHAT, (data) =>
-    push(rules.handleChat({ comment: data.comment, uniqueId: playerOf(data) }))
+    push(rules.handleChat({ comment: chatTextOf(data), uniqueId: playerOf(data) }))
   );
   connection.on(WebcastEvent.FOLLOW, (data) => push(rules.handleFollow({ uniqueId: playerOf(data) })));
   connection.on(WebcastEvent.SHARE, (data) => push(rules.handleShare({ uniqueId: playerOf(data) })));
