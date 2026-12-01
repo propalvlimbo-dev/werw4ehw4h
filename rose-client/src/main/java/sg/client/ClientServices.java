@@ -88,7 +88,6 @@ public class ClientServices {
       this.soundPadManager = new SoundPadManager();
       this.unhookFiles = new RoseUnhookFiles();
       this.configManager = new ConfigurationManager(this.themes, this.soundPadManager);
-      this.modules.getInventorySort().З(this.configManager.getInventoryPresetConfig()::savePresets);
       this.proxyManager = new ProxyManager();
    }
 
