@@ -28,9 +28,14 @@ public class Action {
     public final double spread;
     /** Шаблон ника, который будет написан над падающей шашкой (например "%player%"), или null. */
     public final String label;
+    /**
+     * Сколько тиков бомба ещё шипит, ЛЕЖА на земле, после того как коснулась
+     * её (не считая время падения). Это и есть "подождать перед взрывом".
+     */
+    public final int groundTicks;
 
     private Action(Type type, String command, double power, boolean fire, boolean breakBlocks, String at,
-                    double height, int fuseTicks, double spread, String label) {
+                    double height, int fuseTicks, double spread, String label, int groundTicks) {
         this.type = type;
         this.command = command;
         this.power = power;
@@ -41,20 +46,21 @@ public class Action {
         this.fuseTicks = fuseTicks;
         this.spread = spread;
         this.label = label;
+        this.groundTicks = groundTicks;
     }
 
     public static Action command(String command) {
-        return new Action(Type.COMMAND, command, 0, false, false, null, 0, 0, 0, null);
+        return new Action(Type.COMMAND, command, 0, false, false, null, 0, 0, 0, null, 0);
     }
 
     public static Action explode(double power, boolean fire, boolean breakBlocks, String at) {
-        return new Action(Type.EXPLODE, null, power, fire, breakBlocks, at, 0, 0, 0, null);
+        return new Action(Type.EXPLODE, null, power, fire, breakBlocks, at, 0, 0, 0, null, 0);
     }
 
     /** Падающий зажжённый тротил (визуально красивый, с текстур-паком) с настраиваемой силой взрыва. */
     public static Action dropTnt(double power, boolean fire, String at, double height, int fuseTicks, double spread,
-                                  String label) {
-        return new Action(Type.DROP_TNT, null, power, fire, true, at, height, fuseTicks, spread, label);
+                                  String label, int groundTicks) {
+        return new Action(Type.DROP_TNT, null, power, fire, true, at, height, fuseTicks, spread, label, groundTicks);
     }
 
     /** Разбирает список actions из YAML-конфига (List<Map> или список строк). */
@@ -81,11 +87,15 @@ public class Action {
                     boolean fire = toBoolean(map.get("fire"), false);
                     String at = map.get("at") == null ? "random_player" : String.valueOf(map.get("at"));
                     double height = toDouble(map.get("height"), 15.0);
-                    int fuseTicks = (int) toDouble(map.get("fuseTicks"), 40.0);
+                    // fuseTicks — запас на время ПОЛЁТА (подстраховка на случай, если бомба
+                    // никогда не коснётся земли, например улетит в воду/лаву/пустоту)
+                    int fuseTicks = (int) toDouble(map.get("fuseTicks"), 200.0);
                     double spread = toDouble(map.get("spread"), 1.0);
                     // по умолчанию над падающей шашкой пишется ник того, кто вызвал событие
                     String label = map.get("label") == null ? "%player%" : String.valueOf(map.get("label"));
-                    actions.add(Action.dropTnt(power, fire, at, height, fuseTicks, spread, label));
+                    // groundTicks — сколько шипит уже ЛЁЖА на земле перед взрывом
+                    int groundTicks = (int) toDouble(map.get("groundTicks"), 50.0);
+                    actions.add(Action.dropTnt(power, fire, at, height, fuseTicks, spread, label, groundTicks));
                 } else {
                     String value = String.valueOf(map.getOrDefault("value", ""));
                     actions.add(Action.command(value));
@@ -101,7 +111,7 @@ public class Action {
             if (label == null) {
                 return this;
             }
-            return Action.dropTnt(power, fire, at, height, fuseTicks, spread, substituteVars(label, vars));
+            return Action.dropTnt(power, fire, at, height, fuseTicks, spread, substituteVars(label, vars), groundTicks);
         }
         if (type != Type.COMMAND || command == null) {
             return this;

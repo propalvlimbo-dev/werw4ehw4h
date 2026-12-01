@@ -1,65 +1,49 @@
 {
-  "__comment": "Полноценная 3D-модель 'шашки динамита' TikTokBridge: основной куб с текстурами + объёмные верёвочные обвязки (выступают на 1px над поверхностью) + торчащий вверх зигзагом фитиль со светящейся искрой на конце. Эта же модель используется движком и для падающей зажжённой TNTPrimed-сущности (ванильный рендерер летящего тротила рисует блок-модель 'block/tnt').",
+  "__comment": "Полноценная 3D-модель 'круглой бомбы' TikTokBridge: силуэт шара собран из трёх слоёв кубов (узкий нижний полюс -> широкий 'экватор' -> узкий верхний полюс, слои слегка перекрываются по высоте, чтобы не было щелей/мерцания граней) + торчащий вверх зигзагом фитиль со светящейся искрой на конце. Эта же модель используется движком и для падающей зажжённой TNTPrimed-сущности (ванильный рендерер летящей бомбы рисует блок-модель 'block/tnt').",
   "ambientocclusion": true,
   "textures": {
     "particle": "minecraft:block/tnt_side",
     "side": "minecraft:block/tnt_side",
     "top": "minecraft:block/tnt_top",
     "bottom": "minecraft:block/tnt_bottom",
-    "rope": "minecraft:block/tnt_rope",
     "fuse": "minecraft:block/tnt_fuse"
   },
   "elements": [
     {
-      "__comment": "основное тело шашки",
-      "from": [0, 0, 0],
-      "to": [16, 16, 16],
+      "__comment": "нижний полюс сферы (узкий)",
+      "from": [3, 0, 3],
+      "to": [13, 3.5, 13],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#side"},
+        "north": {"uv": [0, 12.5, 16, 16], "texture": "#side"},
+        "south": {"uv": [0, 12.5, 16, 16], "texture": "#side"},
+        "east":  {"uv": [0, 12.5, 16, 16], "texture": "#side"},
+        "west":  {"uv": [0, 12.5, 16, 16], "texture": "#side"},
+        "down":  {"uv": [0, 0, 16, 16], "texture": "#bottom"}
+      }
+    },
+    {
+      "__comment": "экватор сферы (широкий) — основное тело бомбы",
+      "from": [0, 3, 0],
+      "to": [16, 13.5, 16],
+      "faces": {
+        "north": {"uv": [0, 2.5, 16, 13], "texture": "#side"},
+        "south": {"uv": [0, 2.5, 16, 13], "texture": "#side"},
+        "east":  {"uv": [0, 2.5, 16, 13], "texture": "#side"},
+        "west":  {"uv": [0, 2.5, 16, 13], "texture": "#side"},
         "up":    {"uv": [0, 0, 16, 16], "texture": "#top"},
         "down":  {"uv": [0, 0, 16, 16], "texture": "#bottom"}
       }
     },
     {
-      "__comment": "нижняя верёвочная обвязка — выступает над поверхностью",
-      "from": [-1, 2, -1],
-      "to": [17, 4, 17],
+      "__comment": "верхний полюс сферы (узкий), сюда крепится фитиль",
+      "from": [3, 13, 3],
+      "to": [13, 16, 13],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#rope"}
-      }
-    },
-    {
-      "__comment": "средняя верёвочная обвязка",
-      "from": [-1, 7, -1],
-      "to": [17, 9, 17],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#rope"}
-      }
-    },
-    {
-      "__comment": "верхняя верёвочная обвязка",
-      "from": [-1, 12, -1],
-      "to": [17, 14, 17],
-      "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "east":  {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "west":  {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#rope"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#rope"}
+        "north": {"uv": [0, 0, 16, 3.5], "texture": "#side"},
+        "south": {"uv": [0, 0, 16, 3.5], "texture": "#side"},
+        "east":  {"uv": [0, 0, 16, 3.5], "texture": "#side"},
+        "west":  {"uv": [0, 0, 16, 3.5], "texture": "#side"},
+        "up":    {"uv": [0, 0, 16, 16], "texture": "#top"}
       }
     },
     {

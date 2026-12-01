@@ -16,7 +16,7 @@ public class TikTokBridgePlugin extends JavaPlugin {
      * конфиг автоматически обновится до нового при следующем запуске (старый
      * файл не теряется, а переименовывается в .backup-*).
      */
-    private static final int CURRENT_CONFIG_VERSION = 2;
+    private static final int CURRENT_CONFIG_VERSION = 3;
 
     private BridgeServer bridgeServer;
     private Thread bridgeThread;

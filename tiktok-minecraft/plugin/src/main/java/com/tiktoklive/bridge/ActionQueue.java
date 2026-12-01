@@ -82,9 +82,12 @@ public class ActionQueue {
 
     /**
      * Спавнит настоящую зажжённую тротиловую шашку над целью — она физически
-     * падает (гравитация включена, как у ванильного динамита) и взрывается
-     * с настраиваемой силой (Yield), когда прогорает фитиль. Внешний вид
-     * меняется текстур-паком сервера, без изменений в самом плагине.
+     * падает (гравитация включена, как у ванильного динамита). fuseTicks при
+     * спавне — это запас НА ПОЛЁТ (подстраховка, вдруг бомба никогда не
+     * коснётся земли). Как только она физически приземлится, отдельный
+     * наблюдатель перезаписывает фитиль на groundTicks — ровно столько она
+     * ещё шипит и лежит на земле, прежде чем взорваться с настраиваемой
+     * силой (Yield). Внешний вид меняется текстур-паком сервера.
      */
     private void spawnFallingTnt(Location target, Action action) {
         World world = target.getWorld();
@@ -95,15 +98,37 @@ public class ActionQueue {
         double offsetZ = (random.nextDouble() * 2 - 1) * action.spread;
         Location spawnLoc = target.clone().add(offsetX, action.height, offsetZ);
 
-        world.spawn(spawnLoc, TNTPrimed.class, tnt -> {
-            tnt.setFuseTicks(Math.max(1, action.fuseTicks));
-            tnt.setYield((float) action.power);
-            tnt.setIsIncendiary(action.fire);
+        TNTPrimed tnt = world.spawn(spawnLoc, TNTPrimed.class, entity -> {
+            entity.setFuseTicks(Math.max(1, action.fuseTicks));
+            entity.setYield((float) action.power);
+            entity.setIsIncendiary(action.fire);
             if (action.label != null && !action.label.isBlank()) {
-                tnt.setCustomName("§e§l" + action.label);
-                tnt.setCustomNameVisible(true);
+                entity.setCustomName("§e§l" + action.label);
+                entity.setCustomNameVisible(true);
             }
         });
+
+        watchForLanding(tnt, action.groundTicks);
+    }
+
+    /**
+     * Раз в тик проверяет, коснулась ли падающая бомба земли (isOnGround()).
+     * Как только это случилось — один раз выставляет короткий фитиль
+     * (groundTicks), чтобы бомба ещё немного "полежала и пошипела" перед
+     * взрывом, независимо от того, с какой высоты и как долго она падала.
+     */
+    private void watchForLanding(TNTPrimed tnt, int groundTicks) {
+        BukkitTask[] holder = new BukkitTask[1];
+        holder[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (!tnt.isValid() || tnt.isDead()) {
+                holder[0].cancel();
+                return;
+            }
+            if (tnt.isOnGround()) {
+                tnt.setFuseTicks(Math.max(1, groundTicks));
+                holder[0].cancel();
+            }
+        }, 1L, 1L);
     }
 
     private List<Location> resolveTargets(String at) {

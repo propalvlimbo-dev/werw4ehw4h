@@ -5,30 +5,38 @@
 #
 #  Действие (action) бывает трёх типов:
 #    - type: command    -> value: "любая команда консоли"
-#    - type: drop_tnt    -> визуально красивая падающая зажжённая шашка
-#                          тротила (текстуру задаёт текстур-пак сервера),
-#                          которая реально падает на цель и взрывается
+#    - type: drop_tnt    -> визуально красивая падающая зажжённая бомба
+#                          (текстуру/модель задаёт текстур-пак сервера),
+#                          которая реально падает на цель, ПРИЗЕМЛЯЕТСЯ и
+#                          ещё немного лежит и шипит, прежде чем взорваться
 #                          с НАСТРАИВАЕМОЙ силой (не ограничена ванильным TNT):
-#                            power     — сила взрыва (ванильный TNT ~4.0)
-#                            height    — с какой высоты падает (блоков)
-#                            fuseTicks — через сколько тиков взорвётся (20 = 1 сек)
-#                            spread    — случайный разброс по X/Z при спавне
-#                            fire      — поджигать ли после взрыва
-#                            at        — random_player | all_players
+#                            power       — сила взрыва (ванильный TNT ~4.0)
+#                            height      — с какой высоты падает (блоков)
+#                            fuseTicks   — запас времени НА ПОЛЁТ (подстраховка,
+#                                          если бомба вдруг никогда не коснётся
+#                                          земли — улетит в воду/пустоту и т.п.)
+#                            groundTicks — сколько тиков бомба лежит и шипит
+#                                          на земле ПОСЛЕ приземления, прежде
+#                                          чем взорваться (20 тиков = 1 сек)
+#                            spread      — случайный разброс по X/Z при спавне
+#                            fire        — поджигать ли после взрыва
+#                            at          — random_player | all_players
+#                            label       — ник, который светится над бомбой
+#                                          (по умолчанию "%player%")
 #    - type: explode     -> мгновенный взрыв без видимого падения (для
 #                          дополнительных эффектов типа мега-взрыва)
 # ============================================================
 
 # Версия схемы конфига — НЕ ТРОГАТЬ руками. При обновлении плагина
 # устаревший config.yml автоматически бэкапится и заменяется новым,
-# чтобы новые правила (например drop_tnt) всегда применялись после
+# чтобы новые правила (например groundTicks) всегда применялись после
 # замены .jar, без ручного удаления файла.
-configVersion: 2
+configVersion: 3
 
 bridge:
   # порт, на котором плагин ждёт подключение от Node.js-слушателя
   port: 7700
-  # максимум действий (взрывов/тротила/команд) за один игровой тик —
+  # максимум действий (взрывов/бомб/команд) за один игровой тик —
   # защита от лагов при шквале лайков/подарков
   actionsPerTick: 2
 
@@ -42,32 +50,36 @@ likes:
         - type: drop_tnt
           power: 6.0        # ~1.5x сильнее ванильного TNT (4.0)
           height: 15
-          fuseTicks: 40     # 2 секунды падения/ожидания перед взрывом
+          fuseTicks: 200    # страховка на время полёта
+          groundTicks: 50   # ещё 2.5 сек шипит на земле перед взрывом
           spread: 1.0
           fire: false
           at: random_player
 
     - threshold: 10000
       actions:
-        # "дождь" из нескольких падающих шашек разом — мега-эффект
+        # "дождь" из нескольких падающих бомб разом — мега-эффект
         - type: drop_tnt
           power: 14.0
           height: 20
-          fuseTicks: 50
+          fuseTicks: 200
+          groundTicks: 60
           spread: 3.0
           fire: false
           at: random_player
         - type: drop_tnt
           power: 14.0
           height: 22
-          fuseTicks: 55
+          fuseTicks: 200
+          groundTicks: 65
           spread: 3.0
           fire: false
           at: random_player
         - type: drop_tnt
           power: 14.0
           height: 18
-          fuseTicks: 45
+          fuseTicks: 200
+          groundTicks: 55
           spread: 3.0
           fire: false
           at: random_player
@@ -86,7 +98,8 @@ chat:
         - type: drop_tnt
           power: 6.0
           height: 15
-          fuseTicks: 40
+          fuseTicks: 200
+          groundTicks: 50
           spread: 1.0
           fire: false
           at: random_player
@@ -95,7 +108,8 @@ chat:
         - type: drop_tnt
           power: 6.0
           height: 15
-          fuseTicks: 40
+          fuseTicks: 200
+          groundTicks: 50
           spread: 1.0
           fire: false
           at: random_player
@@ -107,32 +121,35 @@ gifts:
   onlyOnStreakEnd: true
   rules:
     rose:
-      # x1 роза = 3 падающие шашки
+      # x1 роза = 3 падающие бомбы
       maxRepeat: 30
       actions:
         - type: drop_tnt
           power: 5.0
           height: 15
-          fuseTicks: 35
+          fuseTicks: 200
+          groundTicks: 45
           spread: 1.5
           fire: false
           at: random_player
         - type: drop_tnt
           power: 5.0
           height: 16
-          fuseTicks: 38
+          fuseTicks: 200
+          groundTicks: 48
           spread: 1.5
           fire: false
           at: random_player
         - type: drop_tnt
           power: 5.0
           height: 17
-          fuseTicks: 41
+          fuseTicks: 200
+          groundTicks: 51
           spread: 1.5
           fire: false
           at: random_player
   default:
-    # любой подарок от 10 монет = 31 падающая шашка
+    # любой подарок от 10 монет = 31 падающая бомба
     minCoinsForDefault: 10
     repeatCount: 31
     maxRepeat: 60
@@ -140,7 +157,8 @@ gifts:
       - type: drop_tnt
         power: 4.0
         height: 14
-        fuseTicks: 30
+        fuseTicks: 200
+        groundTicks: 40
         spread: 2.5
         fire: false
         at: random_player
