@@ -1,7 +1,7 @@
 package sg.gui.cosmetics;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 
 /**
  * Контроллер GTA-камеры для меню косметики:
@@ -24,9 +24,9 @@ public final class CosmeticsCameraController {
 
     public static void enter() {
         active = true;
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            targetYaw = mc.player.getYaw() + 180.0F;
+            targetYaw = mc.player.getYRot() + 180.0F;
             currentYaw = targetYaw;
         }
         focusBody();
@@ -49,9 +49,9 @@ public final class CosmeticsCameraController {
 
     /** Вид со спины/сбоку (крылья, рюкзаки, хвосты). */
     public static void focusBack() {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            targetYaw = mc.player.getYaw() + 25.0F;
+            targetYaw = mc.player.getYRot() + 25.0F;
         }
         targetPitch = 12.0F;
         targetDistance = 2.8F;
@@ -69,23 +69,23 @@ public final class CosmeticsCameraController {
     public static void onMouseDrag(double deltaX, double deltaY) {
         if (!active) return;
         targetYaw += (float) deltaX * 0.45F;
-        targetPitch = MathHelper.clamp(targetPitch + (float) deltaY * 0.35F, -35.0F, 65.0F);
+        targetPitch = Mth.clamp(targetPitch + (float) deltaY * 0.35F, -35.0F, 65.0F);
     }
 
     /** Зум колёсиком мыши. */
     public static void onMouseScroll(double amount) {
         if (!active) return;
-        targetDistance = MathHelper.clamp(targetDistance - (float) amount * 0.25F, 1.3F, 5.5F);
+        targetDistance = Mth.clamp(targetDistance - (float) amount * 0.25F, 1.3F, 5.5F);
     }
 
     /** Плавная интерполяция каждый кадр (вызывать в рендере камеры). */
     public static void tick(float delta) {
         if (!active) return;
-        float speed = MathHelper.clamp(delta * 0.18F, 0.01F, 1.0F);
-        currentYaw = MathHelper.lerpAngleDegrees(speed, currentYaw, targetYaw);
-        currentPitch = MathHelper.lerp(speed, currentPitch, targetPitch);
-        currentDistance = MathHelper.lerp(speed, currentDistance, targetDistance);
-        currentOffsetY = MathHelper.lerp(speed, currentOffsetY, targetOffsetY);
+        float speed = Mth.clamp(delta * 0.18F, 0.01F, 1.0F);
+        currentYaw = Mth.rotLerp(speed, currentYaw, targetYaw);
+        currentPitch = Mth.lerp(speed, currentPitch, targetPitch);
+        currentDistance = Mth.lerp(speed, currentDistance, targetDistance);
+        currentOffsetY = Mth.lerp(speed, currentOffsetY, targetOffsetY);
     }
 
     public static float getYaw() { return currentYaw; }
