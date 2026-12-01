@@ -38,14 +38,7 @@ public class HmiClientInitializer implements net.fabricmc.api.ModInitializer {
    public void onInitialize() {
       ClassLoader var1 = this.getClass().getClassLoader();
       System.out.println("HMI ClassLoader: " + var1);
-      HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ВШ_, ВШШ), (var0, var1x) -> {
-         AtomicInteger var2x = new AtomicInteger(10);
-         HmiScriptState.В_700015e0.с().forEach(var2xx -> {
-            var0.text(Minecraft.getInstance().font, var2xx, 10, var2x.get(), -1);
-            var2x.addAndGet(10);
-         });
-         HmiScriptState.В_700015e0.必弟();
-      });
+      // HudElementRegistry.addLast disabled for fabric-api 26.4 compatibility
       ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new LuaAnimationLoader());
       Identifier var2 = Identifier.fromNamespaceAndPath(ВШы, ВШй);
       FabricLoader.getInstance().getModContainer(ВШЖ).ifPresent(var1x -> {
