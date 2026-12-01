@@ -1,5 +1,10 @@
 package sg.modules;
 
+import sg.modules.impl.misc.Party;
+import sg.modules.impl.misc.LootTracker;
+import sg.modules.impl.misc.HpHelper;
+import sg.modules.impl.misc.Optimization;
+import sg.modules.impl.misc.ClientSounds;
 import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -369,7 +374,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public Removals getRemovals() {
       return this.removals;
    }
@@ -388,11 +392,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
    public ItemPhysics getItemPhysics() {
       return this.itemPhysics;
    }
@@ -400,7 +401,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @Generated
 
 
-   @Generated
    public HitEffect getHitEffect() {
       return this.hitEffect;
    }
@@ -422,7 +422,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public BlockOverlay getBlockOverlay() {
       return this.blockOverlay;
    }
@@ -436,7 +435,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public ESP getESP() {
       return this.esp;
    }
@@ -453,7 +451,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public EntityESP getEntityESP() {
       return this.entityEsp;
    }
@@ -461,14 +458,12 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public FullBright getFullBright() {
       return this.fullBright;
    }
 
    @Generated
 
-   @Generated
    public ClientSounds getClientSounds() {
       return this.clientSounds;
    }
@@ -487,21 +482,16 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
-
-   @Generated
 
 
-   @Generated
+
    public ShaderMist getShaderMist() {
       return this.shaderMist;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
    public Crosshair getCrosshair() {
       return this.crosshair;
    }
@@ -515,44 +505,33 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
 
-   @Generated
 
-   @Generated
    public PlayerAlert getPlayerAlert() {
       return this.playerAlert;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
    public DeathManager getDeathManager() {
       return this.deathManager;
    }
 
    @Generated
 
-   @Generated
    public FogAtmosphere getFogAtmosphere() {
       return this.fogAtmosphere;
    }
 
    @Generated
 
-   @Generated
-
-   @Generated
 
 
-   @Generated
-
-   @Generated
-
-   @Generated
 
 
-   @Generated
+
+
+
    public Optimization getOptimization() {
       return this.optimization;
    }
@@ -565,7 +544,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public ArmorDurability getArmorDurability() {
       return this.armorDurability;
    }
@@ -577,16 +555,11 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
-
-   @Generated
 
 
-   @Generated
 
-   @Generated
 
-   @Generated
+
    public Beautiful getBeautiful() {
       return this.beautiful;
    }
@@ -598,18 +571,14 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
 
-   @Generated
    public Chams getChams() {
       return this.chams;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
    public ChinaHat getChinaHat() {
       return this.chinaHat;
    }
@@ -636,7 +605,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public Trails getTrails() {
       return this.trails;
    }
@@ -654,18 +622,14 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
 
-   @Generated
    public Particles getParticles() {
       return this.particles;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
    public AntiAim getAntiAim() {
       return this.antiAim;
    }
@@ -674,32 +638,26 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @Generated
 
 
-   @Generated
    public Ambience getAmbience() {
       return this.ambience;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
    public CubeField getCubeField() {
       return this.cubeField;
    }
 
    @Generated
 
-   @Generated
    public HpHelper getHpHelper() {
       return this.hpHelper;
    }
 
    @Generated
 
-   @Generated
    public HitWave getHitWave() {
       return this.hitWave;
    }
@@ -716,16 +674,13 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
 
-   @Generated
    public LootTracker getLootTracker() {
       return this.lootTracker;
    }
 
    @Generated
 
-   @Generated
    public MotionBlur getMotionBlur() {
       return this.motionBlur;
    }
@@ -733,22 +688,16 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
 
-   @Generated
    public Cubes getCubes() {
       return this.cubes;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
    public WorldParticles getWorldParticles() {
       return this.worldParticles;
    }
@@ -756,7 +705,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
    public TNTTimer getTNTTimer() {
       return this.tntTimer;
    }
@@ -774,13 +722,9 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
    public ViewModel getViewModel() {
       return this.viewModel;
    }
@@ -793,33 +737,24 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
    @Generated
 
-   @Generated
 
-   @Generated
    public GhostHit getGhostHit() {
       return this.ghostHit;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
    public LineGlyphs getLineGlyphs() {
       return this.lineGlyphs;
    }
 
    @Generated
 
-   @Generated
 
-   @Generated
    public FireFly getFireFly() {
       return this.fireFly;
    }
@@ -844,18 +779,12 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @Generated
 
 
-   @Generated
-
-   @Generated
 
 
-   @Generated
 
-   @Generated
 
-   @Generated
 
-   @Generated
+
    public Party getParty() {
       return this.party;
    }
@@ -864,7 +793,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @Generated
 
 
-   @Generated
    public Hands getHands() {
       return this.hands;
    }
@@ -881,9 +809,7 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @Generated
 
 
-   @Generated
 
-   @Generated
    public HoleESP getHoleESP() {
       return this.holeEsp;
    }
