@@ -368,9 +368,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public ClickPearl getClickPearl() {
-      return this.clickPearl;
-   }
 
    @Generated
    public Removals getRemovals() {
@@ -390,19 +387,10 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public IrcModule getIrcModule() {
-      return this.ircModule;
-   }
 
    @Generated
-   public NoFall getNoFall() {
-      return this.noFall;
-   }
 
    @Generated
-   public ElytraBooster getElytraBooster() {
-      return this.elytraBooster;
-   }
 
    @Generated
    public ItemPhysics getItemPhysics() {
@@ -410,9 +398,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public FastBreak getFastBreak() {
-      return this.fastBreak;
-   }
 
 
    @Generated
@@ -436,9 +421,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public ItemScroller getItemScroller() {
-      return this.itemScroller;
-   }
 
    @Generated
    public BlockOverlay getBlockOverlay() {
@@ -453,9 +435,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public TimerModule getTimerModule() {
-      return this.timerModule;
-   }
 
    @Generated
    public ESP getESP() {
@@ -473,9 +452,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public ElytraSwap getElytraSwap() {
-      return this.elytraSwap;
-   }
 
    @Generated
    public EntityESP getEntityESP() {
@@ -484,9 +460,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public AntiServerSwap getAntiServerSwap() {
-      return this.antiServerSwap;
-   }
 
    @Generated
    public FullBright getFullBright() {
@@ -494,9 +467,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public DiscordRPC getDiscordRPC() {
-      return this.discordRpc;
-   }
 
    @Generated
    public ClientSounds getClientSounds() {
@@ -516,19 +486,10 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public LongJump getLongJump() {
-      return this.longJump;
-   }
 
    @Generated
-   public AutoFish getAutoFish() {
-      return this.autoFish;
-   }
 
    @Generated
-   public AutoPotionSwap getAutoPotionSwap() {
-      return this.autoPotionSwap;
-   }
 
 
    @Generated
@@ -537,14 +498,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public AutoJoiner getAutoJoiner() {
-      return this.autoJoiner;
-   }
 
    @Generated
-   public AppleFarmer getAppleFarmer() {
-      return this.appleFarmer;
-   }
 
    @Generated
    public Crosshair getCrosshair() {
@@ -557,16 +512,10 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public GuiMove getGuiMove() {
-      return this.guiMove;
-   }
 
 
 
    @Generated
-   public TPLoot getTPLoot() {
-      return this.tpLoot;
-   }
 
    @Generated
    public PlayerAlert getPlayerAlert() {
@@ -574,14 +523,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public FreeCam getFreeCam() {
-      return this.freeCam;
-   }
 
    @Generated
-   public EcExploit getEcExploit() {
-      return this.ecExploit;
-   }
 
    @Generated
    public DeathManager getDeathManager() {
@@ -589,9 +532,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public KillMessage getKillMessage() {
-      return this.killMessage;
-   }
 
    @Generated
    public FogAtmosphere getFogAtmosphere() {
@@ -599,35 +539,17 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public AutoInventory getAutoInventory() {
-      return this.autoInventory;
-   }
 
    @Generated
-   public HeadSwap getHeadSwap() {
-      return this.headSwap;
-   }
 
    @Generated
-   public ClickFriend getClickFriend() {
-      return this.clickFriend;
-   }
 
 
    @Generated
-   public ElytraFly getElytraFly() {
-      return this.elytraFly;
-   }
 
    @Generated
-   public AutoEvent getAutoEvent() {
-      return this.autoEvent;
-   }
 
    @Generated
-   public PlayerEmotes getPlayerEmotes() {
-      return this.playerEmotes;
-   }
 
 
    @Generated
@@ -642,9 +564,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public GroundLoot getGroundLoot() {
-      return this.groundLoot;
-   }
 
    @Generated
    public ArmorDurability getArmorDurability() {
@@ -657,30 +576,15 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public FuntimeHelper getFuntimeHelper() {
-      return this.funtimeHelper;
-   }
 
    @Generated
-   public DragonFly getDragonFly() {
-      return this.dragonFly;
-   }
 
    @Generated
-   public TapeMouse getTapeMouse() {
-      return this.tapeMouse;
-   }
 
 
    @Generated
-   public AutoTool getAutoTool() {
-      return this.autoTool;
-   }
 
    @Generated
-   public NameProtect getNameProtect() {
-      return this.nameProtect;
-   }
 
    @Generated
    public Beautiful getBeautiful() {
@@ -693,14 +597,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public ScoreboardHealth getScoreboardHealth() {
-      return this.scoreboardHealth;
-   }
 
    @Generated
-   public TpBack getTpBack() {
-      return this.tpBack;
-   }
 
    @Generated
    public Chams getChams() {
@@ -708,14 +606,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public PearlBoost getPearlBoost() {
-      return this.pearlBoost;
-   }
 
    @Generated
-   public NoClip getNoClip() {
-      return this.noClip;
-   }
 
    @Generated
    public ChinaHat getChinaHat() {
@@ -743,9 +635,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public AutoLeave getAutoLeave() {
-      return this.autoLeave;
-   }
 
    @Generated
    public Trails getTrails() {
@@ -764,14 +653,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public AutoDuel getAutoDuel() {
-      return this.autoDuel;
-   }
 
    @Generated
-   public FunTime getFunTime() {
-      return this.funTime;
-   }
 
    @Generated
    public Particles getParticles() {
@@ -779,14 +662,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public ElytraMotion getElytraMotion() {
-      return this.elytraMotion;
-   }
 
    @Generated
-   public RPSpoofer getRPSpoofer() {
-      return this.rpSpoofer;
-   }
 
    @Generated
    public AntiAim getAntiAim() {
@@ -795,9 +672,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public TargetStrafe getTargetStrafe() {
-      return this.targetStrafe;
-   }
 
 
    @Generated
@@ -806,19 +680,10 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public NoSlow getNoSlow() {
-      return this.noSlow;
-   }
 
    @Generated
-   public Fly getFly() {
-      return this.fly;
-   }
 
    @Generated
-   public InventorySort getInventorySort() {
-      return this.inventorySort;
-   }
 
    @Generated
    public CubeField getCubeField() {
@@ -826,9 +691,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public NoWeb getNoWeb() {
-      return this.noWeb;
-   }
 
    @Generated
    public HpHelper getHpHelper() {
@@ -836,9 +698,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public HolyWorldHelper getHolyWorldHelper() {
-      return this.holyWorldHelper;
-   }
 
    @Generated
    public HitWave getHitWave() {
@@ -856,14 +715,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public OpenWalls getOpenWalls() {
-      return this.openWalls;
-   }
 
    @Generated
-   public NoDelay getNoDelay() {
-      return this.noDelay;
-   }
 
    @Generated
    public LootTracker getLootTracker() {
@@ -871,9 +724,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public WaterSpeed getWaterSpeed() {
-      return this.waterSpeed;
-   }
 
    @Generated
    public MotionBlur getMotionBlur() {
@@ -882,14 +732,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public AirJump getAirJump() {
-      return this.airJump;
-   }
 
    @Generated
-   public Speed getSpeed() {
-      return this.speed;
-   }
 
    @Generated
    public Cubes getCubes() {
@@ -897,24 +741,12 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public FakeLag getFakeLag() {
-      return this.fakeLag;
-   }
 
    @Generated
-   public KeyFinder getKeyFinder() {
-      return this.keyFinder;
-   }
 
    @Generated
-   public ChestStealer getChestStealer() {
-      return this.chestStealer;
-   }
 
    @Generated
-   public CreamyKeys getCreamyKeys() {
-      return this.creamyKeys;
-   }
 
    @Generated
    public WorldParticles getWorldParticles() {
@@ -923,9 +755,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public AutoContract getAutoContract() {
-      return this.autoContract;
-   }
 
    @Generated
    public TNTTimer getTNTTimer() {
@@ -944,24 +773,12 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public NoPush getNoPush() {
-      return this.noPush;
-   }
 
    @Generated
-   public RwHelper getRwHelper() {
-      return this.rwHelper;
-   }
 
    @Generated
-   public WindHop getWindHop() {
-      return this.windHop;
-   }
 
    @Generated
-   public PacketDebug getPacketDebug() {
-      return this.packetDebug;
-   }
 
    @Generated
    public ViewModel getViewModel() {
@@ -975,14 +792,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public KitHelper getKitHelper() {
-      return this.kitHelper;
-   }
 
    @Generated
-   public AutoRespawn getAutoRespawn() {
-      return this.autoRespawn;
-   }
 
    @Generated
    public GhostHit getGhostHit() {
@@ -990,29 +801,14 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public Strafe getStrafe() {
-      return this.strafe;
-   }
 
    @Generated
-   public AutoAccept getAutoAccept() {
-      return this.autoAccept;
-   }
 
    @Generated
-   public AutoSprint getAutoSprint() {
-      return this.autoSprint;
-   }
 
    @Generated
-   public BlockFly getBlockFly() {
-      return this.blockFly;
-   }
 
    @Generated
-   public Jesus getJesus() {
-      return this.jesus;
-   }
 
    @Generated
    public LineGlyphs getLineGlyphs() {
@@ -1020,14 +816,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public AutoBrewerBuilder getAutoBrewerBuilder() {
-      return this.autoBrewerBuilder;
-   }
 
    @Generated
-   public AhHelper getAhHelper() {
-      return this.ahHelper;
-   }
 
    @Generated
    public FireFly getFireFly() {
@@ -1052,36 +842,18 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public AutoWarden getAutoWarden() {
-      return this.autoWarden;
-   }
 
 
    @Generated
-   public UseTracker getUseTracker() {
-      return this.useTracker;
-   }
 
    @Generated
-   public PvpSafe getPvpSafe() {
-      return this.pvpSafe;
-   }
 
 
    @Generated
-   public AimingItems getAimingItems() {
-      return this.aimingItems;
-   }
 
    @Generated
-   public LeaveTracker getLeaveTracker() {
-      return this.leaveTracker;
-   }
 
    @Generated
-   public GrimGlide getGrimGlide() {
-      return this.grimGlide;
-   }
 
    @Generated
    public Party getParty() {
@@ -1090,9 +862,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
    @Generated
-   public AutoMessage getAutoMessage() {
-      return this.autoMessage;
-   }
 
 
    @Generated
@@ -1110,15 +879,9 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public FreeLook getFreeLook() {
-      return this.freeLook;
-   }
 
 
    @Generated
-   public MusicPlayer getMusicPlayer() {
-      return this.musicPlayer;
-   }
 
    @Generated
    public HoleESP getHoleESP() {
@@ -1126,33 +889,15 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    }
 
    @Generated
-   public RWFixer getRWFixer() {
-      return this.rwFixer;
-   }
 
 
    @Generated
-   public NoInteract getNoInteract() {
-      return this.noInteract;
-   }
 
    @Generated
-   public PotionSwap getPotionSwap() {
-      return this.potionSwap;
-   }
 
    @Generated
-   public NoWebController getNoWebController() {
-      return this.noWebController;
-   }
 
    @Generated
-   public Spider getSpider() {
-      return this.spider;
-   }
 
    @Generated
-   public AirStuck getAirStuck() {
-      return this.airStuck;
-   }
 }
