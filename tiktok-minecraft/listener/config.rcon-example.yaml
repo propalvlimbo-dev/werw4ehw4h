@@ -1,0 +1,97 @@
+# ============================================================
+#  TikTok -> Minecraft bridge — конфиг
+#  Редактируй этот файл, не трогая код в src/, чтобы настроить
+#  правила "событие TikTok -> команды в Minecraft".
+# ============================================================
+
+tiktok:
+  # ник стримера БЕЗ собаки, например из ссылки tiktok.com/@ivan -> "ivan"
+  username: "ivan_streamer"
+  # Необязательный ключ Euler Stream (https://www.eulerstream.com/),
+  # повышает лимиты и стабильность подключения. Можно оставить пустым.
+  signApiKey: ""
+
+minecraft:
+  rcon:
+    host: "127.0.0.1"
+    port: 25575
+    password: "CHANGE_ME"
+    # сколько раз пытаться переподключиться к RCON, если сервер временно недоступен
+    reconnectDelayMs: 5000
+
+# Ограничение скорости отправки команд в Minecraft, чтобы сервер не лёг
+# от резкого шквала лайков/подарков. Команды складываются в очередь
+# и "выливаются" с этой скоростью.
+rateLimit:
+  maxCommandsPerSecond: 8
+
+# -------------------- ПРАВИЛА --------------------
+
+# Сообщение "ТНТ" в чате -> мини-взрыв
+chat:
+  enabled: true
+  # ключевые слова ищутся без учёта регистра как отдельное вхождение
+  cooldownSeconds: 1
+  keywords:
+    "тнт":
+      commands:
+        - "summon minecraft:tnt ~ ~1 ~ {Fuse:30}"
+    "tnt":
+      commands:
+        - "summon minecraft:tnt ~ ~1 ~ {Fuse:30}"
+
+# Лайки: за каждые N лайков — взрыв. Срабатывает многократно,
+# если сразу прилетело много лайков (например, настучали 350 — сработает 3 раза).
+likes:
+  enabled: true
+  tiers:
+    - threshold: 100      # каждые 100 лайков
+      commands:
+        - "summon minecraft:tnt ~ ~1 ~ {Fuse:30}"
+    - threshold: 10000    # каждые 10 000 лайков — мега-взрыв (срабатывает дополнительно к обычному)
+      commands:
+        - "summon minecraft:tnt ~2 ~1 ~ {Fuse:10}"
+        - "summon minecraft:tnt ~-2 ~1 ~ {Fuse:10}"
+        - "summon minecraft:tnt ~ ~1 ~2 {Fuse:10}"
+        - "summon minecraft:tnt ~ ~1 ~-2 {Fuse:10}"
+        - "summon minecraft:tnt ~ ~5 ~ {Fuse:15}"
+        - "playsound minecraft:entity.wither.spawn master @a"
+        - "title @a title {\"text\":\"МЕГА-ВЗРЫВ!\",\"color\":\"gold\",\"bold\":true}"
+
+# Подарки TikTok. Название ищется без учёта регистра.
+# "default" срабатывает для любого подарка, который не найден в списке ниже по имени,
+# но стоит не меньше minCoinsForDefault монет.
+gifts:
+  enabled: true
+  # не учитывать "стрик" (повторные отправки одного подарка подряд) пока он не закончится
+  onlyOnStreakEnd: true
+  rules:
+    rose:
+      # x1 роза = 3 ТНТ
+      commands:
+        - "summon minecraft:tnt ~ ~1 ~ {Fuse:30}"
+        - "summon minecraft:tnt ~1 ~1 ~ {Fuse:30}"
+        - "summon minecraft:tnt ~-1 ~1 ~ {Fuse:30}"
+  default:
+    minCoinsForDefault: 10
+    # любой подарок от 10 монет = 31 ТНТ (спавнится облаком вокруг случайного игрока)
+    commands:
+      - "summon minecraft:tnt ~{rand:-3:3} ~{rand:0:4} ~{rand:-3:3} {Fuse:{rand:10:40}}"
+    # сколько раз повторить команды выше (т.е. даём 31 ТНТ одной строкой через repeatCount)
+    repeatCount: 31
+    # защитный предел, чтобы один супер-дорогой подарок не заспамил сервер тысячей TNT
+    maxRepeat: 60
+
+follow:
+  enabled: true
+  commands:
+    - "say §aСпасибо за подписку, %player%!"
+
+share:
+  enabled: false
+  commands: []
+
+subscribe:
+  enabled: true
+  commands:
+    - "say §bНовый саб: %player%! Добро пожаловать!"

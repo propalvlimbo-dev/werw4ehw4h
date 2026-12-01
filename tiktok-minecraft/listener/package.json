@@ -1,0 +1,16 @@
+{
+  "name": "tiktok-minecraft-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Слушает события TikTok LIVE (лайки, подарки, чат, фоллоу, сабы) и управляет Minecraft-сервером через RCON по настраиваемым правилам",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^2.5.0",
+    "rcon-client": "^4.2.5",
+    "js-yaml": "^4.1.0"
+  }
+}

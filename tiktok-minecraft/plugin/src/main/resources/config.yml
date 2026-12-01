@@ -1,0 +1,121 @@
+# ============================================================
+#  TikTokBridge — конфиг плагина.
+#  Node.js-слушатель шлёт сюда события TikTok по TCP, а этот
+#  файл решает, что из этого происходит в игре.
+#
+#  Действие (action) бывает двух типов:
+#    - type: command   -> value: "любая команда консоли"
+#    - type: explode   -> power/fire/breakBlocks/at — настоящий
+#                         взрыв через API Minecraft (НЕ ванильный TNT),
+#                         сила взрыва задаётся числом без ограничений
+#                         ванильной физики TNT.
+#
+#  at: random_player  — взрыв у случайного игрока
+#      all_players     — взрыв у каждого игрока на сервере
+# ============================================================
+
+bridge:
+  # порт, на котором плагин ждёт подключение от Node.js-слушателя
+  port: 7700
+  # максимум действий (взрывов/команд) за один игровой тик —
+  # защита от лагов при шквале лайков/подарков
+  actionsPerTick: 2
+
+# -------------------- ЛАЙКИ --------------------
+# можно задать сколько угодно порогов, они считаются независимо
+likes:
+  enabled: true
+  tiers:
+    - threshold: 100
+      actions:
+        - type: explode
+          power: 6.0        # ~1.5x сильнее ванильного TNT (4.0)
+          fire: false
+          breakBlocks: true
+          at: random_player
+
+    - threshold: 10000
+      actions:
+        - type: explode
+          power: 20.0       # мега-взрыв, большая воронка
+          fire: false
+          breakBlocks: true
+          at: random_player
+        - type: command
+          value: 'playsound minecraft:entity.wither.spawn master @a'
+        - type: command
+          value: 'title @a title {"text":"МЕГА-ВЗРЫВ!","color":"gold","bold":true}'
+
+# -------------------- ЧАТ --------------------
+chat:
+  enabled: true
+  cooldownSeconds: 1
+  keywords:
+    "тнт":
+      actions:
+        - type: explode
+          power: 6.0
+          fire: false
+          breakBlocks: true
+          at: random_player
+    "tnt":
+      actions:
+        - type: explode
+          power: 6.0
+          fire: false
+          breakBlocks: true
+          at: random_player
+
+# -------------------- ПОДАРКИ --------------------
+gifts:
+  enabled: true
+  # не учитывать "стрик" (повторные отправки подряд), пока он не закончится
+  onlyOnStreakEnd: true
+  rules:
+    rose:
+      # x1 роза = 3 взрыва (как "3 ТНТ")
+      maxRepeat: 30
+      actions:
+        - type: explode
+          power: 5.0
+          fire: false
+          breakBlocks: true
+          at: random_player
+        - type: explode
+          power: 5.0
+          fire: false
+          breakBlocks: true
+          at: random_player
+        - type: explode
+          power: 5.0
+          fire: false
+          breakBlocks: true
+          at: random_player
+  default:
+    # любой подарок от 10 монет = 31 взрыв (как "31 ТНТ")
+    minCoinsForDefault: 10
+    repeatCount: 31
+    maxRepeat: 60
+    actions:
+      - type: explode
+        power: 4.0
+        fire: false
+        breakBlocks: true
+        at: random_player
+
+# -------------------- ПРОЧЕЕ --------------------
+follow:
+  enabled: true
+  actions:
+    - type: command
+      value: 'say §aСпасибо за подписку, %player%!'
+
+share:
+  enabled: false
+  actions: []
+
+subscribe:
+  enabled: true
+  actions:
+    - type: command
+      value: 'say §bНовый саб: %player%! Добро пожаловать!'
