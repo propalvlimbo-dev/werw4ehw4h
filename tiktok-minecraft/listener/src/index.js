@@ -3,9 +3,19 @@ import { loadConfig } from "./config.js";
 import { PluginBridge } from "./plugin-bridge.js";
 import { RconQueue } from "./rcon-queue.js";
 import { RuleEngine } from "./rule-engine.js";
+import { OverlayServer } from "./overlay-server.js";
 
 const config = loadConfig(process.env.TIKTOK_MC_CONFIG);
 const mode = config.mode || "plugin";
+
+// Локальный веб-виджет для TikTok Live Studio / OBS (лайки/чат/подарки в
+// реальном времени) — работает НЕЗАВИСИМО от mode (plugin/rcon), поднимается
+// прямо тут же, на этом компьютере. См. overlay-server.js.
+const overlay = new OverlayServer({
+  enabled: config.overlay?.enabled ?? true,
+  port: config.overlay?.port ?? 3000,
+  megaLikesThreshold: config.overlay?.megaLikesThreshold ?? 10000,
+});
 
 if (config.tiktok.signApiKey) {
   SignConfig.apiKey = config.tiktok.signApiKey;
@@ -84,6 +94,7 @@ function setupPluginMode() {
     const total = toNumber(data.total ?? data.totalLikeCount, 0);
     console.log(`👍 ${playerOf(data)}: +${count} лайков (всего ${total})`);
     bridge.send({ type: "like", count, total, player: playerOf(data) });
+    overlay.onLike(count, total, playerOf(data));
   });
 
   connection.on(WebcastEvent.GIFT, (data) => {
@@ -100,28 +111,37 @@ function setupPluginMode() {
       diamondCount: gift.diamondCount,
       player: playerOf(data),
     });
+    if (repeatEnd) overlay.onGift(playerOf(data), gift.name, repeatCount);
   });
 
   connection.on(WebcastEvent.CHAT, (data) => {
     const text = chatTextOf(data);
     console.log(`💬 ${playerOf(data)}: ${text}`);
     bridge.send({ type: "chat", text, player: playerOf(data) });
+    overlay.onChat(playerOf(data), text);
   });
 
   connection.on(WebcastEvent.FOLLOW, (data) => {
     bridge.send({ type: "follow", player: playerOf(data) });
+    overlay.onFollow(playerOf(data));
   });
 
   connection.on(WebcastEvent.SHARE, (data) => {
     bridge.send({ type: "share", player: playerOf(data) });
+    overlay.onShare(playerOf(data));
   });
 
   // в некоторых версиях API фоллоу/репост дублируются через общее событие "social"
   connection.on(WebcastEvent.SOCIAL, (data) => {
     const action = (data.action || data.label || "").toLowerCase();
     const player = playerOf(data);
-    if (action.includes("follow")) bridge.send({ type: "follow", player });
-    else if (action.includes("share")) bridge.send({ type: "share", player });
+    if (action.includes("follow")) {
+      bridge.send({ type: "follow", player });
+      overlay.onFollow(player);
+    } else if (action.includes("share")) {
+      bridge.send({ type: "share", player });
+      overlay.onShare(player);
+    }
   });
 
   console.log(`  Режим:      plugin (TCP -> ${config.minecraft.plugin.host}:${config.minecraft.plugin.port})`);
@@ -147,18 +167,23 @@ function setupRconMode() {
     }
   }
 
-  connection.on(WebcastEvent.LIKE, (data) =>
+  connection.on(WebcastEvent.LIKE, (data) => {
+    const count = toNumber(data.count ?? data.likeCount, 0);
+    const total = toNumber(data.total ?? data.totalLikeCount, 0);
     push(
       rules.handleLike({
         ...data,
-        likeCount: toNumber(data.count ?? data.likeCount, 0),
-        totalLikeCount: toNumber(data.total ?? data.totalLikeCount, 0),
+        likeCount: count,
+        totalLikeCount: total,
         uniqueId: playerOf(data),
       })
-    )
-  );
+    );
+    overlay.onLike(count, total, playerOf(data));
+  });
   connection.on(WebcastEvent.GIFT, (data) => {
     const gift = giftOf(data);
+    const repeatCount = toNumber(data.repeatCount, 1);
+    const repeatEnd = toBool(data.repeatEnd, true);
     push(
       rules.handleGift({
         ...data,
@@ -166,20 +191,35 @@ function setupRconMode() {
         giftName: gift.name,
         giftType: gift.type,
         diamondCount: gift.diamondCount,
-        repeatEnd: toBool(data.repeatEnd, true),
+        repeatCount,
+        repeatEnd,
       })
     );
+    if (repeatEnd) overlay.onGift(playerOf(data), gift.name, repeatCount);
   });
-  connection.on(WebcastEvent.CHAT, (data) =>
-    push(rules.handleChat({ comment: chatTextOf(data), uniqueId: playerOf(data) }))
-  );
-  connection.on(WebcastEvent.FOLLOW, (data) => push(rules.handleFollow({ uniqueId: playerOf(data) })));
-  connection.on(WebcastEvent.SHARE, (data) => push(rules.handleShare({ uniqueId: playerOf(data) })));
+  connection.on(WebcastEvent.CHAT, (data) => {
+    const text = chatTextOf(data);
+    push(rules.handleChat({ comment: text, uniqueId: playerOf(data) }));
+    overlay.onChat(playerOf(data), text);
+  });
+  connection.on(WebcastEvent.FOLLOW, (data) => {
+    push(rules.handleFollow({ uniqueId: playerOf(data) }));
+    overlay.onFollow(playerOf(data));
+  });
+  connection.on(WebcastEvent.SHARE, (data) => {
+    push(rules.handleShare({ uniqueId: playerOf(data) }));
+    overlay.onShare(playerOf(data));
+  });
   connection.on(WebcastEvent.SOCIAL, (data) => {
     const action = (data.action || data.label || "").toLowerCase();
     const uniqueId = playerOf(data);
-    if (action.includes("follow")) push(rules.handleFollow({ uniqueId }));
-    else if (action.includes("share")) push(rules.handleShare({ uniqueId }));
+    if (action.includes("follow")) {
+      push(rules.handleFollow({ uniqueId }));
+      overlay.onFollow(uniqueId);
+    } else if (action.includes("share")) {
+      push(rules.handleShare({ uniqueId }));
+      overlay.onShare(uniqueId);
+    }
   });
 
   queue.start();
@@ -226,12 +266,15 @@ async function main() {
     throw new Error(`Неизвестный mode "${mode}" в config.yaml — используй "plugin" или "rcon".`);
   }
 
+  overlay.start();
+
   console.log("=".repeat(60));
   await connectLoop();
 }
 
 process.on("SIGINT", async () => {
   console.log("\nОстанавливаюсь...");
+  overlay.stop();
   await connection.disconnect().catch(() => {});
   process.exit(0);
 });
