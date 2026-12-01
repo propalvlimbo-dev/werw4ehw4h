@@ -23,13 +23,17 @@ const connection = new TikTokLiveConnection(config.tiktok.username, {
 // названия полей поменялись по сравнению со старыми версиями библиотеки.
 // Эти хелперы понимают ОБА варианта (новый и старый), чтобы код не ломался
 // снова при следующем обновлении зависимости.
+// На ракете/бомбе должен появляться ЧЕЛОВЕЧЕСКИЙ ник (отображаемое имя,
+// как в чате TikTok), а не технический @handle/id — поэтому nickname идёт
+// ПЕРВЫМ в приоритете, а @handle (displayId/uniqueId) — только как запасной
+// вариант, если у зрителя почему-то нет nickname.
 function playerOf(data) {
   return (
-    data.user?.displayId || // новое имя (2.5.0+)
-    data.user?.uniqueId || // старое имя
-    data.uniqueId ||
     data.user?.nickname ||
     data.nickname ||
+    data.user?.displayId || // новое имя @handle (2.5.0+)
+    data.user?.uniqueId || // старое имя @handle
+    data.uniqueId ||
     "viewer"
   );
 }

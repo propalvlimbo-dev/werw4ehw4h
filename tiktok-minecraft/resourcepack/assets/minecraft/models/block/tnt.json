@@ -1,72 +1,772 @@
 {
-  "__comment": "Полноценная 3D-модель 'круглой бомбы' TikTokBridge: силуэт шара собран из трёх слоёв кубов (узкий нижний полюс -> широкий 'экватор' -> узкий верхний полюс, слои слегка перекрываются по высоте, чтобы не было щелей/мерцания граней) + торчащий вверх зигзагом фитиль со светящейся искрой на конце. Эта же модель используется движком и для падающей зажжённой TNTPrimed-сущности (ванильный рендерер летящей бомбы рисует блок-модель 'block/tnt').",
+  "__comment": "Полноценная 3D-модель 'настоящей ракеты' TikTokBridge (мини-версия): сопло -> цилиндрический корпус с полосой -> плечи -> конический нос с остриём + 4 стабилизатора снизу. Эта же модель используется движком для падающей зажжённой TNTPrimed-сущности (ванильный рендерер летящей 'бомбы' всегда рисует модель 'block/tnt') — спавнится при КАЖДОМ сообщении в чате, лайк-порогах и подарках (ActionQueue.spawnFallingTnt).",
   "ambientocclusion": true,
   "textures": {
-    "particle": "minecraft:block/tnt_side",
-    "side": "minecraft:block/tnt_side",
-    "top": "minecraft:block/tnt_top",
-    "bottom": "minecraft:block/tnt_bottom",
-    "fuse": "minecraft:block/tnt_fuse"
+    "particle": "minecraft:block/rocket_body",
+    "body": "minecraft:block/rocket_body",
+    "nose": "minecraft:block/rocket_nose",
+    "fin": "minecraft:block/rocket_fin",
+    "nozzle": "minecraft:block/rocket_nozzle",
+    "ring": "minecraft:block/rocket_ring"
   },
   "elements": [
     {
-      "__comment": "нижний полюс сферы (узкий)",
-      "from": [3, 0, 3],
-      "to": [13, 3.5, 13],
+      "__comment": "сопло двигателя (снизу)",
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        1.5,
+        10
+      ],
       "faces": {
-        "north": {"uv": [0, 12.5, 16, 16], "texture": "#side"},
-        "south": {"uv": [0, 12.5, 16, 16], "texture": "#side"},
-        "east":  {"uv": [0, 12.5, 16, 16], "texture": "#side"},
-        "west":  {"uv": [0, 12.5, 16, 16], "texture": "#side"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#bottom"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nozzle"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nozzle"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nozzle"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nozzle"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nozzle"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nozzle"
+        }
       }
     },
     {
-      "__comment": "экватор сферы (широкий) — основное тело бомбы",
-      "from": [0, 3, 0],
-      "to": [16, 13.5, 16],
+      "__comment": "основной цилиндрический корпус",
+      "from": [
+        4,
+        1.5,
+        4
+      ],
+      "to": [
+        12,
+        11,
+        12
+      ],
       "faces": {
-        "north": {"uv": [0, 2.5, 16, 13], "texture": "#side"},
-        "south": {"uv": [0, 2.5, 16, 13], "texture": "#side"},
-        "east":  {"uv": [0, 2.5, 16, 13], "texture": "#side"},
-        "west":  {"uv": [0, 2.5, 16, 13], "texture": "#side"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#top"},
-        "down":  {"uv": [0, 0, 16, 16], "texture": "#bottom"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        }
       }
     },
     {
-      "__comment": "верхний полюс сферы (узкий), сюда крепится фитиль",
-      "from": [3, 13, 3],
-      "to": [13, 16, 13],
+      "__comment": "декоративное кольцо-полоса (слегка шире корпуса, даёт объём)",
+      "from": [
+        3.3,
+        8,
+        3.3
+      ],
+      "to": [
+        12.7,
+        9.2,
+        12.7
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 3.5], "texture": "#side"},
-        "south": {"uv": [0, 0, 16, 3.5], "texture": "#side"},
-        "east":  {"uv": [0, 0, 16, 3.5], "texture": "#side"},
-        "west":  {"uv": [0, 0, 16, 3.5], "texture": "#side"},
-        "up":    {"uv": [0, 0, 16, 16], "texture": "#top"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ring"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ring"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ring"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ring"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ring"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ring"
+        }
       }
     },
     {
-      "__comment": "нижний сегмент торчащего фитиля",
-      "from": [7, 16, 7],
-      "to": [9, 19, 9],
+      "__comment": "плечи — переход от корпуса к носовому конусу",
+      "from": [
+        4,
+        11,
+        4
+      ],
+      "to": [
+        12,
+        13,
+        12
+      ],
       "faces": {
-        "north": {"uv": [0, 8, 16, 16], "texture": "#fuse"},
-        "south": {"uv": [0, 8, 16, 16], "texture": "#fuse"},
-        "east":  {"uv": [0, 8, 16, 16], "texture": "#fuse"},
-        "west":  {"uv": [0, 8, 16, 16], "texture": "#fuse"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#body"
+        }
       }
     },
     {
-      "__comment": "верхний сегмент фитиля (сдвинут в сторону — зигзаг), со светящейся искрой сверху",
-      "from": [6, 19, 6],
-      "to": [8, 22, 8],
+      "__comment": "нижний сегмент носового конуса (сужается)",
+      "from": [
+        5,
+        13,
+        5
+      ],
+      "to": [
+        11,
+        17,
+        11
+      ],
       "faces": {
-        "north": {"uv": [0, 8, 16, 16], "texture": "#fuse"},
-        "south": {"uv": [0, 8, 16, 16], "texture": "#fuse"},
-        "east":  {"uv": [0, 8, 16, 16], "texture": "#fuse"},
-        "west":  {"uv": [0, 8, 16, 16], "texture": "#fuse"},
-        "up":    {"uv": [0, 0, 16, 8], "texture": "#fuse"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        }
+      }
+    },
+    {
+      "__comment": "верхний сегмент носового конуса (ещё уже)",
+      "from": [
+        6.5,
+        17,
+        6.5
+      ],
+      "to": [
+        9.5,
+        20,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        }
+      }
+    },
+    {
+      "__comment": "остриё на самом верху носа",
+      "from": [
+        7.5,
+        20,
+        7.5
+      ],
+      "to": [
+        8.5,
+        22,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#nose"
+        }
+      }
+    },
+    {
+      "__comment": "стабилизатор +X",
+      "from": [
+        12.0,
+        0,
+        5.5
+      ],
+      "to": [
+        15.0,
+        6,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        }
+      }
+    },
+    {
+      "__comment": "стабилизатор -X",
+      "from": [
+        1.0,
+        0,
+        5.5
+      ],
+      "to": [
+        4.0,
+        6,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        }
+      }
+    },
+    {
+      "__comment": "стабилизатор +Z",
+      "from": [
+        5.5,
+        0,
+        12.0
+      ],
+      "to": [
+        10.5,
+        6,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        }
+      }
+    },
+    {
+      "__comment": "стабилизатор -Z",
+      "from": [
+        5.5,
+        0,
+        1.0
+      ],
+      "to": [
+        10.5,
+        6,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fin"
+        }
       }
     }
   ]

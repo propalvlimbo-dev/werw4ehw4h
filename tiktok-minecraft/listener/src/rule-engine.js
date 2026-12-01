@@ -38,7 +38,7 @@ export class RuleEngine {
       for (let i = 0; i < fires; i++) {
         out.push(
           ...renderCommands(tier.commands || [], {
-            player: data.uniqueId || data.nickname || "viewer",
+            player: data.nickname || data.uniqueId || "viewer",
             count: threshold,
             total: data.totalLikeCount ?? "",
           })
@@ -61,7 +61,7 @@ export class RuleEngine {
     const giftName = (data.giftName || "").toLowerCase().trim();
     const repeatCount = Math.max(1, Number(data.repeatCount) || 1);
     const vars = {
-      player: data.uniqueId || data.nickname || "viewer",
+      player: data.nickname || data.uniqueId || "viewer",
       gift: data.giftName || "",
       count: repeatCount,
       amount: data.diamondCount ?? "",
@@ -115,7 +115,7 @@ export class RuleEngine {
 
       out.push(
         ...renderCommands(rule.commands || [], {
-          player: data.uniqueId || data.nickname || "viewer",
+          player: data.nickname || data.uniqueId || "viewer",
           message: data.comment || "",
         })
       );
@@ -129,7 +129,7 @@ export class RuleEngine {
     if (!cfg?.enabled) return [];
     console.log(`➕ Новый фоллоу: ${data.uniqueId}`);
     return renderCommands(cfg.commands || [], {
-      player: data.uniqueId || data.nickname || "viewer",
+      player: data.nickname || data.uniqueId || "viewer",
     });
   }
 
@@ -138,7 +138,7 @@ export class RuleEngine {
     if (!cfg?.enabled) return [];
     console.log(`🔗 Репост от: ${data.uniqueId}`);
     return renderCommands(cfg.commands || [], {
-      player: data.uniqueId || data.nickname || "viewer",
+      player: data.nickname || data.uniqueId || "viewer",
     });
   }
 
@@ -147,7 +147,7 @@ export class RuleEngine {
     if (!cfg?.enabled) return [];
     console.log(`⭐ Новый саб: ${data.uniqueId}`);
     return renderCommands(cfg.commands || [], {
-      player: data.uniqueId || data.nickname || "viewer",
+      player: data.nickname || data.uniqueId || "viewer",
     });
   }
 }
