@@ -126,8 +126,7 @@
     "DownloadedPackSourceReallyWorldMixin",
     "ItemModelGeneratorGapFixMixin",
     "FallbackResourceManagerDecryptionMixin",
-    "ArmedEntityRenderStateItemOverrideMixin",
-    "VoicechatCompatibilityPluginMixin"
+    "ArmedEntityRenderStateItemOverrideMixin"
   ],
   "injectors": {
     "defaultRequire": 1
