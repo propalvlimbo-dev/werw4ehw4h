@@ -13,7 +13,14 @@ base {
 repositories {
     mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }
-    maven { url = 'https://libraries.minecraft.net/' }
+    // Loom makes Maven Central the only source of org.lwjgl via a repo named
+    // 'MavenCentralLWJGL'. Pre-declaring it (pointed at Mojang's libraries,
+    // which serve both Mojang and plain LWJGL builds) stops Loom from adding
+    // the exclusive one, so 3.4.1-mojang-* artifacts resolve correctly.
+    maven {
+        name = 'MavenCentralLWJGL'
+        url = 'https://libraries.minecraft.net/'
+    }
 }
 
 loom {
