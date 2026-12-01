@@ -19,7 +19,7 @@ repositories {
 dependencies {
     // Доступен только при компиляции — на сервере API уже есть в самом Paper.jar,
     // поэтому плагину не нужно ничего "шейдить" или тащить с собой.
-    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
 }
 
 tasks.processResources {

@@ -23,10 +23,7 @@ if not exist server.jar (
   exit /b 1
 )
 
-if not exist eula.txt (
-  echo eula=true> eula.txt
-  echo [i] Создан eula.txt со значением true ^(ты подтверждаешь EULA Minecraft^).
-)
+echo eula=true> eula.txt
 
 java -Xms%RAM% -Xmx%RAM% ^
   -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 ^

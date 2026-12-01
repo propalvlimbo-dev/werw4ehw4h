@@ -20,10 +20,7 @@ if [ ! -f "$JAR" ]; then
   exit 1
 fi
 
-if [ ! -f eula.txt ]; then
-  echo "eula=true" > eula.txt
-  echo "[i] Создан eula.txt со значением true (ты подтверждаешь EULA Minecraft)."
-fi
+echo "eula=true" > eula.txt
 
 exec java -Xms"$RAM" -Xmx"$RAM" \
   -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 \
