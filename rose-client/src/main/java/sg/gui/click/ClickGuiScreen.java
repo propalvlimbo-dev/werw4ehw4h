@@ -2496,8 +2496,6 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
       return Math.max(сЕт, this.getModuleViewportHeight() * this.getModuleViewportHeight() / Math.max(1.0F, this.Р));
    }
 
-      return this.В_ec501b46;
-   }
 
    public CosmeticsPanel getCosmeticsPanel() {
       return this.В_77119740;
