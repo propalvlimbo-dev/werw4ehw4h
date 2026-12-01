@@ -11,7 +11,13 @@ if (config.tiktok.signApiKey) {
   SignConfig.apiKey = config.tiktok.signApiKey;
 }
 
-const connection = new TikTokLiveConnection(config.tiktok.username);
+// Второй аргумент (объект опций) ОБЯЗАТЕЛЕН начиная с tiktok-live-connector
+// 2.5.0 — без него конструктор падает с "Cannot read properties of
+// undefined (reading 'processInitialData')", так как библиотека больше не
+// подставляет {} по умолчанию.
+const connection = new TikTokLiveConnection(config.tiktok.username, {
+  signApiKey: config.tiktok.signApiKey || undefined,
+});
 
 function playerOf(data) {
   return data.user?.uniqueId || data.uniqueId || data.user?.nickname || data.nickname || "viewer";
