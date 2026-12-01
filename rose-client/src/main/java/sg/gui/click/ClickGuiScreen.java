@@ -49,6 +49,7 @@ import sg.modules.impl.render.EntityESP;
 import sg.events.impl.HudRenderEvent;
 import sg.hud.HudElementRegistry;
 import sg.settings.ValueSetting;
+import sg.gui.autobuy.AutoBuyPanel;
 import sg.modules.impl.init.ClickGuiPreferences;
 import sg.util.math.EasingFunctions;
 import sg.modules.impl.init.TickAnimation;
@@ -72,6 +73,8 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
    private final CopyOnWriteArrayList<ModuleKeybindWidget> В_b1d77d5c = new CopyOnWriteArrayList<>();
    @SerializedName("В")
    private final ArrayList<ModuleCard> В_c1edc18e = new ArrayList<>();
+   @SerializedName("В")
+   private final AutoBuyPanel В_ec501b46 = new AutoBuyPanel(this);
    @SerializedName("В")
    private final CosmeticsPanel В_77119740 = new CosmeticsPanel(this);
    @SerializedName("В")
@@ -723,6 +726,8 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
             float var18 = 0.0F;
             float var19 = 0.0F;
             if (!this.ш && this.Я_e0c4705a == ModuleCategory.AUTOBUY) {
+               this.В_ec501b46.诶(this.В_4a396a32, this.и, this.field_9, this.о);
+               this.Р = this.В_ec501b46.ЛЛ();
             } else if (!this.ш && this.Я_e0c4705a == ModuleCategory.COSMETICS) {
                this.В_77119740.衣(this.В_4a396a32, this.и, this.field_9, this.о);
                this.Р = this.В_77119740.Ь2();
@@ -1394,6 +1399,7 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
          return this.В_77119740.Л(var1.key(), var1.modifiers()) ? true : super.keyPressed(var1);
       }
 
+      if (this.Я_e0c4705a == ModuleCategory.AUTOBUY && this.В_ec501b46.к_bbeebd87(var1.key())) {
          return true;
       }
 
@@ -1661,6 +1667,7 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
             }
          }
 
+         if (!this.ш && this.Я_e0c4705a == ModuleCategory.AUTOBUY && this.В_ec501b46.х(var3.x, var3.y, var1.button())) {
             return true;
          }
 
@@ -1754,6 +1761,7 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
          }
 
          this.closeSettingPopups();
+         if (!this.ш && this.Я_e0c4705a == ModuleCategory.AUTOBUY && this.В_ec501b46.Л(var9.x, var9.y, (float)var7)) {
             return true;
          }
 
@@ -2038,6 +2046,7 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
       }
 
       if (this.Я_e0c4705a != ModuleCategory.COSMETICS) {
+         if (this.Я_e0c4705a == ModuleCategory.AUTOBUY && this.В_ec501b46.Н(var1.codepointAsString())) {
             return true;
          }
 
@@ -2490,6 +2499,9 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
       return Math.max(сЕт, this.getModuleViewportHeight() * this.getModuleViewportHeight() / Math.max(1.0F, this.Р));
    }
 
+   public AutoBuyPanel getAutoBuyPanel() {
+      return this.В_ec501b46;
+   }
 
    public CosmeticsPanel getCosmeticsPanel() {
       return this.В_77119740;
