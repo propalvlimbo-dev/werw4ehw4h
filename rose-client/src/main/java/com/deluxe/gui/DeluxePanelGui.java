@@ -388,6 +388,7 @@ public class DeluxePanelGui extends ClickGuiScreen {
       switch (this.active) {
          case AUTOBUY -> {
             this.contentHeight = 0.0F;
+            this.getAutoBuyPanel().诶(context, this.mouseX, this.mouseY, this.scrollCurrent);
          }
          case COSMETICS -> {
             sg.gui.cosmetics.CosmeticsPanel panel = this.getCosmeticsPanel();
@@ -554,6 +555,7 @@ public class DeluxePanelGui extends ClickGuiScreen {
       }
 
       switch (this.active) {
+         case AUTOBUY -> this.getAutoBuyPanel().х(x, y, click.button());
          case COSMETICS -> this.getCosmeticsPanel().щ(x, y, click.button());
          case THEMES -> this.getThemeEditor().mouseClicked(x, y, click.button());
       }
@@ -572,6 +574,7 @@ public class DeluxePanelGui extends ClickGuiScreen {
       float x = (float)mouseX * scale;
       float y = (float)mouseY * scale;
       boolean handled = switch (this.active) {
+         case AUTOBUY -> this.getAutoBuyPanel().Л(x, y, (float)verticalScroll);
          case THEMES -> this.getThemeEditor().mouseScrolled(x, y, verticalScroll);
          case COSMETICS -> !this.getCosmeticsPanel().И(x, y);
       };
@@ -623,6 +626,7 @@ public class DeluxePanelGui extends ClickGuiScreen {
       }
 
       switch (this.active) {
+         case AUTOBUY -> this.getAutoBuyPanel().к_bbeebd87(keyCode);
          case COSMETICS -> this.getCosmeticsPanel().Л(keyCode, key.modifiers());
          case THEMES -> {
          }
@@ -643,6 +647,7 @@ public class DeluxePanelGui extends ClickGuiScreen {
       }
 
       switch (this.active) {
+         case AUTOBUY -> this.getAutoBuyPanel().Н(typed);
          case COSMETICS -> this.getCosmeticsPanel().O(typed);
          case THEMES -> {
          }
