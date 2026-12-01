@@ -887,17 +887,4 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    public HoleESP getHoleESP() {
       return this.holeEsp;
    }
-
-   @Generated
-
-
-   @Generated
-
-   @Generated
-
-   @Generated
-
-   @Generated
-
-   @Generated
 }
