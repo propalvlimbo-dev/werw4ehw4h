@@ -49,7 +49,6 @@ import sg.modules.impl.render.EntityESP;
 import sg.events.impl.HudRenderEvent;
 import sg.hud.HudElementRegistry;
 import sg.settings.ValueSetting;
-import sg.gui.autobuy.AutoBuyPanel;
 import sg.modules.impl.init.ClickGuiPreferences;
 import sg.util.math.EasingFunctions;
 import sg.modules.impl.init.TickAnimation;
@@ -74,7 +73,6 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
    @SerializedName("В")
    private final ArrayList<ModuleCard> В_c1edc18e = new ArrayList<>();
    @SerializedName("В")
-   private final AutoBuyPanel В_ec501b46 = new AutoBuyPanel(this);
    @SerializedName("В")
    private final CosmeticsPanel В_77119740 = new CosmeticsPanel(this);
    @SerializedName("В")
@@ -2499,7 +2497,6 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
       return Math.max(сЕт, this.getModuleViewportHeight() * this.getModuleViewportHeight() / Math.max(1.0F, this.Р));
    }
 
-   public AutoBuyPanel getAutoBuyPanel() {
       return this.В_ec501b46;
    }
 
