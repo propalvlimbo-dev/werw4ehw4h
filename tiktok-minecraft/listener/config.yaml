@@ -4,7 +4,7 @@
 
 tiktok:
   # ник стримера БЕЗ собаки, например из ссылки tiktok.com/@ivan -> "ivan"
-  username: "ivan_streamer"
+  username: "sleepy_minecrafter"
   # Необязательный ключ Euler Stream (https://www.eulerstream.com/),
   # повышает лимиты и стабильность подключения. Можно оставить пустым.
   signApiKey: ""
