@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  */
 public class Action {
 
-    public enum Type { COMMAND, EXPLODE }
+    public enum Type { COMMAND, EXPLODE, DROP_TNT }
 
     private static final Pattern RAND_PATTERN = Pattern.compile("\\{rand:(-?\\d+):(-?\\d+)\\}");
 
@@ -23,22 +23,34 @@ public class Action {
     public final boolean fire;
     public final boolean breakBlocks;
     public final String at;
+    public final double height;
+    public final int fuseTicks;
+    public final double spread;
 
-    private Action(Type type, String command, double power, boolean fire, boolean breakBlocks, String at) {
+    private Action(Type type, String command, double power, boolean fire, boolean breakBlocks, String at,
+                    double height, int fuseTicks, double spread) {
         this.type = type;
         this.command = command;
         this.power = power;
         this.fire = fire;
         this.breakBlocks = breakBlocks;
         this.at = at;
+        this.height = height;
+        this.fuseTicks = fuseTicks;
+        this.spread = spread;
     }
 
     public static Action command(String command) {
-        return new Action(Type.COMMAND, command, 0, false, false, null);
+        return new Action(Type.COMMAND, command, 0, false, false, null, 0, 0, 0);
     }
 
     public static Action explode(double power, boolean fire, boolean breakBlocks, String at) {
-        return new Action(Type.EXPLODE, null, power, fire, breakBlocks, at);
+        return new Action(Type.EXPLODE, null, power, fire, breakBlocks, at, 0, 0, 0);
+    }
+
+    /** Падающий зажжённый тротил (визуально красивый, с текстур-паком) с настраиваемой силой взрыва. */
+    public static Action dropTnt(double power, boolean fire, String at, double height, int fuseTicks, double spread) {
+        return new Action(Type.DROP_TNT, null, power, fire, true, at, height, fuseTicks, spread);
     }
 
     /** Разбирает список actions из YAML-конфига (List<Map> или список строк). */
@@ -60,6 +72,14 @@ public class Action {
                     boolean breakBlocks = toBoolean(map.get("breakBlocks"), true);
                     String at = map.get("at") == null ? "random_player" : String.valueOf(map.get("at"));
                     actions.add(Action.explode(power, fire, breakBlocks, at));
+                } else if ("drop_tnt".equalsIgnoreCase(type) || "tnt".equalsIgnoreCase(type)) {
+                    double power = toDouble(map.get("power"), 4.0);
+                    boolean fire = toBoolean(map.get("fire"), false);
+                    String at = map.get("at") == null ? "random_player" : String.valueOf(map.get("at"));
+                    double height = toDouble(map.get("height"), 15.0);
+                    int fuseTicks = (int) toDouble(map.get("fuseTicks"), 40.0);
+                    double spread = toDouble(map.get("spread"), 1.0);
+                    actions.add(Action.dropTnt(power, fire, at, height, fuseTicks, spread));
                 } else {
                     String value = String.valueOf(map.getOrDefault("value", ""));
                     actions.add(Action.command(value));

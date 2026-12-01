@@ -3,21 +3,26 @@
 #  Node.js-слушатель шлёт сюда события TikTok по TCP, а этот
 #  файл решает, что из этого происходит в игре.
 #
-#  Действие (action) бывает двух типов:
-#    - type: command   -> value: "любая команда консоли"
-#    - type: explode   -> power/fire/breakBlocks/at — настоящий
-#                         взрыв через API Minecraft (НЕ ванильный TNT),
-#                         сила взрыва задаётся числом без ограничений
-#                         ванильной физики TNT.
-#
-#  at: random_player  — взрыв у случайного игрока
-#      all_players     — взрыв у каждого игрока на сервере
+#  Действие (action) бывает трёх типов:
+#    - type: command    -> value: "любая команда консоли"
+#    - type: drop_tnt    -> визуально красивая падающая зажжённая шашка
+#                          тротила (текстуру задаёт текстур-пак сервера),
+#                          которая реально падает на цель и взрывается
+#                          с НАСТРАИВАЕМОЙ силой (не ограничена ванильным TNT):
+#                            power     — сила взрыва (ванильный TNT ~4.0)
+#                            height    — с какой высоты падает (блоков)
+#                            fuseTicks — через сколько тиков взорвётся (20 = 1 сек)
+#                            spread    — случайный разброс по X/Z при спавне
+#                            fire      — поджигать ли после взрыва
+#                            at        — random_player | all_players
+#    - type: explode     -> мгновенный взрыв без видимого падения (для
+#                          дополнительных эффектов типа мега-взрыва)
 # ============================================================
 
 bridge:
   # порт, на котором плагин ждёт подключение от Node.js-слушателя
   port: 7700
-  # максимум действий (взрывов/команд) за один игровой тик —
+  # максимум действий (взрывов/тротила/команд) за один игровой тик —
   # защита от лагов при шквале лайков/подарков
   actionsPerTick: 2
 
@@ -28,18 +33,37 @@ likes:
   tiers:
     - threshold: 100
       actions:
-        - type: explode
+        - type: drop_tnt
           power: 6.0        # ~1.5x сильнее ванильного TNT (4.0)
+          height: 15
+          fuseTicks: 40     # 2 секунды падения/ожидания перед взрывом
+          spread: 1.0
           fire: false
-          breakBlocks: true
           at: random_player
 
     - threshold: 10000
       actions:
-        - type: explode
-          power: 20.0       # мега-взрыв, большая воронка
+        # "дождь" из нескольких падающих шашек разом — мега-эффект
+        - type: drop_tnt
+          power: 14.0
+          height: 20
+          fuseTicks: 50
+          spread: 3.0
           fire: false
-          breakBlocks: true
+          at: random_player
+        - type: drop_tnt
+          power: 14.0
+          height: 22
+          fuseTicks: 55
+          spread: 3.0
+          fire: false
+          at: random_player
+        - type: drop_tnt
+          power: 14.0
+          height: 18
+          fuseTicks: 45
+          spread: 3.0
+          fire: false
           at: random_player
         - type: command
           value: 'playsound minecraft:entity.wither.spawn master @a'
@@ -53,17 +77,21 @@ chat:
   keywords:
     "тнт":
       actions:
-        - type: explode
+        - type: drop_tnt
           power: 6.0
+          height: 15
+          fuseTicks: 40
+          spread: 1.0
           fire: false
-          breakBlocks: true
           at: random_player
     "tnt":
       actions:
-        - type: explode
+        - type: drop_tnt
           power: 6.0
+          height: 15
+          fuseTicks: 40
+          spread: 1.0
           fire: false
-          breakBlocks: true
           at: random_player
 
 # -------------------- ПОДАРКИ --------------------
@@ -73,34 +101,42 @@ gifts:
   onlyOnStreakEnd: true
   rules:
     rose:
-      # x1 роза = 3 взрыва (как "3 ТНТ")
+      # x1 роза = 3 падающие шашки
       maxRepeat: 30
       actions:
-        - type: explode
+        - type: drop_tnt
           power: 5.0
+          height: 15
+          fuseTicks: 35
+          spread: 1.5
           fire: false
-          breakBlocks: true
           at: random_player
-        - type: explode
+        - type: drop_tnt
           power: 5.0
+          height: 16
+          fuseTicks: 38
+          spread: 1.5
           fire: false
-          breakBlocks: true
           at: random_player
-        - type: explode
+        - type: drop_tnt
           power: 5.0
+          height: 17
+          fuseTicks: 41
+          spread: 1.5
           fire: false
-          breakBlocks: true
           at: random_player
   default:
-    # любой подарок от 10 монет = 31 взрыв (как "31 ТНТ")
+    # любой подарок от 10 монет = 31 падающая шашка
     minCoinsForDefault: 10
     repeatCount: 31
     maxRepeat: 60
     actions:
-      - type: explode
+      - type: drop_tnt
         power: 4.0
+        height: 14
+        fuseTicks: 30
+        spread: 2.5
         fire: false
-        breakBlocks: true
         at: random_player
 
 # -------------------- ПРОЧЕЕ --------------------

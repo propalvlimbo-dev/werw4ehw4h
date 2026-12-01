@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TNTPrimed;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -58,19 +59,47 @@ public class ActionQueue {
 
     private void execute(Action action) {
         try {
-            if (action.type == Action.Type.COMMAND) {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), action.command);
-            } else {
-                for (Location loc : resolveTargets(action.at)) {
-                    World world = loc.getWorld();
-                    if (world != null) {
-                        world.createExplosion(loc, (float) action.power, action.fire, action.breakBlocks);
+            switch (action.type) {
+                case COMMAND -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), action.command);
+                case EXPLODE -> {
+                    for (Location loc : resolveTargets(action.at)) {
+                        World world = loc.getWorld();
+                        if (world != null) {
+                            world.createExplosion(loc, (float) action.power, action.fire, action.breakBlocks);
+                        }
+                    }
+                }
+                case DROP_TNT -> {
+                    for (Location loc : resolveTargets(action.at)) {
+                        spawnFallingTnt(loc, action);
                     }
                 }
             }
         } catch (Exception ex) {
             plugin.getLogger().warning("TikTokBridge: ошибка выполнения действия: " + ex.getMessage());
         }
+    }
+
+    /**
+     * Спавнит настоящую зажжённую тротиловую шашку над целью — она физически
+     * падает (гравитация включена, как у ванильного динамита) и взрывается
+     * с настраиваемой силой (Yield), когда прогорает фитиль. Внешний вид
+     * меняется текстур-паком сервера, без изменений в самом плагине.
+     */
+    private void spawnFallingTnt(Location target, Action action) {
+        World world = target.getWorld();
+        if (world == null) {
+            return;
+        }
+        double offsetX = (random.nextDouble() * 2 - 1) * action.spread;
+        double offsetZ = (random.nextDouble() * 2 - 1) * action.spread;
+        Location spawnLoc = target.clone().add(offsetX, action.height, offsetZ);
+
+        world.spawn(spawnLoc, TNTPrimed.class, tnt -> {
+            tnt.setFuseTicks(Math.max(1, action.fuseTicks));
+            tnt.setYield((float) action.power);
+            tnt.setIsIncendiary(action.fire);
+        });
     }
 
     private List<Location> resolveTargets(String at) {
