@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "rose",
+  "version": "0.1.0+26.2",
+  "name": "Rose",
+  "description": "Rose — клиент для Minecraft 26.2: собственный рендер, модельки и интерфейс.",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/rose/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "settings.render.ClientInitializer"
+    ]
+  },
+  "mixins": [
+    {
+      "environment": "client",
+      "config": "rose.mixins.json"
+    }
+  ],
+  "depends": {
+    "fabric-api": "*",
+    "minecraft": "~26.2",
+    "java": ">=25"
+  },
+  "suggests": {
+    "voicechat": "*",
+    "baritone": "*"
+  },
+  "accessWidener": "rose.accesswidener",
+  "jars": [
+    {
+      "file": "META-INF/jars/luaj-jse-3.0.1.jar"
+    }
+  ]
+}
