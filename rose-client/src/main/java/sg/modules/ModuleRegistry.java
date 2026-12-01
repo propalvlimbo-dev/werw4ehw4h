@@ -71,13 +71,7 @@ import sg.modules.impl.render.WorldParticles;
 
 public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
-   @SerializedName("В")
    private final ClickGui clickGui = new ClickGui();
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    @SerializedName("В")
    private final Saturation saturation = new Saturation();
    @SerializedName("В")
@@ -101,13 +95,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final ImpactNova impactNova = new ImpactNova();
    @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    private final Ambience ambience = new Ambience();
    @SerializedName("В")
    private final ESP esp = new ESP();
@@ -118,36 +105,15 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final CustomCrystal customCrystal = new CustomCrystal();
    @SerializedName("В")
-   @SerializedName("В")
    private final Hands hands = new Hands();
    @SerializedName("В")
    private final Hud hud = new Hud();
    @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    private final Removals removals = new Removals();
    @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("Я")
    private final SwingAnimations swingAnimations = new SwingAnimations();
    @SerializedName("В")
    private final ViewModel viewModel = new ViewModel();
-   @SerializedName("В")
    @SerializedName("В")
    private final FogAtmosphere fogAtmosphere = new FogAtmosphere();
    @SerializedName("В")
@@ -155,22 +121,7 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final Arrows arrows = new Arrows();
    @SerializedName("В")
-   @SerializedName("В")
    private final PlayerAlert playerAlert = new PlayerAlert();
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    @SerializedName("В")
    private final FakePlayer fakePlayer = new FakePlayer();
    @SerializedName("В")
@@ -178,41 +129,13 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final Trails trails = new Trails();
    @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("Я")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    private final FireworkESP fireworkEsp = new FireworkESP();
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    @SerializedName("В")
    private final WardenESP wardenEsp = new WardenESP();
    @SerializedName("В")
    private final Picture picture = new Picture();
    @SerializedName("В")
-   @SerializedName("Я")
-   @SerializedName("Я")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    private final HitWave hitWave = new HitWave();
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    @SerializedName("В")
    private final GhostHit ghostHit = new GhostHit();
    @SerializedName("В")
@@ -236,9 +159,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final ItemPhysics itemPhysics = new ItemPhysics();
    @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    private final FireFly fireFly = new FireFly();
    @SerializedName("В")
    private final KillEffects killEffects = new KillEffects();
@@ -255,7 +175,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final TrapIndicator trapIndicator = new TrapIndicator();
    @SerializedName("В")
-   @SerializedName("В")
    private final Tracers tracers = new Tracers();
    private final Sakura sakura = new Sakura();
    @SerializedName("В")
@@ -269,20 +188,11 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final Cursor cursor = new Cursor();
    @SerializedName("В")
-   @SerializedName("Я")
    private final ArmorDurability armorDurability = new ArmorDurability();
    @SerializedName("В")
-   @SerializedName("Я")
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("Я")
-   @SerializedName("Я")
    private final BetterMinecraft betterMinecraft = new BetterMinecraft();
    @SerializedName("В")
    private final Chams chams = new Chams();
-   @SerializedName("В")
-   @SerializedName("В")
-   @SerializedName("В")
    @SerializedName("В")
    private final EntityESP entityEsp = new EntityESP();
 
