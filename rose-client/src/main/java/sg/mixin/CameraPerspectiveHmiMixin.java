@@ -90,6 +90,10 @@ public abstract class CameraPerspectiveHmiMixin implements HmiCameraAccess {
    @Unique
    private Vec3 frameStartPosition = Vec3.ZERO;
    @Unique
+   private float rose$frameStartYaw;
+   @Unique
+   private float rose$frameStartPitch;
+   @Unique
    private Vec3 frameAnchor = Vec3.ZERO;
    @Unique
    private Vec3 transitionStartOffset = Vec3.ZERO;
@@ -200,7 +204,10 @@ public abstract class CameraPerspectiveHmiMixin implements HmiCameraAccess {
    @Inject(method = "alignWithEntity", at = @At("HEAD"))
    private void captureCameraStart(float var1, CallbackInfo var2) {
       this.rose$rotationCalls = 0;
-      this.frameStartPosition = ((Camera)(Object)this).position();
+      Camera camera = (Camera)(Object)this;
+      this.frameStartPosition = camera.position();
+      this.rose$frameStartYaw = camera.yRot();
+      this.rose$frameStartPitch = camera.xRot();
       BetterMinecraft var3 = betterMinecraft();
       if (var3 != null) {
          var3.Ъ(((Camera)(Object)this).entity());
@@ -325,7 +332,7 @@ public abstract class CameraPerspectiveHmiMixin implements HmiCameraAccess {
        if (shake != Vec3.ZERO) var3.setPosition(var3.position().add(shake));
        // Cosmetics orbit must run last: vanilla third-person zoom and the HMI
        // perspective transition otherwise overwrite the camera position.
-       sg.gui.cosmetics.CosmeticsCameraController.apply(var3, var1);
+       sg.gui.cosmetics.CosmeticsCameraController.apply(var3, var1, this.frameStartPosition, this.rose$frameStartYaw, this.rose$frameStartPitch);
     }
 
     @Unique

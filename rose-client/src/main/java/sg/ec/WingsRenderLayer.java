@@ -2,6 +2,8 @@ package sg.ec;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -26,13 +28,30 @@ import sg.render.ClientCosmeticSelections;
 
 public final class WingsRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
    private final @com.google.gson.annotations.SerializedName("П")  Map<UUID, PlayerWingState> playerWingStates = new HashMap<>();
+   private net.minecraft.client.multiplayer.ClientLevel trackedLevel;
+   private int nextCleanupTick;
    private static final float MIN_VISIBLE_ALPHA = 0.01F;
    private static final double WING_Y_OFFSET = -0.0625;
    private static final double CHEST_EQUIPMENT_Z_OFFSET = 0.0625;
 
    public void submit(PoseStack matrices, SubmitNodeCollector collector, int packedLight, AvatarRenderState state, float yRot, float xRot) {
       Minecraft client = Minecraft.getInstance();
+      if (client.level != trackedLevel) {
+         playerWingStates.clear();
+         trackedLevel = client.level;
+         nextCleanupTick = 0;
+      }
       if (client.level != null) {
+         // Wings may outlive thousands of players across a long session; prune
+         // departed players only once per 200 game ticks, never every frame.
+         if (client.player != null && client.player.tickCount >= nextCleanupTick) {
+            nextCleanupTick = client.player.tickCount + 200;
+            if (!playerWingStates.isEmpty()) {
+               Set<UUID> present = new HashSet<>();
+               for (Player online : client.level.players()) present.add(online.getUUID());
+               playerWingStates.keySet().retainAll(present);
+            }
+         }
          if (client.level.getEntity(state.id) instanceof Player player) {
             String remoteSelectionName = ClientCosmeticSelections.getRemoteBuiltinSelection(player, CosmeticCategory.WINGS);
             if (!ClientCosmeticSelections.hasRemoteCosmeticsPayload(player) || remoteSelectionName != null) {

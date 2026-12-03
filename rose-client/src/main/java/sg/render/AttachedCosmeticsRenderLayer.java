@@ -13,9 +13,13 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import sg.handler.PartyClient;
+import sg.handler.PartyCosmeticsPayload;
 import sg.mixinbridge.ModelBending;
+import java.util.Map;
 
 public final class AttachedCosmeticsRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+   private static final CosmeticCategory[] CATEGORIES = CosmeticCategory.values();
    private static final float field_4В = 0.625F;
    private static final float field_4Я = 0.75F;
    private static final float ВыТ = 0.01F;
@@ -37,10 +41,6 @@ public final class AttachedCosmeticsRenderLayer extends RenderLayer<AvatarRender
 
    public AttachedCosmeticsRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> var1) {
       super(var1);
-   }
-
-   private boolean visibleFor(Player var1, Minecraft var2) {
-      return ClientCosmeticSelections.shouldShowCosmeticsForPlayer(var1, var2);
    }
 
    private void render(CosmeticDefinition var1, AvatarRenderState var2, PoseStack var3, SubmitNodeCollector var4, int var5, float var6) {
@@ -127,21 +127,36 @@ public final class AttachedCosmeticsRenderLayer extends RenderLayer<AvatarRender
    public void submit(PoseStack var1, SubmitNodeCollector var2, int var3, AvatarRenderState var4, float var5, float var6) {
       Minecraft var7 = Minecraft.getInstance();
       if (var7.level != null && !var4.isInvisible) {
-         if (var7.level.getEntity(var4.id) instanceof Player var8) {
-            if (this.visibleFor(var8, var7)) {
-               Object var19 = ModelBending.衣_7fd512f1(this.getParentModel().root());
-
-               try {
-                  for (CosmeticCategory var13 : CosmeticCategory.values()) {
-                     CosmeticDefinition var14 = ClientCosmeticSelections.getCatalogModelForPlayer(var8, var13);
-                     float var15 = var7.player != null && var8.getUUID().equals(var7.player.getUUID()) ? ClientCosmeticSelections.getCategoryVisibility(var13) : 1.0F;
-                     if (var14 != null && !(var15 < ВыТ) && !var14.attach().isWorldAttachment()) {
-                        this.render(var14, var4, var1, var2, var3, var15);
-                     }
+         if (var7.level.getEntity(var4.id) instanceof Player player) {
+            boolean local = player == var7.player;
+            if (local && !ClientCosmeticSelections.isShownOnSelf()) return;
+            // Party lookup + payload validation used to run once PER category,
+            // for every visible player and every rendered frame.
+            Map<String, String> remoteModels = Map.of();
+            if (!local) {
+               PartyCosmeticsPayload payload = PartyClient.Х_4d6328fc().Х_3b05c6e2(player.getUUID(), player.getGameProfile().name());
+               if (payload == null || !payload.valid()) return;
+               remoteModels = payload.models();
+            }
+            Object previousBendingOwner = ModelBending.衣_7fd512f1(this.getParentModel().root());
+            try {
+               for (CosmeticCategory category : CATEGORIES) {
+                  CosmeticDefinition definition;
+                  if (local) {
+                     if (!ClientCosmeticSelections.isCategoryEnabled(category)
+                         || !ClientCosmeticSelections.isCatalogModelSelected(category)) continue;
+                     definition = ClientCosmeticSelections.getSelectedCatalogModel(category);
+                  } else {
+                     String modelName = remoteModels.get(category.getConfigKey());
+                     if (modelName == null || modelName.startsWith("@")) continue;
+                     definition = CosmeticCatalog.getModel(category, modelName);
                   }
-               } finally {
-                  ModelBending.method_2(var19);
+                  if (definition == null || definition.attach().isWorldAttachment()) continue;
+                  float alpha = local ? ClientCosmeticSelections.getCategoryVisibility(category) : 1.0F;
+                  if (alpha >= ВыТ) this.render(definition, var4, var1, var2, var3, alpha);
                }
+            } finally {
+               ModelBending.method_2(previousBendingOwner);
             }
          }
       }

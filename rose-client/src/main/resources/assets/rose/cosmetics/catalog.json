@@ -50,16 +50,6 @@
         "animation": true
     },
     {
-        "name": "frost",
-        "displayName": "Frost",
-        "category": "wings",
-        "scale": 1,
-        "x": -0.5,
-        "y": -2,
-        "z": -0.5,
-        "animation": true
-    },
-    {
         "name": "butterfly",
         "displayName": "Butterfly",
         "category": "wings",
@@ -1309,16 +1299,6 @@
     {
         "name": "draco",
         "displayName": "Draco",
-        "category": "wings",
-        "scale": 1,
-        "x": -0.5,
-        "y": -2,
-        "z": -0.5,
-        "animation": true
-    },
-    {
-        "name": "rocket",
-        "displayName": "Rocket",
         "category": "wings",
         "scale": 1,
         "x": -0.5,

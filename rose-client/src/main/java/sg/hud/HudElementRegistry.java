@@ -26,7 +26,6 @@ import sg.settings.BooleanSetting;
 import sg.hud.InventoryHudElement;
 import sg.hud.Keybinds;
 import sg.util.time.ColorMath;
-import sg.hud.StaffList;
 import sg.hud.TimerHudElement;
 import sg.animation.FloatAnimation;
 import sg.client.RoseClient;
@@ -597,7 +596,6 @@ public class HudElementRegistry extends ArrayList<HudElement> {
       this.potions = new Potions(potionsStyle);
       this.add(this.potions);
       this.add(new Cooldowns());
-      this.add(new StaffList());
       this.add(new CoordinatesHud());
       this.add(new SpeedHudElement());
       this.add(new Profiler());

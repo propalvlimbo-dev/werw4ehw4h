@@ -65,7 +65,6 @@ public class Hud extends ClientModule {
    private static final String сбч = "Логотип";
    private static final String сбЭ = "Горячие клавиши";
    private static final String сб必 = "Активные зелья";
-   private static final String сбщ = "Персонал";
    private static final String сбГ = "Задержки";
    private static final String сбл = "Информация о цели";
    private static final String сбэ = "Кол-во тотемов";
@@ -196,7 +195,6 @@ public class Hud extends ClientModule {
          new ChoiceOption(сбч, true),
          new ChoiceOption(сбЭ, true),
          new ChoiceOption(сб必, true),
-         new ChoiceOption(сбщ, true),
          new ChoiceOption(сбГ, true),
          new ChoiceOption(сбл, true),
          new ChoiceOption(сбэ, true),

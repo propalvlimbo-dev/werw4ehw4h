@@ -1378,7 +1378,7 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
    public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
       this.В_4a396a32 = var1;
       this.updateCoordinates();
-      if (this.Я_e0c4705a == ModuleCategory.COSMETICS && !CosmeticsCameraController.isActive()) {
+      if (this.isCosmeticsCameraViewActive() && !CosmeticsCameraController.isActive()) {
          CosmeticsCameraController.enter();
       }
       Vector2f var5 = this.toGuiPosition(var2, var3);
@@ -2539,6 +2539,10 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
 
    public ModuleCategory getCurrentCategory() {
       return this.Я_e0c4705a;
+   }
+
+   public boolean isCosmeticsCameraViewActive() {
+      return this.Ч_bbeebd87 && this.Я_e0c4705a == ModuleCategory.COSMETICS;
    }
 
    public ThemeEditor getThemeEditor() {

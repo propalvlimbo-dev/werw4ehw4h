@@ -8,17 +8,18 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import sg.render.ClientCosmeticSelections;
-import sg.render.WeaponSkinVariant;
-import sg.ec.WeaponSkinStacks;
 import net.minecraft.world.phys.Vec3;
+import sg.ec.WeaponSkinStacks;
 import sg.gui.click.ClickGuiScreen;
 import sg.gui.third.ThirdGuiPanelScreen;
-import sg.modules.ModuleCategory;
+import sg.render.ClientCosmeticSelections;
+import sg.render.WeaponSkinVariant;
 
 /** Orbit camera for the player's own character while the cosmetics tab is open. */
 public final class CosmeticsCameraController {
     private static boolean active;
+    private static boolean exiting;
+    private static boolean suspendedUntilClosed;
     private static CameraType previousPerspective;
     private static int lastFocus = -1;
     private static float targetYaw, currentYaw;
@@ -26,10 +27,11 @@ public final class CosmeticsCameraController {
     private static float targetDistance = 3.4F, currentDistance = 3.4F;
     private static float targetOffsetY = 1.0F, currentOffsetY = 1.0F;
     private static long lastFrameNanos;
-    private static long entranceStartedNanos;
-    private static Vec3 entrancePosition;
-    private static float entranceYaw, entrancePitch;
-    private static final float ENTRANCE_SECONDS = 1.1F;
+    private static long entranceStartedNanos, exitStartedNanos;
+    private static Vec3 entrancePosition, exitPosition, lastPosition;
+    private static float entranceYaw, entrancePitch, exitYaw, exitPitch, lastYaw, lastPitch;
+    private static final float ENTRANCE_SECONDS = 1.25F;
+    private static final float EXIT_SECONDS = 0.95F;
 
     private CosmeticsCameraController() { }
 
@@ -41,45 +43,104 @@ public final class CosmeticsCameraController {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return false;
         if (mc.gui.screen() instanceof ThirdGuiPanelScreen third) return third.isCosmeticsActive();
-        return mc.gui.screen() instanceof ClickGuiScreen screen
-            && screen.getCurrentCategory() == ModuleCategory.COSMETICS;
+        return mc.gui.screen() instanceof ClickGuiScreen screen && screen.isCosmeticsCameraViewActive();
     }
 
-    /** Called on tab selection; remembers the user's original camera perspective. */
+    /** Start from the last rendered camera, even if a previous exit is still running. */
     public static void enter() {
-        if (active || !isCosmeticsOpen()) return;
+        if (active || suspendedUntilClosed || !isCosmeticsOpen()) return;
         Minecraft mc = Minecraft.getInstance();
+        if (!exiting) previousPerspective = mc.options.getCameraType();
         active = true;
-        previousPerspective = mc.options.getCameraType();
+        exiting = false;
         mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         lastFocus = -1;
-        targetYaw = -mc.player.getYRot(); // directly in front of the player
-        currentYaw = targetYaw;
+        targetYaw = currentYaw = -mc.player.getYRot();
         targetPitch = currentPitch = 12.0F;
         targetOffsetY = currentOffsetY = 1.35F;
         targetDistance = currentDistance = 4.1F;
-        entrancePosition = null; // capture the actual camera on the first rendered frame
+        entrancePosition = null; // captured at the next camera frame, BEFORE vanilla placement
         lastFrameNanos = System.nanoTime();
     }
 
-    /** Restore the user's perspective, including when the screen is replaced. */
+    /** Fly back into the player; do not restore first person until the flight is over. */
     public static void exit() {
         if (!active) return;
         active = false;
         lastFocus = -1;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || lastPosition == null || previousPerspective == null) {
+            finishExit();
+            return;
+        }
+        exiting = true;
+        exitStartedNanos = System.nanoTime();
+        exitPosition = lastPosition;
+        exitYaw = lastYaw;
+        exitPitch = lastPitch;
         entrancePosition = null;
+        // For an original third-person view, vanilla provides the final camera pose.
+        // For first person, keep the player visible until the camera reaches their eyes.
+        if (previousPerspective != CameraType.FIRST_PERSON && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
+            mc.options.setCameraType(previousPerspective);
+        }
+    }
+
+    private static void finishExit() {
         Minecraft mc = Minecraft.getInstance();
         if (previousPerspective != null && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
             mc.options.setCameraType(previousPerspective);
         }
+        active = false;
+        exiting = false;
         previousPerspective = null;
+        entrancePosition = exitPosition = lastPosition = null;
     }
 
-    /** Apply after vanilla third-person placement and perspective transitions. */
-    public static void apply(Camera camera, float partialTick) {
-        if (active && !isCosmeticsOpen()) exit();
-        if (!isActive()) return;
+    private static float easedProgress(long started, float seconds) {
+        float progress = Mth.clamp((System.nanoTime() - started) / (seconds * 1_000_000_000.0F), 0.0F, 1.0F);
+        return progress * progress * progress * (progress * (progress * 6.0F - 15.0F) + 10.0F);
+    }
+
+    /** Runs after vanilla third-person placement and HMI's perspective transition. */
+    public static void apply(Camera camera, float partialTick, Vec3 frameStart, float startYaw, float startPitch) {
         Minecraft mc = Minecraft.getInstance();
+        if (!isCosmeticsOpen()) suspendedUntilClosed = false;
+        if (active && !isCosmeticsOpen()) exit();
+        if (mc.player == null) {
+            if (active || exiting) finishExit();
+            return;
+        }
+        if (exiting) {
+            if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK
+                && mc.options.getCameraType() != previousPerspective) {
+                suspendedUntilClosed = true;
+                finishExit(); // the user changed perspective manually
+                return;
+            }
+            float progress = Mth.clamp((System.nanoTime() - exitStartedNanos) / (EXIT_SECONDS * 1_000_000_000.0F), 0.0F, 1.0F);
+            float eased = easedProgress(exitStartedNanos, EXIT_SECONDS);
+            Vec3 destination = previousPerspective == CameraType.FIRST_PERSON
+                ? mc.player.getEyePosition(partialTick) : camera.position();
+            float destinationYaw = previousPerspective == CameraType.FIRST_PERSON ? mc.player.getYRot() : camera.yRot();
+            float destinationPitch = previousPerspective == CameraType.FIRST_PERSON ? mc.player.getXRot() : camera.xRot();
+            float yaw = exitYaw + Mth.wrapDegrees(destinationYaw - exitYaw) * eased;
+            float pitch = Mth.lerp(eased, exitPitch, destinationPitch);
+            Vec3 position = exitPosition.lerp(destination, eased);
+            camera.setRotation(yaw, pitch);
+            camera.setPosition(position);
+            lastPosition = position;
+            lastYaw = yaw;
+            lastPitch = pitch;
+            if (progress >= 1.0F) finishExit();
+            return;
+        }
+        if (!isActive()) return;
+        if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+            suspendedUntilClosed = true;
+            finishExit(); // do not fight a manual perspective change
+            return;
+        }
         int focus = mc.gui.screen() instanceof ThirdGuiPanelScreen third
             ? third.getCosmeticsCameraFocus()
             : ((ClickGuiScreen) mc.gui.screen()).getCosmeticsPanel().getCameraFocus();
@@ -89,38 +150,38 @@ public final class CosmeticsCameraController {
             else if (focus == 1) focusBack();
             else focusBody();
         }
-        // Start from the actual pre-override camera (including any perspective animation),
-        // rather than teleporting it to a point close to the character.
         if (entrancePosition == null) {
-            entrancePosition = camera.position();
-            entranceYaw = camera.yRot();
-            entrancePitch = camera.xRot();
+            // The camera has already been repositioned by vanilla on this frame;
+            // use its PREVIOUS frame pose to avoid a one-frame jump at entry.
+            entrancePosition = frameStart;
+            entranceYaw = startYaw;
+            entrancePitch = startPitch;
             entranceStartedNanos = System.nanoTime();
         }
         tick();
-
-        // Interpolate the player's feet to avoid judder while walking.
         double x = Mth.lerp((double)partialTick, mc.player.xo, mc.player.getX());
         double y = Mth.lerp((double)partialTick, mc.player.yo, mc.player.getY());
         double z = Mth.lerp((double)partialTick, mc.player.zo, mc.player.getZ());
         double yaw = Math.toRadians(currentYaw);
         double pitch = Math.toRadians(currentPitch);
         double radius = currentDistance * Math.cos(pitch);
-        // In Third GUI the character stands between the left category rail and
-        // right item browser, not underneath the browser at screen centre.
+        // Keep the character in the clear space between the category rail and browser.
         double lateral = mc.gui.screen() instanceof ThirdGuiPanelScreen ? 0.65 : 0.0;
         Vec3 destination = new Vec3(
             x + radius * Math.sin(yaw) + lateral * Math.cos(yaw),
             y + currentOffsetY + currentDistance * Math.sin(pitch),
             z + radius * Math.cos(yaw) - lateral * Math.sin(yaw)
         );
-        float progress = Mth.clamp((System.nanoTime() - entranceStartedNanos) / (ENTRANCE_SECONDS * 1_000_000_000.0F), 0.0F, 1.0F);
-        // Quintic smoothstep: zero velocity at both ends of the camera move.
-        float eased = progress * progress * progress * (progress * (progress * 6.0F - 15.0F) + 10.0F);
+        float eased = easedProgress(entranceStartedNanos, ENTRANCE_SECONDS);
         float destinationYaw = 180.0F - currentYaw;
-        camera.setRotation(entranceYaw + Mth.wrapDegrees(destinationYaw - entranceYaw) * eased,
-            Mth.lerp(eased, entrancePitch, currentPitch));
-        camera.setPosition(entrancePosition.lerp(destination, eased));
+        float renderedYaw = entranceYaw + Mth.wrapDegrees(destinationYaw - entranceYaw) * eased;
+        float renderedPitch = Mth.lerp(eased, entrancePitch, currentPitch);
+        Vec3 renderedPosition = entrancePosition.lerp(destination, eased);
+        camera.setRotation(renderedYaw, renderedPitch);
+        camera.setPosition(renderedPosition);
+        lastPosition = renderedPosition;
+        lastYaw = renderedYaw;
+        lastPitch = renderedPitch;
     }
 
     /** A render-state-only weapon: never changes the inventory or the server's held item. */
@@ -188,8 +249,6 @@ public final class CosmeticsCameraController {
         float seconds = Mth.clamp((now - lastFrameNanos) / 1_000_000_000.0F, 0.0F, 0.1F);
         lastFrameNanos = now;
         float factor = 1.0F - (float) Math.exp(-5.0F * seconds);
-        // The camera stays still once it has reached the focus. Only dragging can
-        // change its angle; switching cosmetics changes it deliberately.
         currentYaw += Mth.wrapDegrees(targetYaw - currentYaw) * factor;
         currentPitch = Mth.lerp(factor, currentPitch, targetPitch);
         currentDistance = Mth.lerp(factor, currentDistance, targetDistance);

@@ -2,6 +2,8 @@ package sg.gui.manager.now;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -19,7 +21,7 @@ import java.util.Map;
 
 public class MainMenuScreen extends Screen {
     private static final String BACKGROUND_DIR = "assets/deluxe/textures/gui/mainmenu/background/";
-    private static final String COMMUNITY_URL = "https://t.me/Rose";
+    private static final String COMMUNITY_URL = "https://t.me/rose_visuals";
     private final AccountManagerPanel accountManagerPanel = new AccountManagerPanel();
     private boolean flag = false;
     private final AnimatedValue animation = new AnimatedValue(260L);
@@ -525,7 +527,8 @@ public class MainMenuScreen extends Screen {
                             local7251_2 - 59.0F * local7251_3,
                             16.5F * local7251_3,
                             16.5F * local7251_3,
-                             () -> Util.getPlatform().openUri(COMMUNITY_URL)
+                            () -> SystemToast.addOrUpdate(Minecraft.getInstance().gui.toastManager(),
+                                SystemToastId.PACK_LOAD_FAILURE, Component.literal("Discord"), Component.literal("Скоро добавим"))
                     )
             );
         }

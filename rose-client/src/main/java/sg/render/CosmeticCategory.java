@@ -1,5 +1,7 @@
 package sg.render;
 
+import java.util.Locale;
+
 public enum CosmeticCategory {
    HATS,
    MASKS,
@@ -11,6 +13,8 @@ public enum CosmeticCategory {
    PAWS,
    STOCKINGS,
    HEADS;
+
+   private final String configKey = name().toLowerCase(Locale.ROOT);
 
    public static CosmeticCategory fromConfigKey(String configKey) {
       return switch (configKey) {
@@ -29,7 +33,7 @@ public enum CosmeticCategory {
    }
 
    public String getConfigKey() {
-      return this.name().toLowerCase();
+      return this.configKey;
    }
 
    public boolean isFurryCategory() {
