@@ -338,6 +338,11 @@ public class ThirdGuiScreen extends Screen implements MinecraftAccess {
       }
       this.initialized = true;
       this.closing = false;
+      this.allCollapsed = true;
+      this.moduleViews.values().forEach(view -> {
+         view.collapsed = true;
+         view.collapse.snap(0.0F);
+      });
       this.lastFrameNanos = 0L;
       this.openedAtMillis = System.currentTimeMillis();
       this.openAnimation.set(1.0F);
@@ -1713,7 +1718,6 @@ public class ThirdGuiScreen extends Screen implements MinecraftAccess {
       this.clock = 0.0F;
       this.scroll = 0.0F;
       this.scrollTarget = 0.0F;
-      this.allCollapsed = false;
        this.closePicker();
     }
 
@@ -2233,9 +2237,9 @@ public class ThirdGuiScreen extends Screen implements MinecraftAccess {
 
    private static final class ModuleView {
       final ThirdGuiAnim enabled = new ThirdGuiAnim(0.0F, 16.0F);
-      final ThirdGuiAnim collapse = new ThirdGuiAnim(1.0F, 12.0F);
+      final ThirdGuiAnim collapse = new ThirdGuiAnim(0.0F, 12.0F);
       final ThirdGuiAnim hover = new ThirdGuiAnim(0.0F, 18.0F);
-      boolean collapsed;
+      boolean collapsed = true;
    }
 
    private static final class SettingView {

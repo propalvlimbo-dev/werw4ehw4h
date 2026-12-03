@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import sg.render.ClientCosmeticSelections;
 import sg.render.WeaponSkinVariant;
+import sg.ec.WeaponSkinStacks;
 import net.minecraft.world.phys.Vec3;
 import sg.gui.click.ClickGuiScreen;
 import sg.gui.third.ThirdGuiPanelScreen;
@@ -26,8 +27,9 @@ public final class CosmeticsCameraController {
     private static float targetOffsetY = 1.0F, currentOffsetY = 1.0F;
     private static long lastFrameNanos;
     private static long entranceStartedNanos;
-    private static final float ENTRANCE_SECONDS = 1.45F;
-    private static final float ENTRANCE_DISTANCE = 0.65F;
+    private static Vec3 entrancePosition;
+    private static float entranceYaw, entrancePitch;
+    private static final float ENTRANCE_SECONDS = 1.1F;
 
     private CosmeticsCameraController() { }
 
@@ -55,9 +57,9 @@ public final class CosmeticsCameraController {
         currentYaw = targetYaw;
         targetPitch = currentPitch = 12.0F;
         targetOffsetY = currentOffsetY = 1.35F;
-        targetDistance = 2.8F;
-        currentDistance = ENTRANCE_DISTANCE; // start near the player's eyes
-        lastFrameNanos = entranceStartedNanos = System.nanoTime();
+        targetDistance = currentDistance = 4.1F;
+        entrancePosition = null; // capture the actual camera on the first rendered frame
+        lastFrameNanos = System.nanoTime();
     }
 
     /** Restore the user's perspective, including when the screen is replaced. */
@@ -65,6 +67,7 @@ public final class CosmeticsCameraController {
         if (!active) return;
         active = false;
         lastFocus = -1;
+        entrancePosition = null;
         Minecraft mc = Minecraft.getInstance();
         if (previousPerspective != null && mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
             mc.options.setCameraType(previousPerspective);
@@ -86,6 +89,14 @@ public final class CosmeticsCameraController {
             else if (focus == 1) focusBack();
             else focusBody();
         }
+        // Start from the actual pre-override camera (including any perspective animation),
+        // rather than teleporting it to a point close to the character.
+        if (entrancePosition == null) {
+            entrancePosition = camera.position();
+            entranceYaw = camera.yRot();
+            entrancePitch = camera.xRot();
+            entranceStartedNanos = System.nanoTime();
+        }
         tick();
 
         // Interpolate the player's feet to avoid judder while walking.
@@ -98,27 +109,34 @@ public final class CosmeticsCameraController {
         // In Third GUI the character stands between the left category rail and
         // right item browser, not underneath the browser at screen centre.
         double lateral = mc.gui.screen() instanceof ThirdGuiPanelScreen ? 0.65 : 0.0;
-        camera.setRotation(180.0F - currentYaw, currentPitch);
-        camera.setPosition(new Vec3(
+        Vec3 destination = new Vec3(
             x + radius * Math.sin(yaw) + lateral * Math.cos(yaw),
             y + currentOffsetY + currentDistance * Math.sin(pitch),
             z + radius * Math.cos(yaw) - lateral * Math.sin(yaw)
-        ));
+        );
+        float progress = Mth.clamp((System.nanoTime() - entranceStartedNanos) / (ENTRANCE_SECONDS * 1_000_000_000.0F), 0.0F, 1.0F);
+        // Quintic smoothstep: zero velocity at both ends of the camera move.
+        float eased = progress * progress * progress * (progress * (progress * 6.0F - 15.0F) + 10.0F);
+        float destinationYaw = 180.0F - currentYaw;
+        camera.setRotation(entranceYaw + Mth.wrapDegrees(destinationYaw - entranceYaw) * eased,
+            Mth.lerp(eased, entrancePitch, currentPitch));
+        camera.setPosition(entrancePosition.lerp(destination, eased));
     }
 
     /** A render-state-only weapon: never changes the inventory or the server's held item. */
     public static ItemStack previewHeldItem(LivingEntity entity, ItemStack original) {
         Minecraft mc = Minecraft.getInstance();
-        if (!isActive() || entity != mc.player) return original;
+        if (entity != mc.player) return original;
+        if (!isActive()) return WeaponSkinStacks.applySelectedSkin(original);
         boolean mace;
         if (mc.gui.screen() instanceof ThirdGuiPanelScreen third) {
-            if (!third.isSkinChangerTab()) return original;
+            if (!third.isSkinChangerTab()) return WeaponSkinStacks.applySelectedSkin(original);
             mace = third.isMacePreview();
         } else if (mc.gui.screen() instanceof ClickGuiScreen first) {
-            if (!first.getCosmeticsPanel().isSkinChangerTab()) return original;
+            if (!first.getCosmeticsPanel().isSkinChangerTab()) return WeaponSkinStacks.applySelectedSkin(original);
             mace = first.getCosmeticsPanel().isMacePreview();
         } else {
-            return original;
+            return WeaponSkinStacks.applySelectedSkin(original);
         }
         WeaponSkinVariant variant = mace ? ClientCosmeticSelections.getSelectedMaceSkin() : ClientCosmeticSelections.getSelectedSwordSkin();
         ItemStack preview = new ItemStack(mace ? Items.MACE : Items.DIAMOND_SWORD);
@@ -130,7 +148,7 @@ public final class CosmeticsCameraController {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) targetYaw = nearestYaw(-mc.player.getYRot());
         targetPitch = 6.0F;
-        targetDistance = 1.9F;
+        targetDistance = 2.7F;
         targetOffsetY = 1.58F;
     }
 
@@ -138,7 +156,7 @@ public final class CosmeticsCameraController {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) targetYaw = nearestYaw(180.0F - mc.player.getYRot() + 25.0F);
         targetPitch = 14.0F;
-        targetDistance = 2.9F;
+        targetDistance = 4.2F;
         targetOffsetY = 1.25F;
     }
 
@@ -146,7 +164,7 @@ public final class CosmeticsCameraController {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) targetYaw = nearestYaw(-mc.player.getYRot());
         targetPitch = 12.0F;
-        targetDistance = 2.8F;
+        targetDistance = 4.1F;
         targetOffsetY = 1.0F;
     }
 
@@ -162,7 +180,7 @@ public final class CosmeticsCameraController {
 
     public static void onMouseScroll(double amount) {
         if (!isActive()) return;
-        targetDistance = Mth.clamp(targetDistance - (float) amount * 0.25F, 1.3F, 5.5F);
+        targetDistance = Mth.clamp(targetDistance - (float) amount * 0.25F, 2.2F, 6.5F);
     }
 
     private static void tick() {
@@ -174,13 +192,7 @@ public final class CosmeticsCameraController {
         // change its angle; switching cosmetics changes it deliberately.
         currentYaw += Mth.wrapDegrees(targetYaw - currentYaw) * factor;
         currentPitch = Mth.lerp(factor, currentPitch, targetPitch);
-        float entrance = Mth.clamp((now - entranceStartedNanos) / (ENTRANCE_SECONDS * 1_000_000_000.0F), 0.0F, 1.0F);
-        if (entrance < 1.0F) {
-            float eased = entrance * entrance * (3.0F - 2.0F * entrance);
-            currentDistance = Mth.lerp(eased, ENTRANCE_DISTANCE, targetDistance);
-        } else {
-            currentDistance = Mth.lerp(factor, currentDistance, targetDistance);
-        }
+        currentDistance = Mth.lerp(factor, currentDistance, targetDistance);
         currentOffsetY = Mth.lerp(factor, currentOffsetY, targetOffsetY);
     }
 

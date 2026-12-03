@@ -38,6 +38,7 @@ public abstract class ArmedEntityRenderStateItemOverrideMixin {
    private static ItemStack replaceLeftArmStack(ItemStack var0, LivingEntity var1) {
       HeldItemRenderOverrideEvent var2 = HeldItemRenderOverrideEvent.INSTANCE.resetForStackInArm(var1, HumanoidArm.LEFT, var0);
       RoseClient.getInstance().getEventBus().post(var2);
-      return var2.getStack();
+      return var1 == net.minecraft.client.Minecraft.getInstance().player
+         ? sg.ec.WeaponSkinStacks.applySelectedSkin(var2.getStack()) : var2.getStack();
    }
 }

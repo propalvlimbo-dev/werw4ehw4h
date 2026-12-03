@@ -401,6 +401,11 @@ public final class ClientCosmeticSelections {
    }
 
    public static void selectCatalogModel(CosmeticCategory category, String modelName) {
+      // Migrate profiles that still have the removed Rose hat selected.
+      if (category == CosmeticCategory.HATS && "rose".equals(modelName)) {
+         clearCatalogModelSelection(category);
+         return;
+      }
       if (category != null && modelName != null && !modelName.isEmpty()) {
          selectedCatalogModelNames.put(category, modelName);
          catalogModelCategories.add(category);
