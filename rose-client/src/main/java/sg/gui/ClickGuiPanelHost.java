@@ -21,6 +21,8 @@ public interface ClickGuiPanelHost {
    default float getSearchOverlayAlpha() { return 0.0F; }
    default boolean isUnderSearch(float x, float y, float width, float height) { return false; }
    default boolean usesCustomBackground() { return false; }
+   /** Show the real player in the world instead of a GUI picture-in-picture entity. */
+   default boolean usesWorldCosmeticsPreview() { return false; }
    default int getPanelBackgroundColor() { return sg.util.time.ThemeEditor.getColorArgb(sg.theme.ThemeColorSlot.BACKGROUND); }
    default int getPanelCardColor() { return getPanelBackgroundColor(); }
    default float getThemeColorPanelBottomInset() { return 36.0F; }

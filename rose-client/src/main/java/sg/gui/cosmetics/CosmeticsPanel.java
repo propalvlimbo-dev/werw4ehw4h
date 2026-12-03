@@ -539,8 +539,29 @@ public final class CosmeticsPanel {
       RoseClient.getInstance().getServices().getConfigManager().getModuleConfig().save();
    }
 
+   private int columns() {
+      return this.А.usesWorldCosmeticsPreview() ? 2 : 3;
+   }
+
+   /** Native Third GUI units: left categories, open centre, right item browser. */
+   private float catalogX() {
+      return this.А.usesWorldCosmeticsPreview() ? this.А.getGuiX() + 650.0F : this.А.getGuiX() + this.Ь3();
+   }
+
+   private float catalogWidth() {
+      return this.А.usesWorldCosmeticsPreview() ? 380.0F : this.А.getGuiWidth() - this.Ь3() - ВчФ;
+   }
+
+   private float togglesX() {
+      return this.А.usesWorldCosmeticsPreview() ? this.catalogX() + 10.0F : this.А.getGuiX() + this.А.getGuiWidth() + ВЭг + В必Ю;
+   }
+
+   private float togglesWidth() {
+      return this.А.usesWorldCosmeticsPreview() ? this.catalogWidth() - 20.0F : ВЭ0 - В必Ч;
+   }
+
    private float ЬЩ() {
-      return this.А.getGuiWidth() - this.Ь3() - ВчФ;
+      return this.catalogWidth();
    }
 
    private void Ф(float var1, float var2, float var3, String var4, float var5, float var6) {
@@ -561,7 +582,7 @@ public final class CosmeticsPanel {
 
    private float Г(int var1, float var2) {
       int var3 = this.field_8[var1];
-      return var3 < 0 ? Float.NaN : this.А.getGuiY() + this.Ьь() + var3 / 3 * ВГм + var2 + this.Дм + this.А.getLayoutOffset(var3);
+      return var3 < 0 ? Float.NaN : this.А.getGuiY() + this.Ьь() + var3 / this.columns() * ВГм + var2 + this.Дм + this.А.getLayoutOffset(var3);
    }
 
    private void л(float var1, float var2) {
@@ -779,6 +800,25 @@ public final class CosmeticsPanel {
    }
 
    private void method_3з() {
+      if (this.А.usesWorldCosmeticsPreview()) {
+         float left = this.А.getGuiX();
+         float top = this.А.getGuiY();
+         float height = this.А.getGuiHeight();
+         float sidebarWidth = this.А.getSidebarWidth();
+         float right = this.catalogX() - 10.0F;
+         float rightWidth = this.catalogWidth() + 20.0F;
+         // Do not paint the centre: the actual third-person player is rendered by the world.
+         UiDrawing.drawShadow(left, top, sidebarWidth, height, ВЭ4, this.п_);
+         UiDrawing.drawRoundedRect(left, top, sidebarWidth, height, ВЭЪ, this.пO);
+         UiDrawing.drawOutline(left, top, sidebarWidth, height, 1.0F, ВЭт, this.пР);
+         UiDrawing.drawRoundedRect(left + 10.0F, top + ВЭЧ, sidebarWidth - 20.0F, 1.0F, 0.0F, this.пР);
+         UiDrawing.drawRoundedRect(left, top + height - ВЭ诶, sidebarWidth, 1.0F, 0.0F, this.пШ);
+         UiDrawing.drawShadow(right, top, rightWidth, height, ВЭ4, this.п_);
+         UiDrawing.drawRoundedRect(right, top, rightWidth, height, ВЭЪ, this.пO);
+         UiDrawing.drawOutline(right, top, rightWidth, height, 1.0F, ВЭт, this.пР);
+         UiDrawing.drawRoundedRect(right, top + ВЭа, rightWidth, 1.0F, 0.0F, this.пШ);
+         return;
+      }
       float var1 = this.А.getGuiX();
       float var2 = this.А.getGuiY();
       float var3 = this.А.getGuiWidth();
@@ -903,21 +943,22 @@ public final class CosmeticsPanel {
             return true;
          } else {
             if (this.В_ed2fe0c8 != CosmeticsPanel.PanelTab.ITEMS) {
-               float var20 = this.А.getGuiX() + this.А.getGuiWidth() + ВщБ;
+               float var20 = this.А.usesWorldCosmeticsPreview() ? this.togglesX() : this.А.getGuiX() + this.А.getGuiWidth() + ВщБ;
                float var28 = this.А.getGuiY() + this.А.getGuiHeight() - ВщС;
-               if (this.Ф(var1, var2, var20, var28, Вщз, Вщц)) {
+               float toggleWidth = this.А.usesWorldCosmeticsPreview() ? this.togglesWidth() : Вщз;
+               if (this.Ф(var1, var2, var20, var28, toggleWidth, Вщц)) {
                   ClientCosmeticSelections.setShownOnSelf(!ClientCosmeticSelections.isShownOnSelf());
                   this.method_3н();
                   return true;
                }
 
-               if (this.Ф(var1, var2, var20, var28 + Вщя, ВГс, ВГВ)) {
+               if (this.Ф(var1, var2, var20, var28 + Вщя, toggleWidth, ВГВ)) {
                   ClientCosmeticSelections.setShownOnFriends(!ClientCosmeticSelections.isShownOnFriends());
                   this.method_3н();
                   return true;
                }
 
-               if (this.Ф(var1, var2, var20, var28 + ВГЯ, ВГХ, ВГе)) {
+               if (this.Ф(var1, var2, var20, var28 + ВГЯ, toggleWidth, ВГе)) {
                   ClientCosmeticSelections.setShownOnOtherPlayers(!ClientCosmeticSelections.isShownOnOtherPlayers());
                   this.method_3н();
                   return true;
@@ -1059,7 +1100,7 @@ public final class CosmeticsPanel {
 
    private float Ф(float var1, int var2) {
       int var3 = this.field_8[var2];
-      return var3 < 0 ? Float.NaN : var1 + var3 % 3 * (this.Ьщ() + ВГЖ);
+      return var3 < 0 ? Float.NaN : var1 + var3 % this.columns() * (this.Ьщ() + ВГЖ);
    }
 
    private void Ф(String var1, float var2, float var3, boolean var4) {
@@ -1092,7 +1133,7 @@ public final class CosmeticsPanel {
 
    public float Ь2() {
       this.method_3ч();
-      int var1 = (this.пТ + 3 - 1) / 3;
+      int var1 = (this.пТ + this.columns() - 1) / this.columns();
       return this.Ьь() - ВГ衣 + var1 * ВГш - (var1 == 0 ? 0.0F : ВГИ) + ВГь;
    }
 
@@ -1109,6 +1150,19 @@ public final class CosmeticsPanel {
    }
 
    private void Ф(GuiGraphicsExtractor var1, float var2, float var3) {
+      if (this.А.usesWorldCosmeticsPreview()) {
+         if (this.В_ed2fe0c8 != CosmeticsPanel.PanelTab.ITEMS) {
+            float x = this.togglesX();
+            float width = this.togglesWidth();
+            float y = this.А.getGuiY() + this.А.getGuiHeight() - В必Л;
+            UiDrawing.drawRoundedRect(x, y - В必1, width, 1.0F, 0.0F, this.пШ);
+            UiDrawing.drawText(ClientFonts.getMediumFont(), ClientLocalization.selectLocalizedText(В必衣, В必ш), x + 4.0F, y - В必ь, 10, this.п6);
+            this.Ф(x, y, width, ClientLocalization.translate(В必ж), ClientCosmeticSelections.isShownOnSelf(), this.сб, this.Ф(var2, var3, x, y, width, В必弟) ? 1.0F : 0.0F);
+            this.Ф(x, y + В必б, width, ClientLocalization.translate(В必Ы), ClientCosmeticSelections.isShownOnFriends(), this.сЫ, this.Ф(var2, var3, x, y + В必l, width, В必8) ? 1.0F : 0.0F);
+            this.Ф(x, y + В必5, width, ClientLocalization.translate(В必в), ClientCosmeticSelections.isShownOnOtherPlayers(), this.сl, this.Ф(var2, var3, x, y + В必ъ, width, В必М) ? 1.0F : 0.0F);
+         }
+         return;
+      }
       float var4 = this.А.getGuiX() + this.А.getGuiWidth() + ВЭг;
       float var5 = this.А.getGuiY();
       float var6 = ВЭ0;
@@ -1237,7 +1291,12 @@ public final class CosmeticsPanel {
    }
 
    public float ЬЮ() {
-      return this.А.getGuiHeight() - ВГж;
+      return this.А.getGuiHeight() - ВГж - (this.А.usesWorldCosmeticsPreview() && this.В_ed2fe0c8 != PanelTab.ITEMS ? 120.0F : 0.0F);
+   }
+
+   /** Visible browser viewport for the Third GUI's scroll bounds. */
+   public float getBrowserViewportHeight() {
+      return this.ЬА();
    }
 
    private void и(float var1, float var2) {
@@ -1364,7 +1423,7 @@ public final class CosmeticsPanel {
    }
 
    private float Ью() {
-      return this.А.getGuiX() + this.А.getGuiWidth() - ВчЕ - this.Ьв();
+      return (this.А.usesWorldCosmeticsPreview() ? this.catalogX() + this.catalogWidth() : this.А.getGuiX() + this.А.getGuiWidth()) - ВчЕ - this.Ьв();
    }
 
    private void З(String var1, float var2, float var3, int var4, int var5) {
@@ -1509,7 +1568,7 @@ public final class CosmeticsPanel {
    }
 
    private float Ьщ() {
-      return (this.ЬЩ() - ВчЙ) / Вчк;
+      return (this.ЬЩ() - ВчЙ) / this.columns();
    }
 
    private void method_2(float var1, float var2, float var3) {
@@ -1562,7 +1621,7 @@ public final class CosmeticsPanel {
    }
 
    private float Ь3() {
-      return this.А.getSidebarWidth() + ВчО;
+      return this.А.usesWorldCosmeticsPreview() ? 650.0F : this.А.getSidebarWidth() + ВчО;
    }
 
    private void ь(float var1, float var2, float var3) {
@@ -1607,6 +1666,11 @@ public final class CosmeticsPanel {
 
    /** Only the model area captures dragging/zooming; the controls below stay clickable. */
    public boolean isCharacterPreviewHovered(float x, float y) {
+      if (this.А.usesWorldCosmeticsPreview()) {
+         return x >= this.А.getGuiX() + this.А.getSidebarWidth() + 8.0F
+            && x <= this.catalogX() - 12.0F
+            && y >= this.А.getGuiY() && y <= this.А.getGuiY() + this.А.getGuiHeight();
+      }
       float left = this.А.getGuiX() + this.А.getGuiWidth() + ВЭг;
       float top = this.А.getGuiY();
       return x >= left + 6.0F && x <= left + ВЭ0 - 6.0F

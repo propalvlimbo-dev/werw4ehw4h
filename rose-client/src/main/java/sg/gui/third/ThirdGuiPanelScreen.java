@@ -11,6 +11,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.lwjgl.glfw.GLFW;
 import sg.client.RoseClient;
+import sg.gui.cosmetics.CosmeticsCameraController;
 import sg.render.WorldProjection;
 import sg.render.pipeline.ThemeWave;
 import sg.render.pipeline.UiDrawing;
@@ -43,6 +44,7 @@ public final class ThirdGuiPanelScreen extends Screen {
    private final ThirdGuiAnim openness = new ThirdGuiAnim(0.0F, 12.0F);
    private ThirdGuiCategory category;
    private boolean closing;
+   private boolean rotatingPreview;
    private long lastFrame;
    private float scale = 1.0F;
    private float x;
@@ -66,6 +68,9 @@ public final class ThirdGuiPanelScreen extends Screen {
       this.reveal.set(1.0F);
       this.widthAnim.snap(this.targetWidth());
    }
+
+   public boolean isCosmeticsActive() { return this.category == ThirdGuiCategory.COSMETICS && !this.closing; }
+   public int getCosmeticsCameraFocus() { return this.editors.cosmeticsFocus(); }
 
    @Override public boolean isPauseScreen() { return false; }
    @Override protected void extractBlurredBackground(GuiGraphicsExtractor graphics) { }
@@ -156,6 +161,9 @@ public final class ThirdGuiPanelScreen extends Screen {
          return;
       }
       this.layout(dt);
+      if (this.isCosmeticsActive() && !CosmeticsCameraController.isActive()) {
+         CosmeticsCameraController.enter();
+      }
       Vector2f mouse = this.mouse(mouseX, mouseY);
       Vector2f contentMouse = new Vector2f(mouse.x, mouse.y - this.contentOffset());
       ThemeWave.INSTANCE.beginFrame();
@@ -163,12 +171,14 @@ public final class ThirdGuiPanelScreen extends Screen {
       UiDrawing.disableScissor();
       UiDrawing.resetGlobalAlpha();
       UiDrawing.drawRoundedRect(0.0F, 0.0F, window.getScreenWidth(), window.getScreenHeight(), 0.0F,
-         ThirdGuiColors.alpha(0xFF000000, 0.38F * this.openness.value));
+         ThirdGuiColors.alpha(0xFF000000, (this.isCosmeticsActive() ? 0.12F : 0.38F) * this.openness.value));
       UiDrawing.setGlobalAlpha(255.0F * this.openness.value);
       UiDrawing.setTransform(this.transform(this.scale, this.x, this.y));
-      UiDrawing.drawShadow(0.0F, 6.5F, this.windowWidth, HEIGHT, 20.0F, 0x99000000);
-      UiDrawing.drawRoundedRect(0.0F, 0.0F, this.windowWidth, HEIGHT, 15.0F, ThirdGuiColors.PANEL);
-      UiDrawing.drawOutline(0.0F, 0.0F, this.windowWidth, HEIGHT, 1.0F, 15.0F, 0x16FFFFFF);
+      if (!this.isCosmeticsActive()) {
+         UiDrawing.drawShadow(0.0F, 6.5F, this.windowWidth, HEIGHT, 20.0F, 0x99000000);
+         UiDrawing.drawRoundedRect(0.0F, 0.0F, this.windowWidth, HEIGHT, 15.0F, ThirdGuiColors.PANEL);
+         UiDrawing.drawOutline(0.0F, 0.0F, this.windowWidth, HEIGHT, 1.0F, 15.0F, 0x16FFFFFF);
+      }
       this.drawRail(mouse);
       String title = this.category.title();
       UiDrawing.drawText(ThirdGuiFonts.semibold(), title, CONTENT_INSET,
@@ -179,7 +189,9 @@ public final class ThirdGuiPanelScreen extends Screen {
          this.windowWidth - 26.0F - ThirdGuiScreen.width(ThirdGuiFonts.semibold(), "×", 21.0F) / 2.0F,
          UiDrawing.alignTextCenterY(ThirdGuiFonts.semibold(), "×", HEADER_CENTER_Y - 2.0F, 21.0F),
          21.0F, ThirdGuiColors.TEXT, 0.0F, 0.5F, 1.0F);
-      UiDrawing.drawRoundedRect(CONTENT_INSET, HEADER_HEIGHT, this.windowWidth - CONTENT_INSET * 2.0F, 1.0F, 0.0F, ThirdGuiColors.BORDER);
+      if (!this.isCosmeticsActive()) {
+         UiDrawing.drawRoundedRect(CONTENT_INSET, HEADER_HEIGHT, this.windowWidth - CONTENT_INSET * 2.0F, 1.0F, 0.0F, ThirdGuiColors.BORDER);
+      }
       float revealAlpha = ThirdGuiAnim.outCubic(this.reveal.value);
       UiDrawing.setGlobalAlpha(255.0F * this.openness.value * revealAlpha);
       UiDrawing.setTransform(this.transform(this.scale * this.editors.scale(),
@@ -217,6 +229,8 @@ public final class ThirdGuiPanelScreen extends Screen {
             if (mouse.x >= RAIL_LEFT && mouse.x <= RAIL_LEFT + RAIL_BUTTON
                && mouse.y >= buttonY && mouse.y <= buttonY + RAIL_BUTTON) {
                if (CATEGORIES[i] != this.category) {
+                  if (this.category == ThirdGuiCategory.COSMETICS) CosmeticsCameraController.exit();
+                  this.rotatingPreview = false;
                   this.slideDirection = i > indexOf(this.category) ? 1.0F : -1.0F;
                   this.category = CATEGORIES[i];
                   this.editors.select(this.category);
@@ -232,21 +246,37 @@ public final class ThirdGuiPanelScreen extends Screen {
             this.onClose();
             return true;
          }
+         if (this.isCosmeticsActive() && this.editors.isCosmeticsPreviewHovered(mouse.x, contentY)) {
+            this.rotatingPreview = true;
+            return true;
+         }
       }
       this.editors.mouseClicked(mouse.x, contentY, event.button());
       return true;
    }
 
    @Override public boolean mouseReleased(MouseButtonEvent event) {
+      if (event.button() == 0) this.rotatingPreview = false;
       Vector2f mouse = this.mouse(event.x(), event.y());
       this.editors.mouseReleased(mouse.x, mouse.y - this.contentOffset(), event.button());
       return true;
    }
-   @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) { return true; }
+   @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+      if (this.rotatingPreview && event.button() == 0 && this.isCosmeticsActive()) {
+         double factor = Minecraft.getInstance().getWindow().getGuiScale() / (this.scale * this.editors.scale());
+         CosmeticsCameraController.onMouseDrag(dx * factor, dy * factor);
+      }
+      return true;
+   }
    @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
       if (!this.closing) {
          Vector2f mouse = this.mouse(x, y);
-         this.editors.mouseScrolled(mouse.x, mouse.y - this.contentOffset(), vertical);
+         float contentY = mouse.y - this.contentOffset();
+         if (this.isCosmeticsActive() && this.editors.isCosmeticsPreviewHovered(mouse.x, contentY)) {
+            CosmeticsCameraController.onMouseScroll(vertical);
+         } else {
+            this.editors.mouseScrolled(mouse.x, contentY, vertical);
+         }
       }
       return true;
    }
@@ -263,12 +293,16 @@ public final class ThirdGuiPanelScreen extends Screen {
    }
    @Override public void onClose() {
       if (!this.closing) {
+         CosmeticsCameraController.exit();
+         this.rotatingPreview = false;
          this.editors.clearFocus();
          this.closing = true;
          this.openness.set(0.0F);
       }
    }
    @Override public void removed() {
+      CosmeticsCameraController.exit();
+      this.rotatingPreview = false;
       this.editors.clearFocus();
       RoseClient.getInstance().getServices().getConfigManager().getModuleConfig().save();
       super.removed();

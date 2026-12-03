@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import sg.gui.click.ClickGuiScreen;
+import sg.gui.third.ThirdGuiPanelScreen;
 import sg.modules.ModuleCategory;
 
 /** Orbit camera for the player's own character while the cosmetics tab is open. */
@@ -28,7 +29,9 @@ public final class CosmeticsCameraController {
 
     private static boolean isCosmeticsOpen() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && mc.gui.screen() instanceof ClickGuiScreen screen
+        if (mc.player == null) return false;
+        if (mc.gui.screen() instanceof ThirdGuiPanelScreen third) return third.isCosmeticsActive();
+        return mc.gui.screen() instanceof ClickGuiScreen screen
             && screen.getCurrentCategory() == ModuleCategory.COSMETICS;
     }
 
@@ -44,7 +47,7 @@ public final class CosmeticsCameraController {
         currentYaw = targetYaw;
         targetPitch = currentPitch = 12.0F;
         targetOffsetY = currentOffsetY = 1.35F;
-        targetDistance = 3.4F;
+        targetDistance = 2.8F;
         currentDistance = 1.5F; // fly backwards on entry
         lastFrameNanos = lastInteractionNanos = System.nanoTime();
     }
@@ -66,7 +69,9 @@ public final class CosmeticsCameraController {
         if (active && !isCosmeticsOpen()) exit();
         if (!isActive()) return;
         Minecraft mc = Minecraft.getInstance();
-        int focus = ((ClickGuiScreen) mc.gui.screen()).getCosmeticsPanel().getCameraFocus();
+        int focus = mc.gui.screen() instanceof ThirdGuiPanelScreen third
+            ? third.getCosmeticsCameraFocus()
+            : ((ClickGuiScreen) mc.gui.screen()).getCosmeticsPanel().getCameraFocus();
         if (focus != lastFocus) {
             lastFocus = focus;
             if (focus == 0) focusHead();
@@ -82,11 +87,14 @@ public final class CosmeticsCameraController {
         double yaw = Math.toRadians(currentYaw);
         double pitch = Math.toRadians(currentPitch);
         double radius = currentDistance * Math.cos(pitch);
+        // In Third GUI the character stands between the left category rail and
+        // right item browser, not underneath the browser at screen centre.
+        double lateral = mc.gui.screen() instanceof ThirdGuiPanelScreen ? 0.65 : 0.0;
         camera.setRotation(180.0F - currentYaw, currentPitch);
         camera.setPosition(new Vec3(
-            x + radius * Math.sin(yaw),
+            x + radius * Math.sin(yaw) + lateral * Math.cos(yaw),
             y + currentOffsetY + currentDistance * Math.sin(pitch),
-            z + radius * Math.cos(yaw)
+            z + radius * Math.cos(yaw) - lateral * Math.sin(yaw)
         ));
     }
 
@@ -110,7 +118,7 @@ public final class CosmeticsCameraController {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) targetYaw = nearestYaw(-mc.player.getYRot());
         targetPitch = 12.0F;
-        targetDistance = 3.4F;
+        targetDistance = 2.8F;
         targetOffsetY = 1.0F;
     }
 

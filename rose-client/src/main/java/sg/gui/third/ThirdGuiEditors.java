@@ -42,7 +42,8 @@ final class ThirdGuiEditors implements ClickGuiPanelHost {
    }
 
    void layout(float panelX, float panelY, float width, float height, float alpha) {
-      // Cosmetics has a native 230px preview panel 20px to the right of its main pane.
+      // Cosmetics occupies the same native width, now split into two side panels
+      // with a clear space for the world-rendered player between them.
       float nativeWidth = this.category == ThirdGuiCategory.COSMETICS ? 1050.0F : 800.0F;
       this.scale = Math.min(width / nativeWidth, height / 504.0F);
       this.x = panelX + (width - nativeWidth * this.scale) * 0.5F;
@@ -87,6 +88,15 @@ final class ThirdGuiEditors implements ClickGuiPanelHost {
          // Drain the deferred tooltip while the editor's local transform is still active.
          AutoBuyPanel.Вй(this.getPanelBackgroundColor());
       }
+   }
+
+   int cosmeticsFocus() {
+      return this.cosmetics == null ? 2 : this.cosmetics.getCameraFocus();
+   }
+
+   boolean isCosmeticsPreviewHovered(float x, float y) {
+      return this.category == ThirdGuiCategory.COSMETICS && this.cosmetics != null
+         && this.cosmetics.isCharacterPreviewHovered(this.mouseX(x), this.mouseY(y));
    }
 
    boolean hasDialog() {
@@ -159,7 +169,7 @@ final class ThirdGuiEditors implements ClickGuiPanelHost {
    }
 
    // Cancel each embedded editor's built-in insets, so its visible content starts at (0, 0).
-   // Cosmetics retains its native bounds, sidebar, preview and scrolling unchanged.
+   // Cosmetics retains its native coordinate system, with a live world preview between two panels.
    public float getGuiX() {
       return this.category == ThirdGuiCategory.THEMES ? -18.0F : this.category == ThirdGuiCategory.AUTOBUY ? -10.0F : 0.0F;
    }
@@ -175,10 +185,11 @@ final class ThirdGuiEditors implements ClickGuiPanelHost {
       return this.category == ThirdGuiCategory.COSMETICS ? this.contentHeight : this.contentHeight - this.getGuiY() + 12.0F;
    }
    public float getSidebarWidth() { return this.category == ThirdGuiCategory.COSMETICS ? 160.0F : 0.0F; }
-   public float getModuleViewportHeight() { return this.category == ThirdGuiCategory.COSMETICS ? 426.0F : this.contentHeight; }
+   public float getModuleViewportHeight() { return this.category == ThirdGuiCategory.COSMETICS && this.cosmetics != null ? this.cosmetics.getBrowserViewportHeight() : this.contentHeight; }
    public float getThemeColorPanelBottomInset() { return 12.0F; }
    public float getGuiAlpha() { return this.alpha; }
    public boolean usesCustomBackground() { return true; }
+   public boolean usesWorldCosmeticsPreview() { return this.category == ThirdGuiCategory.COSMETICS; }
    public int getPanelBackgroundColor() { return ThirdGuiColors.PANEL; }
    public int getPanelCardColor() { return ThirdGuiColors.CARD; }
    public float getGuiScroll() { return this.scroll; }
