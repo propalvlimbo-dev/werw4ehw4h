@@ -323,6 +323,9 @@ public abstract class CameraPerspectiveHmiMixin implements HmiCameraAccess {
        }
        Vec3 shake = sg.modules.impl.render.TNTEffect.cameraShake();
        if (shake != Vec3.ZERO) var3.setPosition(var3.position().add(shake));
+       // Cosmetics orbit must run last: vanilla third-person zoom and the HMI
+       // perspective transition otherwise overwrite the camera position.
+       sg.gui.cosmetics.CosmeticsCameraController.apply(var3, var1);
     }
 
     @Unique

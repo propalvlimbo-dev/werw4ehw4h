@@ -1605,6 +1605,25 @@ public final class CosmeticsPanel {
       MACE;
    }
 
+   /** Only the model area captures dragging/zooming; the controls below stay clickable. */
+   public boolean isCharacterPreviewHovered(float x, float y) {
+      float left = this.А.getGuiX() + this.А.getGuiWidth() + ВЭг;
+      float top = this.А.getGuiY();
+      return x >= left + 6.0F && x <= left + ВЭ0 - 6.0F
+         && y >= top + В必А && y <= top + this.А.getGuiHeight() - В必п;
+   }
+
+   /** GTA-камера: 0 = голова, 1 = спина, 2 = всё тело (по текущей вкладке). */
+   public int getCameraFocus() {
+      if (this.В_ed2fe0c8 == PanelTab.HATS || this.В_ed2fe0c8 == PanelTab.MASKS) {
+         return 0;
+      }
+      if (this.В_ed2fe0c8 == PanelTab.WINGS || this.В_ed2fe0c8 == PanelTab.BACKPACKS) {
+         return 1;
+      }
+      return 2;
+   }
+
    private enum PanelTab {
       HATS("Шляпы"),
       MASKS("Маски"),

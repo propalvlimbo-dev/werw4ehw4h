@@ -39,6 +39,7 @@ import sg.gui.animation.GuiLayoutTransition;
 import sg.util.time.ColorMath;
 import sg.gui.profile.ProfileSettingsPanel;
 import sg.gui.cosmetics.CosmeticsPanel;
+import sg.gui.cosmetics.CosmeticsCameraController;
 import sg.animation.FloatAnimation;
 import sg.client.RoseClient;
 import sg.modules.ClientModule;
@@ -77,6 +78,7 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
    private final AutoBuyPanel В_ec501b46 = new AutoBuyPanel(this);
    @SerializedName("В")
    private final CosmeticsPanel В_77119740 = new CosmeticsPanel(this);
+   private boolean rose$rotatingCosmeticsPreview;
    @SerializedName("В")
    private final ThemeEditor В_ec58113c = new ThemeEditor(this);
    @SerializedName("В")
@@ -1122,6 +1124,10 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
 
    @Override
    public boolean mouseDragged(MouseButtonEvent var1, double var2, double var4) {
+      if (this.rose$rotatingCosmeticsPreview && var1.button() == 0) {
+         CosmeticsCameraController.onMouseDrag(var2, var4);
+         return true;
+      }
       if (this.В_98dcdd56.хП()) {
          if (var1.button() == 0) {
             this.В_98dcdd56.Йч(this.toGuiPosition(var1.x(), var1.y()).x);
@@ -1372,6 +1378,9 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
    public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
       this.В_4a396a32 = var1;
       this.updateCoordinates();
+      if (this.Я_e0c4705a == ModuleCategory.COSMETICS && !CosmeticsCameraController.isActive()) {
+         CosmeticsCameraController.enter();
+      }
       Vector2f var5 = this.toGuiPosition(var2, var3);
       this.и = var5.x;
       this.field_9 = var5.y;
@@ -1568,6 +1577,10 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
          return this.В_6ba12e85.й(var3.x, var3.y, var1.button());
       } else {
          if (this.Я_e0c4705a == ModuleCategory.COSMETICS) {
+            if (var1.button() == 0 && this.В_77119740.isCharacterPreviewHovered(var3.x, var3.y)) {
+               this.rose$rotatingCosmeticsPreview = true;
+               return true;
+            }
             return this.В_77119740.щ(var3.x, var3.y, var1.button()) ? true : super.mouseClicked(var1, var2);
          }
 
@@ -1733,6 +1746,10 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
       }
 
       if (this.Я_e0c4705a == ModuleCategory.COSMETICS) {
+         if (this.В_77119740.isCharacterPreviewHovered(var9.x, var9.y)) {
+            CosmeticsCameraController.onMouseScroll(var7);
+            return true;
+         }
          if (this.В_77119740.И(var9.x, var9.y)) {
             float var15 = this.O;
             this.O = Math.clamp(this.O + (float)var7 * с0Й, this.getMinScroll(), 0.0F);
@@ -2123,6 +2140,10 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
 
    @Override
    public boolean mouseReleased(MouseButtonEvent var1) {
+      if (var1.button() == 0 && this.rose$rotatingCosmeticsPreview) {
+         this.rose$rotatingCosmeticsPreview = false;
+         return true;
+      }
       Vector2f var2 = this.toGuiPosition(var1.x(), var1.y());
       if (var1.button() == 0) {
          HudElementRegistry var3 = RoseClient.getInstance().getServices().getHudElements();
@@ -2189,6 +2210,8 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
 
    @Override
    public void onClose() {
+      CosmeticsCameraController.exit();
+      this.rose$rotatingCosmeticsPreview = false;
       if (this.Ч_bbeebd87) {
          ClientSounds.к(ClientSounds.GuiSound.CLOSE);
       }
@@ -2198,6 +2221,13 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
       this.В_77119740.method_36();
       this.saveCategoryScroll();
       this.Ю_bbeebd87 = false;
+   }
+
+   @Override
+   public void removed() {
+      CosmeticsCameraController.exit();
+      this.rose$rotatingCosmeticsPreview = false;
+      super.removed();
    }
 
    public float getGuiY() {
@@ -2507,16 +2537,27 @@ public class ClickGuiScreen extends Screen implements MinecraftAccess {
       return this.В_77119740;
    }
 
+   public ModuleCategory getCurrentCategory() {
+      return this.Я_e0c4705a;
+   }
+
    public ThemeEditor getThemeEditor() {
       return this.В_ec58113c;
    }
 
    public void selectCategory(ModuleCategory var1) {
       if (this.Я_e0c4705a != var1) {
+         if (this.Я_e0c4705a == ModuleCategory.COSMETICS) {
+            CosmeticsCameraController.exit();
+            this.rose$rotatingCosmeticsPreview = false;
+         }
          ClientSounds.к(ClientSounds.GuiSound.TAB, (float)var1.ordinal() / Math.max(1, ModuleCategory.values().length - 1));
          this.saveCategoryScroll();
          this.Я_e0c4705a = var1;
          this.ш = false;
+         if (var1 == ModuleCategory.COSMETICS) {
+            CosmeticsCameraController.enter();
+         }
          В_e0c4705a = var1 == ModuleCategory.COSMETICS ? ModuleCategory.MOVEMENT : var1;
          this.updateCoordinates();
          this.restoreCategoryScroll();
