@@ -31,7 +31,8 @@ public final class BackpackPreview extends PictureInPictureRenderer<BackpackPrev
             this.bounds = this.measure(draw.variant());
          }
 
-         this.bounds.fit(matrices, draw.x(), draw.y(), draw.width(), draw.height());
+         this.bounds.fit(matrices, draw.x() - (state.x1() - state.x0()) * HORIZONTAL_CENTER_FACTOR,
+            draw.y(), draw.width(), draw.height());
          GeometryBoundsConsumer.orient(matrices, PREVIEW_X_ROTATION_DEGREES, PREVIEW_Y_ROTATION_DEGREES, false);
          collector.submitCustomGeometry(matrices, RenderTypes.entityTranslucent(BackpackModel.BODY_TEXTURE), (bodyPose, bodyVertices) -> {
             PoseStack bodyMatrices = new PoseStack();

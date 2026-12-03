@@ -59,7 +59,11 @@ public final class WingPreview extends PictureInPictureRenderer<WingPreviewRende
       for (WingPreviewRenderState.WingDraw draw : state.wings()) {
          AnimatedWingVariant variant = draw.type();
          matrices.pushPose();
-         this.modelBounds.computeIfAbsent(variant.getModel(), model -> this.measure(variant)).fit(matrices, draw.x(), draw.y(), draw.width() * PREVIEW_WIDTH_FACTOR, draw.height() * PREVIEW_HEIGHT_FACTOR);
+         // PiP's model-view already starts at the texture's horizontal centre.
+         // Draw coordinates are viewport-relative, so remove that implicit offset.
+         this.modelBounds.computeIfAbsent(variant.getModel(), model -> this.measure(variant))
+            .fit(matrices, draw.x() - (state.x1() - state.x0()) * HORIZONTAL_CENTER_FACTOR,
+               draw.y(), draw.width() * PREVIEW_WIDTH_FACTOR, draw.height() * PREVIEW_HEIGHT_FACTOR);
          GeometryBoundsConsumer.orient(matrices, PREVIEW_X_ROTATION_DEGREES, PREVIEW_Y_ROTATION_DEGREES, false);
          collector.submitCustomGeometry(
             matrices,

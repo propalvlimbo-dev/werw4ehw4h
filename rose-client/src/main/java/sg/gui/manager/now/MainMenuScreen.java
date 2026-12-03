@@ -71,7 +71,7 @@ public class MainMenuScreen extends Screen {
     }
 
     private static float spaceFactor() {
-        return 1.0f;
+        return (float) Minecraft.getInstance().getWindow().getGuiScale() / 2.0F;
     }
 
     @Override
@@ -533,12 +533,12 @@ public class MainMenuScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
-        float screenW = this.width;
-        float screenH = this.height;
+        float screenW = Minecraft.getInstance().getWindow().getScreenWidth() / 2.0F;
+        float screenH = Minecraft.getInstance().getWindow().getScreenHeight() / 2.0F;
         float scale = Math.min(screenW / 960.0F, screenH / 540.0F);
         float centerY = (screenH - 540.0F * scale) / 2.0F;
-        float mx = (float) mouseX;
-        float my = (float) mouseY;
+        float mx = mouseX * spaceFactor();
+        float my = mouseY * spaceFactor();
 
         this.list.clear();
         UiTheme.flag = true;
@@ -632,8 +632,7 @@ public class MainMenuScreen extends Screen {
 
     /** Ширина строки в единицах меню (не в пикселях экрана). */
     private static float textWidth(FontFace face, String text, float size) {
-        float guiScale = Math.max(1.0F, (float) Minecraft.getInstance().getWindow().getGuiScale());
-        return FontText.computeFloat(face, text, Render2D.px(size)) / guiScale;
+        return FontText.computeFloat(face, text, Render2D.px(size)) / 2.0F;
     }
 
     private record DataRecord(float x, float y, float w, float h, Runnable action) {

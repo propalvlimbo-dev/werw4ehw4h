@@ -3,7 +3,13 @@ package sg.gui.cosmetics;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import sg.render.ClientCosmeticSelections;
+import sg.render.WeaponSkinVariant;
 import net.minecraft.world.phys.Vec3;
 import sg.gui.click.ClickGuiScreen;
 import sg.gui.third.ThirdGuiPanelScreen;
@@ -19,7 +25,9 @@ public final class CosmeticsCameraController {
     private static float targetDistance = 3.4F, currentDistance = 3.4F;
     private static float targetOffsetY = 1.0F, currentOffsetY = 1.0F;
     private static long lastFrameNanos;
-    private static long lastInteractionNanos;
+    private static long entranceStartedNanos;
+    private static final float ENTRANCE_SECONDS = 1.45F;
+    private static final float ENTRANCE_DISTANCE = 0.65F;
 
     private CosmeticsCameraController() { }
 
@@ -48,8 +56,8 @@ public final class CosmeticsCameraController {
         targetPitch = currentPitch = 12.0F;
         targetOffsetY = currentOffsetY = 1.35F;
         targetDistance = 2.8F;
-        currentDistance = 1.5F; // fly backwards on entry
-        lastFrameNanos = lastInteractionNanos = System.nanoTime();
+        currentDistance = ENTRANCE_DISTANCE; // start near the player's eyes
+        lastFrameNanos = entranceStartedNanos = System.nanoTime();
     }
 
     /** Restore the user's perspective, including when the screen is replaced. */
@@ -98,6 +106,26 @@ public final class CosmeticsCameraController {
         ));
     }
 
+    /** A render-state-only weapon: never changes the inventory or the server's held item. */
+    public static ItemStack previewHeldItem(LivingEntity entity, ItemStack original) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!isActive() || entity != mc.player) return original;
+        boolean mace;
+        if (mc.gui.screen() instanceof ThirdGuiPanelScreen third) {
+            if (!third.isSkinChangerTab()) return original;
+            mace = third.isMacePreview();
+        } else if (mc.gui.screen() instanceof ClickGuiScreen first) {
+            if (!first.getCosmeticsPanel().isSkinChangerTab()) return original;
+            mace = first.getCosmeticsPanel().isMacePreview();
+        } else {
+            return original;
+        }
+        WeaponSkinVariant variant = mace ? ClientCosmeticSelections.getSelectedMaceSkin() : ClientCosmeticSelections.getSelectedSwordSkin();
+        ItemStack preview = new ItemStack(mace ? Items.MACE : Items.DIAMOND_SWORD);
+        if (variant != null) preview.set(DataComponents.ITEM_MODEL, variant.getItemModelId());
+        return preview;
+    }
+
     public static void focusHead() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) targetYaw = nearestYaw(-mc.player.getYRot());
@@ -130,24 +158,29 @@ public final class CosmeticsCameraController {
         if (!isActive()) return;
         targetYaw += (float) dx * 0.45F;
         targetPitch = Mth.clamp(targetPitch + (float) dy * 0.35F, -30.0F, 65.0F);
-        lastInteractionNanos = System.nanoTime();
     }
 
     public static void onMouseScroll(double amount) {
         if (!isActive()) return;
         targetDistance = Mth.clamp(targetDistance - (float) amount * 0.25F, 1.3F, 5.5F);
-        lastInteractionNanos = System.nanoTime();
     }
 
     private static void tick() {
         long now = System.nanoTime();
         float seconds = Mth.clamp((now - lastFrameNanos) / 1_000_000_000.0F, 0.0F, 0.1F);
         lastFrameNanos = now;
-        if (now - lastInteractionNanos > 2_500_000_000L) targetYaw += 14.0F * seconds;
-        float factor = 1.0F - (float) Math.exp(-7.0F * seconds);
+        float factor = 1.0F - (float) Math.exp(-5.0F * seconds);
+        // The camera stays still once it has reached the focus. Only dragging can
+        // change its angle; switching cosmetics changes it deliberately.
         currentYaw += Mth.wrapDegrees(targetYaw - currentYaw) * factor;
         currentPitch = Mth.lerp(factor, currentPitch, targetPitch);
-        currentDistance = Mth.lerp(factor, currentDistance, targetDistance);
+        float entrance = Mth.clamp((now - entranceStartedNanos) / (ENTRANCE_SECONDS * 1_000_000_000.0F), 0.0F, 1.0F);
+        if (entrance < 1.0F) {
+            float eased = entrance * entrance * (3.0F - 2.0F * entrance);
+            currentDistance = Mth.lerp(eased, ENTRANCE_DISTANCE, targetDistance);
+        } else {
+            currentDistance = Mth.lerp(factor, currentDistance, targetDistance);
+        }
         currentOffsetY = Mth.lerp(factor, currentOffsetY, targetOffsetY);
     }
 

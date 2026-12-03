@@ -71,6 +71,8 @@ public final class ThirdGuiPanelScreen extends Screen {
 
    public boolean isCosmeticsActive() { return this.category == ThirdGuiCategory.COSMETICS && !this.closing; }
    public int getCosmeticsCameraFocus() { return this.editors.cosmeticsFocus(); }
+   public boolean isSkinChangerTab() { return this.isCosmeticsActive() && this.editors.isSkinChangerTab(); }
+   public boolean isMacePreview() { return this.editors.isMacePreview(); }
 
    @Override public boolean isPauseScreen() { return false; }
    @Override protected void extractBlurredBackground(GuiGraphicsExtractor graphics) { }

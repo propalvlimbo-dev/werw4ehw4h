@@ -24,7 +24,7 @@ public abstract class ArmedEntityRenderStateItemOverrideMixin {
    private static ItemStack replaceRightArmStack(ItemStack var0, LivingEntity var1) {
       HeldItemRenderOverrideEvent var2 = HeldItemRenderOverrideEvent.INSTANCE.resetForStackInArm(var1, HumanoidArm.RIGHT, var0);
       RoseClient.getInstance().getEventBus().post(var2);
-      return var2.getStack();
+      return sg.gui.cosmetics.CosmeticsCameraController.previewHeldItem(var1, var2.getStack());
    }
 
    @ModifyExpressionValue(

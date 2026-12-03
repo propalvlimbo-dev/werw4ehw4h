@@ -94,6 +94,14 @@ final class ThirdGuiEditors implements ClickGuiPanelHost {
       return this.cosmetics == null ? 2 : this.cosmetics.getCameraFocus();
    }
 
+   boolean isSkinChangerTab() {
+      return this.cosmetics != null && this.cosmetics.isSkinChangerTab();
+   }
+
+   boolean isMacePreview() {
+      return this.cosmetics != null && this.cosmetics.isMacePreview();
+   }
+
    boolean isCosmeticsPreviewHovered(float x, float y) {
       return this.category == ThirdGuiCategory.COSMETICS && this.cosmetics != null
          && this.cosmetics.isCharacterPreviewHovered(this.mouseX(x), this.mouseY(y));

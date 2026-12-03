@@ -2,7 +2,6 @@ package sg.gui.manager.now;
 
 import java.util.ArrayDeque;
 import com.mojang.blaze3d.textures.FilterMode;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector4f;
@@ -16,7 +15,9 @@ public final class Render2D {
     private static float alpha = 1.0F;
     private Render2D() { }
 
-    static float px(float value) { return value * (float) Minecraft.getInstance().getWindow().getGuiScale(); }
+    // Menu coordinates are always scale-2 units; vanilla's GUI scale affects
+    // mouse input only, never the size of Rose's own menu.
+    static float px(float value) { return value * 2.0F; }
     public static GuiGraphicsExtractor getCurrentDrawContext() { return context; }
     public static int applyAlpha(int color) { return UiTheme.computeInt(color, alpha); }
     public static void processData46(float value) {

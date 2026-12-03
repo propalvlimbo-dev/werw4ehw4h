@@ -108,6 +108,8 @@ public class ThirdGuiScreen extends Screen implements MinecraftAccess {
    private static final float FRAME_CAP = 0.1F;
    private static final float VISIBLE_EPSILON = 0.004F;
     private static final float BASE_SCALE = 0.91F;
+   // Mod GUI matches Minecraft's GUI scale 2 visually at any vanilla setting.
+   private static final float FIXED_INTERFACE_SCALE = 2.0F;
    private static final float REFERENCE_SCALE = 3.0F;
    private static final float REFERENCE_WIDTH = 1371.0F;
    private static final float REFERENCE_HEIGHT = 873.0F;
@@ -435,7 +437,7 @@ public class ThirdGuiScreen extends Screen implements MinecraftAccess {
       int framebufferWidth = window.getScreenWidth();
       int framebufferHeight = window.getScreenHeight();
        this.scale = Math.max(MIN_SCALE, Math.min(framebufferWidth / REFERENCE_WIDTH, framebufferHeight / REFERENCE_HEIGHT)
-          * BASE_SCALE * (window.getGuiScale() / REFERENCE_SCALE));
+          * BASE_SCALE * (FIXED_INTERFACE_SCALE / REFERENCE_SCALE));
        this.scale = Math.min(this.scale, Math.min(framebufferWidth / (PANEL_WIDTH + 2.0F * (DOCK_HEIGHT + DOCK_GAP)),
           framebufferHeight / (PANEL_HEIGHT + 80.0F)));
       float canvasWidth = framebufferWidth / this.scale;

@@ -1677,6 +1677,15 @@ public final class CosmeticsPanel {
          && y >= top + В必А && y <= top + this.А.getGuiHeight() - В必п;
    }
 
+   /** The weapon is rendered in the player's hand only while this tab is open. */
+   public boolean isSkinChangerTab() {
+      return this.В_ed2fe0c8 == PanelTab.ITEMS;
+   }
+
+   public boolean isMacePreview() {
+      return this.В_c7082522 == WeaponCategory.MACE;
+   }
+
    /** GTA-камера: 0 = голова, 1 = спина, 2 = всё тело (по текущей вкладке). */
    public int getCameraFocus() {
       if (this.В_ed2fe0c8 == PanelTab.HATS || this.В_ed2fe0c8 == PanelTab.MASKS) {
