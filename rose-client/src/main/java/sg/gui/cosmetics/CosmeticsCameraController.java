@@ -28,7 +28,7 @@ public final class CosmeticsCameraController {
 
     private static boolean isCosmeticsOpen() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && mc.screen instanceof ClickGuiScreen screen
+        return mc.player != null && mc.gui.screen() instanceof ClickGuiScreen screen
             && screen.getCurrentCategory() == ModuleCategory.COSMETICS;
     }
 
@@ -66,7 +66,7 @@ public final class CosmeticsCameraController {
         if (active && !isCosmeticsOpen()) exit();
         if (!isActive()) return;
         Minecraft mc = Minecraft.getInstance();
-        int focus = ((ClickGuiScreen) mc.screen).getCosmeticsPanel().getCameraFocus();
+        int focus = ((ClickGuiScreen) mc.gui.screen()).getCosmeticsPanel().getCameraFocus();
         if (focus != lastFocus) {
             lastFocus = focus;
             if (focus == 0) focusHead();
