@@ -66,7 +66,6 @@ import sg.rotation.FixedAngleRotation;
 import sg.events.impl.MovementInputEvent;
 import sg.settings.SingleChoiceSetting;
 import sg.modules.impl.init.TimedChestTracker;
-import sg.modules.impl.render.WardenESP;
 
 public final class AutoWarden extends ClientModule {
    private final BooleanSetting ВК;
@@ -666,11 +665,6 @@ public final class AutoWarden extends ClientModule {
       this.ДХ = 1;
       this.В = AutoWarden.FarmStage.COLLECTING;
       this.сФ.clear();
-      WardenESP var2 = RoseClient.getInstance().getServices().getModules().getWardenESP();
-      if (var2 != null && !var2.isEnabled()) {
-         var2.enable();
-      }
-
       ClientChat.З(Ве8);
       BaritoneIntegration.Ъ(Ве5, Boolean.valueOf(true));
       BaritoneIntegration.Ъ(Вев, Integer.valueOf(256));

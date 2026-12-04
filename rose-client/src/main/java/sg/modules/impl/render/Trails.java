@@ -1,5 +1,6 @@
 package sg.modules.impl.render;
 
+import com.google.gson.JsonObject;
 import com.google.gson.annotations.SerializedName;
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.IndexType;
@@ -78,11 +79,11 @@ public class Trails extends ClientModule {
    private static final int тХ = 220;
    private static final double Хс = 0.12;
    private final @com.google.gson.annotations.SerializedName("сэ")  SingleChoiceSetting modeSetting;
-   private final @com.google.gson.annotations.SerializedName("ек")  FloatSetting dimaParticleLifetimeSetting;
-   private final @com.google.gson.annotations.SerializedName("ег")  FloatSetting dimaParticleDensitySetting;
-   private final @com.google.gson.annotations.SerializedName("е0")  FloatSetting dimaParticleScaleSetting;
-   private final @com.google.gson.annotations.SerializedName("Я7")  BooleanSetting dimaThemeColorSetting;
-   private final @com.google.gson.annotations.SerializedName("Ш")  ColorSetting dimaCustomColorSetting;
+   private final @com.google.gson.annotations.SerializedName("ек")  FloatSetting roseParticleLifetimeSetting;
+   private final @com.google.gson.annotations.SerializedName("ег")  FloatSetting roseParticleDensitySetting;
+   private final @com.google.gson.annotations.SerializedName("е0")  FloatSetting roseParticleScaleSetting;
+   private final @com.google.gson.annotations.SerializedName("Я7")  BooleanSetting roseThemeColorSetting;
+   private final @com.google.gson.annotations.SerializedName("Ш")  ColorSetting roseCustomColorSetting;
    private final @com.google.gson.annotations.SerializedName("ЯР")  BooleanSetting dashSelfSetting;
    private final @com.google.gson.annotations.SerializedName("Я3")  BooleanSetting dashFirstPersonSetting;
    private final @com.google.gson.annotations.SerializedName("Яр")  BooleanSetting dashPlayersSetting;
@@ -136,7 +137,7 @@ public class Trails extends ClientModule {
    private static final String 诶ю = "Trails";
    private static final String 诶Щ = "Шлейф рывка";
    private static final String 诶у = "Режим";
-   private static final String 诶2 = "Дима";
+   private static final String 诶2 = "Роза";
    private static final String 诶ф = "Рывок";
    private static final String 诶и = "Энергия";
    private static final String 诶9 = "Призраки";
@@ -216,7 +217,7 @@ public class Trails extends ClientModule {
    private static final float field_1Г = 0.5F;
    private static final String field_1л = "rose/trails_ghosts";
    private static final long field_1э = 1234567891L;
-   private static final String field_1ю = "rose/dima_trails";
+   private static final String field_1ю = "rose/rose_trails";
    private static final String field_1Щ = "dead_chams";
    private static final String field_1у = "dead_chams";
    private static final String field_12 = "Sampler0";
@@ -473,15 +474,15 @@ public class Trails extends ClientModule {
    private static final String ши = "Рывок";
    private static final String ш9 = "Рывок";
    private static final String шо = "Рывок";
-   private static final String шO = "Дима";
-   private static final String ш7 = "Дима";
-   private static final String шР = "Дима";
-   private static final String ш3 = "Дима";
-   private static final String шр = "Дима";
+   private static final String шO = "Роза";
+   private static final String ш7 = "Роза";
+   private static final String шР = "Роза";
+   private static final String ш3 = "Роза";
+   private static final String шр = "Роза";
    private static final String ш6 = "rose";
    private static final String ш_ = "images/particles/bloom.png";
    private static final String шШ = "rose";
-   private static final String шы = "images/trails/waithporno.png";
+   private static final String шы = "textures/gui/logo_rose.png";
    private static final String шй = "rose";
    private static final String шЖ = "images/dashtrail/dashbloomsample.png";
    private static final String шм = "targetesp/glow";
@@ -818,8 +819,8 @@ public class Trails extends ClientModule {
       }
 
       ThreadLocalRandom var7 = ThreadLocalRandom.current();
-      long var8 = Math.max(衣У, (long)(this.dimaParticleLifetimeSetting.getValue() * 衣З));
-      float var10 = this.dimaParticleScaleSetting.getValue();
+      long var8 = Math.max(衣У, (long)(this.roseParticleLifetimeSetting.getValue() * 衣З));
+      float var10 = this.roseParticleScaleSetting.getValue();
       float var11 = Mth.clamp((float)(var5 * 衣Е), 0.0F, 1.0F);
       int var12 = 2 + var7.nextInt(2);
 
@@ -907,7 +908,7 @@ public class Trails extends ClientModule {
             Vec3 var7 = ъ(new Vector3f(衣ф, 0.0F, 0.0F).rotate(var4.rotation())).normalize();
             Vec3 var8 = ъ(new Vector3f(0.0F, 0.0F, 1.0F).rotate(var4.rotation())).normalize();
             Matrix4f var9 = var1.getPoses().last().pose();
-            int var10 = this.dimaThemeColorSetting.getValue() ? ColorMath.getAnimatedThemeColor(0) : this.dimaCustomColorSetting.getValue();
+            int var10 = this.roseThemeColorSetting.getValue() ? ColorMath.getAnimatedThemeColor(0) : this.roseCustomColorSetting.getValue();
             int var11 = ColorMath.getRed(var10);
             int var12 = ColorMath.getGreen(var10);
             int var13 = ColorMath.getBlue(var10);
@@ -1142,14 +1143,26 @@ public class Trails extends ClientModule {
       };
    }
 
+   @Override
+   public void loadConfig(JsonObject config) {
+      if (config != null && config.has("Settings") && config.get("Settings").isJsonObject()) {
+         JsonObject settings = config.getAsJsonObject("Settings");
+         if (settings.has("Режим") && "Дима".equals(settings.get("Режим").getAsString())) {
+            config = config.deepCopy();
+            config.getAsJsonObject("Settings").addProperty("Режим", "Роза");
+         }
+      }
+      super.loadConfig(config);
+   }
+
    public Trails() {
       super(诶ю, 诶Щ, ModuleCategory.RENDER);
       this.modeSetting = new SingleChoiceSetting(诶у, new ChoiceOption(诶2), new ChoiceOption(诶ф), new ChoiceOption(诶и), new ChoiceOption(诶9));
-      this.dimaParticleLifetimeSetting = new FloatSetting(诶о, 诶O, 诶7, 诶Р).withStep(诶3).visibleWhen(() -> this.modeSetting.isSelected(шр));
-      this.dimaParticleDensitySetting = new FloatSetting(诶р, 诶6, 诶_, 诶Ш).withStep(诶ы).visibleWhen(() -> this.modeSetting.isSelected(ш3));
-      this.dimaParticleScaleSetting = new FloatSetting(诶й, 1.0F, 诶Ж, 诶м).withStep(诶К).visibleWhen(() -> this.modeSetting.isSelected(шР));
-      this.dimaThemeColorSetting = new BooleanSetting(诶I, true).visibleWhen(() -> this.modeSetting.isSelected(ш7));
-      this.dimaCustomColorSetting = new ColorSetting(诶Т, false, 诶О).visibleWhen(() -> this.modeSetting.isSelected(шO) && !this.dimaThemeColorSetting.getValue());
+      this.roseParticleLifetimeSetting = new FloatSetting(诶о, 诶O, 诶7, 诶Р).withStep(诶3).visibleWhen(() -> this.modeSetting.isSelected(шр));
+      this.roseParticleDensitySetting = new FloatSetting(诶р, 诶6, 诶_, 诶Ш).withStep(诶ы).visibleWhen(() -> this.modeSetting.isSelected(ш3));
+      this.roseParticleScaleSetting = new FloatSetting(诶й, 1.0F, 诶Ж, 诶м).withStep(诶К).visibleWhen(() -> this.modeSetting.isSelected(шР));
+      this.roseThemeColorSetting = new BooleanSetting(诶I, true).visibleWhen(() -> this.modeSetting.isSelected(ш7));
+      this.roseCustomColorSetting = new ColorSetting(诶Т, false, 诶О).visibleWhen(() -> this.modeSetting.isSelected(шO) && !this.roseThemeColorSetting.getValue());
       this.dashSelfSetting = new BooleanSetting(诶Ф, true).visibleWhen(() -> this.modeSetting.isSelected(шо));
       this.dashFirstPersonSetting = new BooleanSetting(诶Й, true).visibleWhen(() -> this.modeSetting.isSelected(ш9) && this.dashSelfSetting.getValue());
       this.dashPlayersSetting = new BooleanSetting(诶к, false).visibleWhen(() -> this.modeSetting.isSelected(ши));
@@ -1207,11 +1220,11 @@ public class Trails extends ClientModule {
       this.worldEffectsListener = this::ОI;
       this.addSettings(
          this.modeSetting,
-         this.dimaParticleLifetimeSetting,
-         this.dimaParticleDensitySetting,
-         this.dimaParticleScaleSetting,
-         this.dimaThemeColorSetting,
-         this.dimaCustomColorSetting,
+         this.roseParticleLifetimeSetting,
+         this.roseParticleDensitySetting,
+         this.roseParticleScaleSetting,
+         this.roseThemeColorSetting,
+         this.roseCustomColorSetting,
          this.dashSelfSetting,
          this.dashFirstPersonSetting,
          this.dashPlayersSetting,
@@ -1545,7 +1558,7 @@ public class Trails extends ClientModule {
             Vec3 var7 = new Vec3(-var5.z, 0.0, var5.x);
             var7 = var7.lengthSqr() < 衣О ? new Vec3(1.0, 0.0, 0.0) : var7.normalize();
             float var8 = MINECRAFT_CLIENT.player.getBbHeight() - (MINECRAFT_CLIENT.player.isShiftKeyDown() ? 衣Ф : 0.0F);
-            double var9 = Math.max(衣Й, 衣к * (衣г / Math.max(衣0, this.dimaParticleDensitySetting.getValue().floatValue())));
+            double var9 = Math.max(衣Й, 衣к * (衣г / Math.max(衣0, this.roseParticleDensitySetting.getValue().floatValue())));
             int var11 = Mth.clamp((int)Math.floor(var3 / var9), 1, 12);
 
             for (int var12 = 1; var12 <= var11; var12++) {

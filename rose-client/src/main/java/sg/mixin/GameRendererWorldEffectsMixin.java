@@ -44,7 +44,6 @@ import sg.modules.ModuleRegistry;
 import sg.modules.impl.init.RoseXrayLines;
 import sg.modules.impl.render.FullBright;
 import sg.modules.impl.render.Hands;
-import sg.modules.impl.render.Invoker;
 import sg.client.RoseClient;
 import sg.modules.impl.render.MotionBlur;
 import sg.modules.impl.render.Rain;
@@ -299,9 +298,8 @@ public class GameRendererWorldEffectsMixin implements WorldEffectsRendererAccess
                   RoseClient.getInstance().getEventBus().post(worldEvent);
                   geometryBuffer.flush(RenderTypes.lines());
                   geometryBuffer.flush(RoseXrayLines.LINES);
+                  geometryBuffer.flush(RoseXrayLines.VISIBLE_LINES);
                   geometryBuffer.flush(RoseXrayLines.QUADS);
-                  geometryBuffer.flush(Invoker.Я_at_5266f6df);
-                  geometryBuffer.flush(Invoker.Х_at_5266f6df);
                   TargetEspMask.renderFadingTarget(worldEvent);
                } finally {
                   modelViewStack.popMatrix();

@@ -23,6 +23,18 @@ public final class RoseXrayLines {
          .build()
    );
    public static final RenderType LINES = RenderTypeAccessor.create(RoseXrayLines.LINES_RENDER_TYPE_NAME, RenderSetup.builder(LINES_PIPELINE).createRenderSetup());
+   // Normal depth-tested lines: unlike LINES these disappear behind world geometry.
+   // Used by SkeletonESP so its silhouettes cannot reveal players through walls.
+   public static final RenderPipeline VISIBLE_LINES_PIPELINE = RenderPipelinesAccessor.register(
+      RenderPipelineBuilder.builder(RenderPipelinesAccessor.getPositionColorSnippet())
+         .withLocation(Identifier.fromNamespaceAndPath("rose", "pipeline/visible_skeleton_lines"))
+         .withDepthTest(CompareOp.GREATER_THAN_OR_EQUAL)
+         .withDepthWrite(false)
+         .withCull(false)
+         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, PrimitiveTopology.DEBUG_LINES)
+         .build()
+   );
+   public static final RenderType VISIBLE_LINES = RenderTypeAccessor.create("rose_visible_skeleton_lines", RenderSetup.builder(VISIBLE_LINES_PIPELINE).createRenderSetup());
    public static final RenderPipeline QUADS_PIPELINE = RenderPipelinesAccessor.register(
       RenderPipelineBuilder.builder(RenderPipelinesAccessor.getPositionColorSnippet())
          .withLocation(Identifier.fromNamespaceAndPath(RoseXrayLines.QUADS_NAMESPACE, RoseXrayLines.QUADS_PIPELINE_PATH))

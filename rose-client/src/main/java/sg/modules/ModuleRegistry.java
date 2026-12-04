@@ -10,7 +10,6 @@ import sg.modules.impl.misc.PacketDebug;
 import sg.modules.impl.misc.NoInteract;
 import sg.modules.impl.movement.NoWebController;
 import sg.modules.impl.misc.AutoPotionSwap;
-import sg.modules.impl.render.BlockEsp;
 import sg.modules.impl.misc.TapeMouse;
 import sg.modules.impl.misc.ScoreboardHealth;
 import sg.modules.impl.render.ItemPhysics;
@@ -42,9 +41,7 @@ import sg.modules.impl.render.CubeField;
 import sg.modules.impl.render.CustomCrystal;
 import sg.modules.impl.misc.EcExploit;
 import sg.modules.impl.render.FakePlayer;
-import sg.modules.impl.render.FireworkESP;
 import sg.modules.impl.render.HitWave;
-import sg.modules.impl.render.HoleESP;
 import sg.modules.impl.render.ImpactNova;
 import sg.modules.impl.misc.ItemScroller;
 import sg.modules.impl.misc.LeaveTracker;
@@ -56,11 +53,9 @@ import sg.modules.impl.misc.PvpSafe;
 import sg.modules.impl.render.ShulkerView;
 import sg.modules.impl.render.TNTEffect;
 import sg.modules.impl.render.TNTTimer;
-import sg.modules.impl.render.TrapIndicator;
 import sg.modules.impl.misc.UseTracker;
 import sg.modules.impl.render.ViewModel;
 import sg.modules.impl.render.VoidButterflies;
-import sg.modules.impl.render.WardenESP;
 import sg.modules.impl.misc.AimingItems;
 import sg.modules.impl.misc.AntiServerSwap;
 import sg.modules.impl.misc.AutoBrewerBuilder;
@@ -131,7 +126,6 @@ import sg.modules.impl.render.Chams;
 import sg.modules.impl.render.ClickGui;
 import sg.modules.impl.render.Crosshair;
 import sg.modules.impl.render.DeathManager;
-import sg.modules.impl.render.ESP;
 import sg.modules.impl.render.EntityESP;
 import sg.modules.impl.render.FireFly;
 import sg.modules.impl.render.FullBright;
@@ -139,16 +133,12 @@ import sg.modules.impl.render.GhostHit;
 import sg.modules.impl.render.Hands;
 import sg.modules.impl.render.HitEffect;
 import sg.modules.impl.render.Hud;
-import sg.modules.impl.render.Invoker;
 import sg.modules.impl.render.KillCards;
 import sg.modules.impl.render.KillEffects;
 import sg.modules.impl.render.KillSpray;
 import sg.modules.impl.render.LineGlyphs;
 import sg.modules.impl.render.MotionBlur;
 import sg.modules.impl.render.Particles;
-import sg.modules.impl.render.Picture;
-import sg.modules.impl.render.PlayerAlert;
-import sg.modules.impl.render.Prediction;
 import sg.modules.impl.render.Removals;
 import sg.modules.impl.render.Saturation;
 import sg.modules.impl.render.Sakura;
@@ -156,7 +146,6 @@ import sg.modules.impl.render.SeeInvisible;
 import sg.modules.impl.render.ShaderMist;
 import sg.modules.impl.render.SkeletonESP;
 import sg.modules.impl.render.SwingAnimations;
-import sg.modules.impl.render.Tracers;
 import sg.modules.impl.render.WorldParticles;
 
 public class ModuleRegistry extends ArrayList<ClientModule> {
@@ -212,10 +201,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    private final ElytraMotion elytraMotion = new ElytraMotion();
    @SerializedName("В")
    private final Ambience ambience = new Ambience();
-   @SerializedName("В")
-   private final ESP esp = new ESP();
-   @SerializedName("В")
-   private final BlockEsp blockEsp = new BlockEsp();
    @SerializedName("В")
    private final BlockOverlay blockOverlay = new BlockOverlay();
    @SerializedName("В")
@@ -281,8 +266,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final Party party = new Party();
    @SerializedName("В")
-   private final PlayerAlert playerAlert = new PlayerAlert();
-   @SerializedName("В")
    private final Speed speed = new Speed();
    @SerializedName("В")
    private final LongJump longJump = new LongJump();
@@ -341,17 +324,11 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final AutoJoiner autoJoiner = new AutoJoiner();
    @SerializedName("В")
-   private final FireworkESP fireworkEsp = new FireworkESP();
-   @SerializedName("В")
    private final ChestStealer chestStealer = new ChestStealer();
    @SerializedName("В")
    private final AppleFarmer appleFarmer = new AppleFarmer();
    @SerializedName("В")
    private final AutoWarden autoWarden = new AutoWarden();
-   @SerializedName("В")
-   private final WardenESP wardenEsp = new WardenESP();
-   @SerializedName("В")
-   private final Picture picture = new Picture();
    @SerializedName("В")
    private final FunTime funTime = new FunTime();
    @SerializedName("Я")
@@ -389,17 +366,11 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final AntiAim antiAim = new AntiAim();
    @SerializedName("В")
-   private final Prediction prediction = new Prediction();
-   @SerializedName("В")
    private final CatPetModule catPetModule = new CatPetModule();
    @SerializedName("В")
    private final ChinaHat chinaHat = new ChinaHat();
    @SerializedName("В")
-   private final Invoker invoker = new Invoker();
-   @SerializedName("В")
    private final LineGlyphs lineGlyphs = new LineGlyphs();
-   @SerializedName("В")
-   private final HoleESP holeEsp = new HoleESP();
    @SerializedName("В")
    private final ItemPhysics itemPhysics = new ItemPhysics();
    @SerializedName("В")
@@ -423,11 +394,7 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final TNTEffect tntEffect = new TNTEffect();
    @SerializedName("В")
-   private final TrapIndicator trapIndicator = new TrapIndicator();
-   @SerializedName("В")
    private final AutoBrewerBuilder autoBrewerBuilder = new AutoBrewerBuilder();
-   @SerializedName("В")
-   private final Tracers tracers = new Tracers();
    private final Sakura sakura = new Sakura();
    @SerializedName("В")
    private final SkeletonESP skeletonEsp = new SkeletonESP();
@@ -463,8 +430,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    private final NoFall noFall = new NoFall();
    @SerializedName("В")
    private final TpBack tpBack = new TpBack();
-   @SerializedName("В")
-   private final EntityESP entityEsp = new EntityESP();
 
 
    @Generated
@@ -484,8 +449,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.autoRespawn);
       this.add(this.grimGlide);
       this.add(this.windHop);
-      this.add(this.esp);
-      this.add(this.blockEsp);
       this.add(this.blockOverlay);
       this.add(this.customCrystal);
       this.add(this.noDelay);
@@ -496,14 +459,12 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.aimingItems);
       this.add(this.tapeMouse);
       this.add(this.autoEvent);
-      this.add(this.fireworkEsp);
       this.add(this.guiMove);
       this.add(this.autoJoiner);
       this.add(this.fakeLag);
       this.add(this.chestStealer);
       this.add(this.appleFarmer);
       this.add(this.autoWarden);
-      this.add(this.wardenEsp);
       this.add(this.dragonFly);
       this.add(this.discordRpc);
       this.discordRpc.enable();
@@ -518,12 +479,10 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.autoDuel);
       this.add(this.autoContract);
       this.add(this.autoFish);
-      this.add(this.picture);
       this.add(this.rpSpoofer);
       this.add(this.rwFixer);
       this.rwFixer.enable();
       this.add(this.autoSprint);
-      this.add(this.prediction);
       this.add(this.fakePlayer);
       this.add(this.leaveTracker);
       this.add(this.useTracker);
@@ -548,7 +507,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.fogAtmosphere);
       this.add(this.arrows);
       this.add(this.party);
-      this.add(this.playerAlert);
       this.add(this.noInteract);
       this.add(this.aspectRatio);
       this.add(this.packetDebug);
@@ -592,8 +550,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.timerModule);
       this.add(this.catPetModule);
       this.add(this.chinaHat);
-      this.add(this.invoker);
-      this.add(this.holeEsp);
       this.add(this.itemPhysics);
       this.add(this.clientSounds);
       this.add(this.creamyKeys);
@@ -605,9 +561,7 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.deathManager);
       this.add(this.tntTimer);
       this.add(this.tntEffect);
-      this.add(this.trapIndicator);
       this.add(this.autoBrewerBuilder);
-      this.add(this.tracers);
       this.add(this.sakura);
       this.add(this.skeletonEsp);
       this.add(this.seeInvisible);
@@ -623,14 +577,9 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.betterMinecraft);
       this.add(this.chams);
       this.add(this.noFall);
-      this.add(this.entityEsp);
       this.sortModulesByName();
    }
 
-   @Generated
-   public BlockEsp getBlockEsp() {
-      return this.blockEsp;
-   }
 
    @Generated
    public HitMarkers getHitMarkers() {
@@ -717,20 +666,12 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
 
 
 
-   @Generated
-   public FireworkESP getFireworkESP() {
-      return this.fireworkEsp;
-   }
 
    @Generated
    public TimerModule getTimerModule() {
       return this.timerModule;
    }
 
-   @Generated
-   public ESP getESP() {
-      return this.esp;
-   }
 
    @Generated
    public Hud getHud() {
@@ -747,9 +688,10 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       return this.elytraSwap;
    }
 
-   @Generated
+   // Legacy renderer hooks still query this accessor; the removed module is never
+   // constructed or registered, so they safely take their disabled/null path.
    public EntityESP getEntityESP() {
-      return this.entityEsp;
+      return null;
    }
 
 
@@ -838,10 +780,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       return this.tpLoot;
    }
 
-   @Generated
-   public PlayerAlert getPlayerAlert() {
-      return this.playerAlert;
-   }
 
    @Generated
    public FreeCam getFreeCam() {
@@ -992,20 +930,8 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       return this.chinaHat;
    }
 
-   @Generated
-   public Prediction getPrediction() {
-      return this.prediction;
-   }
 
-   @Generated
-   public Picture getPicture() {
-      return this.picture;
-   }
 
-   @Generated
-   public TrapIndicator getTrapIndicator() {
-      return this.trapIndicator;
-   }
 
    @Generated
    public KillCards getKillCards() {
@@ -1115,10 +1041,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       return this.hitWave;
    }
 
-   @Generated
-   public Invoker getInvoker() {
-      return this.invoker;
-   }
 
    @Generated
    public CustomCrystal getCustomCrystal() {
@@ -1238,10 +1160,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       return this.viewModel;
    }
 
-   @Generated
-   public WardenESP getWardenESP() {
-      return this.wardenEsp;
-   }
 
 
    @Generated
@@ -1311,10 +1229,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       return this.swingAnimations;
    }
 
-   @Generated
-   public Tracers getTracers() {
-      return this.tracers;
-   }
 
    @Generated
    public Sakura getSakura() {
@@ -1390,10 +1304,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       return this.musicPlayer;
    }
 
-   @Generated
-   public HoleESP getHoleESP() {
-      return this.holeEsp;
-   }
 
    @Generated
    public RWFixer getRWFixer() {

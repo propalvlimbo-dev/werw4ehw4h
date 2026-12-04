@@ -19,7 +19,7 @@ public class ClickGui extends ClientModule {
    private final BooleanSetting с必;
    private final SingleChoiceSetting guiType;
    private static final String В1з = "ClickGui";
-   private static final String В1ц = "Главное меню чита";
+   private static final String В1ц = "Главное меню визуалов";
    private static final String GUI_TYPE_NAME = "Тип GUI";
    private static final String GUI_TYPE_FIRST = "First";
    private static final String GUI_TYPE_SECOND = "Second";

@@ -32,8 +32,6 @@ public class ConfigurationManager extends ArrayList<JsonConfigFile> {
    @SerializedName("В")
    private final InventoryPresetConfig inventoryPresetConfig;
    @SerializedName("В")
-   private final BlockEspConfig blockEspConfig;
-   @SerializedName("В")
    private final HudLayoutConfig hudLayoutConfig;
    @SerializedName("В")
    private final ColorThemeConfig colorThemeConfig;
@@ -108,11 +106,6 @@ public class ConfigurationManager extends ArrayList<JsonConfigFile> {
       }
    }
 
-   @Generated
-   public BlockEspConfig getBlockEspConfig() {
-      return this.blockEspConfig;
-   }
-
    private void registerShutdownSaveHook() {
       Thread shutdownSaveThread = new Thread(SHUTDOWN_SAVE_THREAD_NAME) {
          private static final String SHUTDOWN_SAVE_FINISHED_MESSAGE = "Thread finished.";
@@ -159,7 +152,6 @@ public class ConfigurationManager extends ArrayList<JsonConfigFile> {
       this.chestStealerConfig = new ChestStealerConfig();
       this.headSwapConfig = new HeadSwapConfig();
       this.inventoryPresetConfig = new InventoryPresetConfig();
-      this.blockEspConfig = new BlockEspConfig();
       this.hudLayoutConfig = new HudLayoutConfig();
       this.colorThemeConfig = new ColorThemeConfig(themeRegistry);
       this.soundPadConfig = new SoundPadConfig(soundPadManager);
@@ -173,7 +165,6 @@ public class ConfigurationManager extends ArrayList<JsonConfigFile> {
       this.add(this.chestStealerConfig);
       this.add(this.headSwapConfig);
       this.add(this.inventoryPresetConfig);
-      this.add(this.blockEspConfig);
       this.add(this.hudLayoutConfig);
       this.add(this.soundPadConfig);
       this.add(this.mainMenuConfig);

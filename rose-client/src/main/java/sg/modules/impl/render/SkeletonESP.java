@@ -232,7 +232,7 @@ public class SkeletonESP extends ClientModule {
    private void method_2(WorldEffectsEvent var1) {
       if (MINECRAFT_CLIENT.level != null && MINECRAFT_CLIENT.player != null) {
          PoseStack var2 = var1.getPoses();
-         VertexConsumer var3 = var1.getGeometryBuffer().getBuffer(RoseXrayLines.LINES);
+         VertexConsumer var3 = var1.getGeometryBuffer().getBuffer(RoseXrayLines.VISIBLE_LINES);
          float var4 = var1.getTickDelta();
          Vec3 var5 = var1.getCameraPosition();
 

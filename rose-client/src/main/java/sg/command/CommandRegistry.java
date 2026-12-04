@@ -22,7 +22,6 @@ import sg.command.impl.TeleportCommand;
 import sg.command.impl.VerticalClipCommand;
 import sg.command.impl.AutoContractCommand;
 import sg.command.impl.AutoWardenCommand;
-import sg.command.impl.BlockEspCommand;
 import sg.command.impl.ChestStealerCommand;
 import sg.command.impl.ConfigCommand;
 import sg.command.impl.CustomNameCommand;
@@ -193,17 +192,6 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
    private static final String HEAD_SWAP_CLEAR_HELP = "Удалить текущий предмет";
    private static final String HEAD_SWAP_LIST_SYNTAX = "list";
    private static final String HEAD_SWAP_LIST_HELP = "Показать текущий предмет";
-   private static final String BLOCK_ESP_DESCRIPTION = "Настраивает подсветку блоков и сущностей";
-   private static final String BLOCK_ESP_ADD_BLOCK_ENTITY_COLOR_SYNTAX = "add <block|entity> <color>";
-   private static final String BLOCK_ESP_ADD_BLOCK_ENTITY_COLOR_HELP = "Добавить подсветку; цвет — имя или #RRGGBB";
-   private static final String BLOCK_ESP_ADD_SHULKERS_COLOR_SYNTAX = "add shulkers <color>";
-   private static final String BLOCK_ESP_ADD_SHULKERS_COLOR_HELP = "Добавить подсветку всех шалкеров";
-   private static final String BLOCK_ESP_REMOVE_BLOCK_ENTITY_SYNTAX = "remove <block|entity>";
-   private static final String BLOCK_ESP_REMOVE_BLOCK_ENTITY_HELP = "Удалить блок или сущность из подсветки";
-   private static final String BLOCK_ESP_LIST_SYNTAX = "list";
-   private static final String BLOCK_ESP_LIST_HELP = "Показать настройки BlockESP";
-   private static final String BLOCK_ESP_CLEAR_SYNTAX = "clear";
-   private static final String BLOCK_ESP_CLEAR_HELP = "Очистить настройки BlockESP";
    private static final String FAKE_PLAYER_DESCRIPTION = "Управляет фейковыми игроками и их экипировкой";
    private static final String FAKE_PLAYER_DEFAULT_HELP = "Показать фейковых игроков";
    private static final String FAKE_PLAYER_ADD_NAME_SYNTAX = "add [name]";
@@ -318,7 +306,6 @@ public class CommandRegistry extends ArrayList<ClientCommand> {
       this.addDocumentedCommand(new AutoWardenCommand(), AUTO_WARDEN_DESCRIPTION, usageExample(AUTO_WARDEN_ADD_ANARCHY_SYNTAX, AUTO_WARDEN_ADD_ANARCHY_HELP), usageExample(AUTO_WARDEN_REMOVE_ANARCHY_SYNTAX, AUTO_WARDEN_REMOVE_ANARCHY_HELP), usageExample(AUTO_WARDEN_LIST_SYNTAX, AUTO_WARDEN_LIST_HELP), usageExample(AUTO_WARDEN_CLEAR_SYNTAX, AUTO_WARDEN_CLEAR_HELP));
       this.addDocumentedCommand(new ChestStealerCommand(), CHEST_STEALER_DESCRIPTION, usageExample("", CHEST_STEALER_DEFAULT_HELP), usageExample(CHEST_STEALER_ADD_ITEM_SYNTAX, CHEST_STEALER_ADD_ITEM_HELP), usageExample(CHEST_STEALER_REMOVE_ITEM_SYNTAX, CHEST_STEALER_REMOVE_ITEM_HELP), usageExample(CHEST_STEALER_LIST_SYNTAX, CHEST_STEALER_LIST_HELP), usageExample(CHEST_STEALER_CLEAR_SYNTAX, CHEST_STEALER_CLEAR_HELP));
       this.addDocumentedCommand(new HeadSwapCommand(), HEAD_SWAP_DESCRIPTION, usageExample("", HEAD_SWAP_DEFAULT_HELP), usageExample(HEAD_SWAP_ADD_SYNTAX, HEAD_SWAP_ADD_HELP), usageExample(HEAD_SWAP_REMOVE_SYNTAX, HEAD_SWAP_REMOVE_HELP), usageExample(HEAD_SWAP_CLEAR_SYNTAX, HEAD_SWAP_CLEAR_HELP), usageExample(HEAD_SWAP_LIST_SYNTAX, HEAD_SWAP_LIST_HELP));
-      this.addDocumentedCommand(new BlockEspCommand(), BLOCK_ESP_DESCRIPTION, usageExample(BLOCK_ESP_ADD_BLOCK_ENTITY_COLOR_SYNTAX, BLOCK_ESP_ADD_BLOCK_ENTITY_COLOR_HELP), usageExample(BLOCK_ESP_ADD_SHULKERS_COLOR_SYNTAX, BLOCK_ESP_ADD_SHULKERS_COLOR_HELP), usageExample(BLOCK_ESP_REMOVE_BLOCK_ENTITY_SYNTAX, BLOCK_ESP_REMOVE_BLOCK_ENTITY_HELP), usageExample(BLOCK_ESP_LIST_SYNTAX, BLOCK_ESP_LIST_HELP), usageExample(BLOCK_ESP_CLEAR_SYNTAX, BLOCK_ESP_CLEAR_HELP));
       this.addDocumentedCommand(
          new FakePlayerCommand(),
          FAKE_PLAYER_DESCRIPTION,
