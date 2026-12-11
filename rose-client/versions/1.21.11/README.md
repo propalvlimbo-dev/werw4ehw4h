@@ -10,6 +10,10 @@ The remaining packed-light consumers use that adapter too; adaptive FullBright
 hooks LevelRenderer.getLightColor, while orthographic UI matrices use the older
 CachedOrthoProjectionMatrixBuffer. Generated chat messages and the surviving
 camera/level/sky render states use their 1.21.11 package locations.
+Adaptive ambient FullBright now adjusts the second lightmap UBO color, and
+the old world-clock override reads client overworld day time from Level rather
+than the removed ClientClockManager; both mixin points require game validation.
+ViewModel readback uses CommandEncoder.mapBuffer and the older pixel-size API.
 Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32
