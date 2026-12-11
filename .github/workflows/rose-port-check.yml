@@ -43,6 +43,10 @@ jobs:
           if [ '${{ matrix.version }}' = '26.2' ]; then
             gradle -p rose-client :buildVersions --dry-run --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1 && \
               gradle -p rose-client :build --no-daemon --console=plain >> "$RUNNER_TEMP/rose-build.log" 2>&1
+          elif [ '${{ matrix.version }}' = '1.21.11' ]; then
+            # Java compilation now passes; verify resource processing and Loom's
+            # remapped distribution instead of treating compileJava as a jar.
+            gradle -p rose-client :rose-1.21.11:compileLayerAdapter :rose-1.21.11:build --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           else
             gradle -p rose-client :rose-${{ matrix.version }}:compileLayerAdapter :rose-${{ matrix.version }}:processResources :rose-${{ matrix.version }}:compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           fi
@@ -105,4 +109,12 @@ jobs:
           name: rose-${{ matrix.version }}-compiler-log
           path: ${{ runner.temp }}/rose-build.log
           if-no-files-found: warn
+          retention-days: 3
+      - name: Retain unvalidated 1.21.11 build jars
+        if: matrix.version == '1.21.11' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rose-1.21.11-unvalidated-jars
+          path: rose-client/versions/1.21.11/build/libs/*.jar
+          if-no-files-found: error
           retention-days: 3

@@ -35,9 +35,9 @@ filename. `gradle :build` only builds 26.2 and does not
 invoke either older target. Generated old-version Java sources live under the
 respective build directories; the shared 26.2 source tree remains unchanged.
 
-**Release status:** 26.2 builds. The 1.21.11 and 1.21.4 targets are not yet
-compatible with the Minecraft rendering, input, and mixin APIs of those
-versions. `buildVersions` therefore fails intentionally; it does **not**
-produce three working release jars. Do not distribute partially generated
-outputs. Both older versions still require compilation, mixin validation,
-and in-game client startup/rendering tests before release.
+**Release status:** 26.2 builds; 1.21.11 Java compilation has passed CI, but
+its complete Loom JAR build and client startup/rendering have not been checked.
+1.21.4 still fails Java compilation on older Minecraft rendering APIs.
+`buildVersions` does **not** currently produce three working release jars.
+Do not distribute partial or unvalidated outputs. Both older versions need
+mixin validation and in-game startup/rendering tests before release.

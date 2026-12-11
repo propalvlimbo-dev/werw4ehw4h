@@ -93,19 +93,19 @@ inverted-Y orthographic projection with near/far -1000/1000 and restoring the
 original texture view after blitting. Invalid and GPU-oversized preview
 rectangles are discarded before texture allocation. PiP projection, mixin injection points,
 and visual bounds still require game validation.
-These source mappings have not been validated by a full build or in-game run.
-Minecraft GUI/render changes, access wideners and mixins still need to be
-ported and tested against the 1.21.11 game libraries; this adapter alone does
-not make the 1.21.11 target a playable jar.
+The 1.21.11 Java sources compiled in CI at commit cedb01e, but a complete
+Loom build and an in-game run have not yet been validated.
+Minecraft GUI/render changes, access wideners and mixin injection targets
+still need runtime validation. Java compilation alone does not prove that
+this target starts or renders in-game.
 
 From `rose-client`, use `gradle build` for the existing 26.2 jar. The planned
 three-version task is `gradle buildVersions`; it runs both older builds too and
-**will fail** until the 1.21.11 and 1.21.4 ports compile. Do not distribute an output from this subproject
-before its client startup and rendering are tested in-game. A test compilation
-against 1.21.11 reached Java compilation and failed on 26.2-only APIs such as
-`net.minecraft.client.gui.GuiGraphicsExtractor` and
-`PictureInPictureRenderState`. These need version-specific implementations;
-changing the Gradle Minecraft version alone cannot produce a working jar.
+**will fail** until the 1.21.4 port compiles and both older targets build.
+Do not distribute an output from this subproject before client startup and
+rendering are tested in-game. Porting required versioned implementations for
+`GuiGraphicsExtractor`, PiP states and GPU passes; changing only the Gradle
+Minecraft version could not produce a working jar.
 
 The Fabric API coordinate in this project is from FabricMC/fabric's `1.21.11`
 branch (`0.141.7+1.21.11`). The 1.21.4 target is also scaffolded but still
