@@ -13,5 +13,5 @@ rootProject.name = 'rose-client'
 
 // Composite builds keep each Minecraft version's Loom/mappings and
 // gradle.properties isolated while allowing one Gradle invocation for all jars.
-includeBuild('versions/1.21.11')
-includeBuild('versions/1.21.4')
+includeBuild('versions/1.21.11') { name = 'rose-1.21.11' }
+includeBuild('versions/1.21.4') { name = 'rose-1.21.4' }
