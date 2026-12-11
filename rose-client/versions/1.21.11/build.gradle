@@ -25,8 +25,28 @@ repositories {
 tasks.register('adaptMinecraftSources', Sync) {
     from '../../src/main/java'
     include '**/*.java'
+    exclude 'sg/ec/TransientGpuUpload.java',
+            'sg/render/pipeline/RenderPipelineBuilder.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.11/java')
-    filter { String line -> line.replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
+    filter { String line -> line.replace('import com.mojang.blaze3d.PrimitiveTopology;', '')
+                                .replace('import com.mojang.blaze3d.IndexType;', '')
+                                .replaceAll(/\bPrimitiveTopology\b/, 'com.mojang.blaze3d.vertex.VertexFormat.Mode')
+                                .replaceAll(/\bIndexType\b/, 'com.mojang.blaze3d.vertex.VertexFormat.IndexType')
+                                .replace('.primitiveTopology()', '.mode()')
+                                .replace('RenderSystem.getModelViewMatrixCopy()', 'RenderSystem.getModelViewMatrix()')
+                                .replace('import com.mojang.blaze3d.platform.CompareOp;', 'import com.mojang.blaze3d.platform.DepthTestFunction;')
+                                .replace('CompareOp.ALWAYS_PASS', 'DepthTestFunction.NO_DEPTH_TEST')
+                                .replace('CompareOp.GREATER_THAN_OR_EQUAL', 'DepthTestFunction.LEQUAL_DEPTH_TEST')
+                                .replaceAll(/\bCompareOp\b/, 'DepthTestFunction')
+                                .replace('import com.mojang.blaze3d.platform.BlendFactor;', 'import sg.platform.RoseBlend;\nimport sg.platform.RoseBlend.Factor;')
+                                .replace('BlendFactor.', 'Factor.')
+                                .replace('new BlendFunction(', 'RoseBlend.of(')
+                                .replace('import com.mojang.blaze3d.GpuFormat;', 'import com.mojang.blaze3d.textures.TextureFormat;')
+                                .replace('GpuFormat.RGBA8_UNORM', 'TextureFormat.RGBA8')
+                                .replace('GpuFormat.R8_UNORM', 'TextureFormat.RED8')
+                                .replace('GpuFormat.D32_FLOAT', 'TextureFormat.DEPTH32')
+                                .replaceAll(/\bGpuFormat\b/, 'TextureFormat')
+                                .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')
                                 .replaceAll(/\bContainerInput\b/, 'ClickType')
@@ -83,7 +103,8 @@ tasks.named('processResources') {
                                     .replace('"java": ">=25"', '"java": ">=21"') }
     }
     filesMatching('rose.mixins.json') {
-        filter { String line -> line.replace('"compatibilityLevel": "JAVA_25"', '"compatibilityLevel": "JAVA_21"') }
+        filter { String line -> line.replace('"compatibilityLevel": "JAVA_25"', '"compatibilityLevel": "JAVA_21"')
+                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",') }
     }
 }
 

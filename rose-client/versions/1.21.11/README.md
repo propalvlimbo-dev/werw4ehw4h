@@ -6,6 +6,17 @@ registries and inventory click names) and uses the shared resources, rather
 than shipping a fake 1.21.11 jar without Rose features. It targets Java 21.
 Packed lighting in FullBright, scripted particles and pet animation now uses
 a target-specific LightTexture adapter rather than 26.2 LightCoordsUtil.
+Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
+DrawState.mode() accessor, and model-view snapshots use the older
+RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32
+texture names are translated; the missing HDR formats are *not* silently
+substituted. TransientGpuUpload has a versioned standalone GPU-buffer
+implementation released after GameRenderer.render's GUI pass; its lifetime
+still needs in-game verification. RenderPipelineBuilder now delegates state to
+the 1.21.11 builder; the old reversed-depth GREATER_OR_EQUAL maps to LEQUAL,
+and the old unified blend factors are translated by RoseBlend. The older
+render-target format is not a pipeline state; unsupported HDR targets still
+require their own implementation.
 Minecraft GUI/render changes, access wideners and mixins still need to be
 ported and tested against the 1.21.11 game libraries; this adapter alone does
 not make the 1.21.11 target a playable jar.
