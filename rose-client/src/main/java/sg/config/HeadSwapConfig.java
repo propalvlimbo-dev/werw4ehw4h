@@ -7,7 +7,7 @@ import sg.client.RoseClient;
 import sg.modules.impl.misc.HeadSwap;
 
 public final class HeadSwapConfig extends JsonConfigFile {
-   private static final String CONFIG_DIRECTORY_PATH = "rose/client";
+   private static final String CONFIG_DIRECTORY_PATH = "client";
    private static final String CONFIG_NAME = "headswap";
    private static final String WRITE_ITEM_KEY = "item";
    private static final String WRITE_NAME_KEY = "name";

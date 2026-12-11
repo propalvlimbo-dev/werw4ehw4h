@@ -9,7 +9,7 @@ import sg.client.RoseClient;
 import sg.config.JsonConfigFile;
 
 public class FriendsConfig extends JsonConfigFile {
-   private static final String CONFIG_DIRECTORY = "rose/client";
+   private static final String CONFIG_DIRECTORY = "client";
    private static final String CONFIG_NAME = "friend";
    private static final String SAVE_FRIEND_NAME_KEY = "name";
    private static final String SAVE_FAKE_NAME_KEY = "fakeName";

@@ -46,7 +46,7 @@ public class ConfigurationManager extends ArrayList<JsonConfigFile> {
    private static final String SHUTDOWN_SAVE_THREAD_NAME = "Auto Save Thread";
    private static final String CUSTOM_CONFIG_ROOT_SYSTEM_DRIVE_TEST_ENV = "SystemDrive";
    private static final String CUSTOM_CONFIG_ROOT_SYSTEM_DRIVE_ENV = "SystemDrive";
-   private static final String CUSTOM_CONFIG_DIRECTORY = "rose/configs/custom";
+   private static final String CUSTOM_CONFIG_DIRECTORY = "configs/custom";
    private static final String CUSTOM_CONFIG_DIRECTORY_CREATED_MESSAGE = "Created configs folder.";
    private static final String CUSTOM_CONFIG_DIRECTORY_CREATE_FAILED_MESSAGE = "Failed to create configs folder.";
    private static final String CUSTOM_CONFIG_FILE_EXTENSION = ".conf";
@@ -196,8 +196,8 @@ public class ConfigurationManager extends ArrayList<JsonConfigFile> {
 
    public List<String> listCustomConfigNames() {
       ArrayList configNames = new ArrayList();
-      String storageRoot = sg.config.ClientDirectories.forDevelopment(System.getenv(CUSTOM_CONFIG_ROOT_SYSTEM_DRIVE_TEST_ENV) == null ? Minecraft.getInstance().gameDirectory.toString() : System.getenv(CUSTOM_CONFIG_ROOT_SYSTEM_DRIVE_ENV));
-      File customConfigDirectory = new File(storageRoot + "/Dimas/", CUSTOM_CONFIG_DIRECTORY);
+      String storageRoot = System.getenv(CUSTOM_CONFIG_ROOT_SYSTEM_DRIVE_TEST_ENV) == null ? Minecraft.getInstance().gameDirectory.toString() : System.getenv(CUSTOM_CONFIG_ROOT_SYSTEM_DRIVE_ENV);
+      File customConfigDirectory = new File(sg.config.ClientDirectories.dataRoot(storageRoot), CUSTOM_CONFIG_DIRECTORY);
       if (!customConfigDirectory.exists()) {
          if (customConfigDirectory.mkdirs()) {
             System.out.println(CUSTOM_CONFIG_DIRECTORY_CREATED_MESSAGE);

@@ -47,7 +47,7 @@ import sg.modules.ModuleCategory;
 import sg.settings.ActionSetting;
 
 public class RWFixer extends ClientModule {
-   private static final File Я_f0e5dd92_at_ea4024bc = new File(sg.config.ClientDirectories.forDevelopment(System.getenv(RWFixer.ХНф)) + "\\Dimas\\", RWFixer.ХНи);
+   private static final File Я_f0e5dd92_at_ea4024bc = new File(sg.config.ClientDirectories.dataRoot(System.getenv(RWFixer.ХНф)), RWFixer.ХНи);
    private static final Logger А_at_ea4024bc = LoggerFactory.getLogger(RWFixer.ХН9);
    private static volatile RWFixer instance;
    private static final byte[] Я_1be31765_at_ea4024bc = new byte[]{80, 75, 3, 4};
@@ -131,7 +131,7 @@ public class RWFixer extends ClientModule {
    private static final String ХНу = "Failed to prepare ReallyWorld resource pack {}";
    private static final String ХН2 = "RWFixer";
    private static final String ХНф = "SystemDrive";
-   private static final String ХНи = "rose/resourcepacks";
+   private static final String ХНи = "resourcepacks";
    private static final String ХН9 = "Rose/RWFixer";
    private static final String ХНо = "\"textures\"\\s*:\\s*\\{([^}]*)}";
    private static final String ХНO = "\"([^\"]+)\"\\s*:\\s*\"([^\"]+)\"";

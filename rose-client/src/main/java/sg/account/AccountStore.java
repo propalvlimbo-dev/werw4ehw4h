@@ -10,7 +10,7 @@ import sg.config.JsonConfigFile;
 
 public final class AccountStore extends JsonConfigFile {
    private final @com.google.gson.annotations.SerializedName("сl")  List<AccountStore.AccountEntry> accounts = new ArrayList<>();
-   private static final String CONFIG_DIRECTORY_PATH = "rose/client";
+   private static final String CONFIG_DIRECTORY_PATH = "client";
    private static final String CONFIG_NAME = "accounts";
    private static final String WRITE_ACCOUNT_NAME_KEY = "name";
    private static final String WRITE_ACCOUNT_DATE_KEY = "date";

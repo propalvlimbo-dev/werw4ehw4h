@@ -9,7 +9,7 @@ import sg.modules.impl.init.SoundPadManager;
 
 public final class SoundPadConfig extends JsonConfigFile {
    private final @com.google.gson.annotations.SerializedName("В")  SoundPadManager soundPadManager;
-   private static final String CONFIG_DIRECTORY_PATH = "rose/configs";
+   private static final String CONFIG_DIRECTORY_PATH = "configs";
    private static final String CONFIG_NAME = "soundpad";
    private static final String WRITE_HEAR_LOCAL_KEY = "HearLocal";
    private static final String WRITE_LOCAL_VOLUME_KEY = "LocalVolume";

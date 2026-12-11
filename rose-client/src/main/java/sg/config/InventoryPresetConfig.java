@@ -16,7 +16,7 @@ public final class InventoryPresetConfig extends JsonConfigFile {
    private static final Logger LOGGER = LoggerFactory.getLogger(InventoryPresetConfig.class);
    private @com.google.gson.annotations.SerializedName("АУ")  boolean saveReady;
    private @com.google.gson.annotations.SerializedName("АЗ")  boolean backupPrimaryFileBeforeSave;
-   private static final String CONFIG_DIRECTORY_PATH = "rose/client";
+   private static final String CONFIG_DIRECTORY_PATH = "client";
    private static final String CONFIG_NAME = "inventorysort";
    private static final String TEMP_FILE_PREFIX = "inventorysort-";
    private static final String TEMP_FILE_SUFFIX = ".tmp";

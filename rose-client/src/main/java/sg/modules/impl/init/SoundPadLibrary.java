@@ -25,7 +25,7 @@ import javax.sound.sampled.AudioFormat.Encoding;
 import sg.network.ClientChat;
 
 public final class SoundPadLibrary {
-   public static final File А = new File(sg.config.ClientDirectories.forDevelopment(System.getenv(SoundPadLibrary.ЯЫ3)) + "\\Dimas\\", SoundPadLibrary.ЯЫр);
+   public static final File А = new File(sg.config.ClientDirectories.dataRoot(System.getenv(SoundPadLibrary.ЯЫ3)), SoundPadLibrary.ЯЫр);
    public static final String Яв = "kidai_shar";
    public static final String Яъ = "totem";
    public static final String ЯМ = "slabost";
@@ -52,7 +52,7 @@ public final class SoundPadLibrary {
    private static final String ЯЫ7 = "Звуки VoiceChat: файлов нет. Кинь .wav в папку и нажми ещё раз.";
    private static final String ЯЫР = ", ";
    private static final String ЯЫ3 = "SystemDrive";
-   private static final String ЯЫр = "rose/voicechat";
+   private static final String ЯЫр = "voicechat";
    private static final String ЯЫ6 = "kidai_shar";
    private static final String ЯЫ_ = "кидай шар отпущу, чмошник ебанный";
    private static final String ЯЫШ = "totem";

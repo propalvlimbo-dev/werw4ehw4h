@@ -12,7 +12,7 @@ import sg.theme.ColorThemeRegistry;
 public class ColorThemeConfig extends JsonConfigFile {
    private final @com.google.gson.annotations.SerializedName("Я")  ColorThemeRegistry themeRegistry;
    private @com.google.gson.annotations.SerializedName("ЯЭ")  boolean readyToSave;
-   private static final String CONFIG_DIRECTORY = "rose/configs";
+   private static final String CONFIG_DIRECTORY = "configs";
    private static final String CONFIG_NAME = "themes";
    private static final String SAVE_SELECTED_THEME_KEY = "current";
    private static final String SAVE_SELECTION_STATE_KEY = "active";

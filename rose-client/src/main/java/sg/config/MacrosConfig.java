@@ -9,7 +9,7 @@ import sg.client.RoseClient;
 import sg.config.JsonConfigFile;
 
 public class MacrosConfig extends JsonConfigFile {
-   private static final String CONFIG_DIRECTORY = "rose/client";
+   private static final String CONFIG_DIRECTORY = "client";
    private static final String CONFIG_NAME = "macro";
 
    public MacrosConfig() {

@@ -11,7 +11,7 @@ import sg.client.RoseClient;
 import sg.modules.impl.misc.ChestStealer;
 
 public final class ChestStealerConfig extends JsonConfigFile {
-   private static final String CONFIG_DIRECTORY_PATH = "rose/client";
+   private static final String CONFIG_DIRECTORY_PATH = "client";
    private static final String CONFIG_NAME = "stealer";
 
    private ChestStealer getChestStealer() {

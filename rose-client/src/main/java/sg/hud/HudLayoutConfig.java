@@ -9,7 +9,7 @@ import sg.hud.Scoreboard;
 import sg.config.JsonConfigFile;
 
 public class HudLayoutConfig extends JsonConfigFile {
-   private static final String сТМ = "rose/client";
+   private static final String сТМ = "client";
    private static final String сТН = "draggable";
    private static final String сТн = "hud_without_config";
    private static final String сТЦ = "x";

@@ -18,7 +18,7 @@ import sg.theme.ColorThemeRegistry;
 
 public class ModuleConfig extends JsonConfigFile {
    private final @com.google.gson.annotations.SerializedName("Вб")  boolean excludeSwingAnimations;
-   private static final String DEFAULT_CONFIG_DIRECTORY = "rose/configs";
+   private static final String DEFAULT_CONFIG_DIRECTORY = "configs";
    private static final String DEFAULT_CONFIG_NAME = "module";
    private static final String SAVE_DISABLED_AUTO_BUY_STATE_KEY = "State";
    private static final String SAVE_AUTO_BUY_KEY = "AutoBuy";

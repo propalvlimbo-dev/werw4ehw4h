@@ -22,7 +22,7 @@ import sg.ec.MinecraftAccess;
 import sg.network.ClientChat;
 
 public final class CustomParticleTextureCatalog implements MinecraftAccess {
-   public static final File В_f0e5dd92 = new File(sg.config.ClientDirectories.forDevelopment(System.getenv(CustomParticleTextureCatalog.ВНс)) + "\\Dimas\\", CustomParticleTextureCatalog.ВНВ);
+   public static final File В_f0e5dd92 = new File(sg.config.ClientDirectories.dataRoot(System.getenv(CustomParticleTextureCatalog.ВНс)), CustomParticleTextureCatalog.ВНВ);
    private static final String сС = "Кастомные формы частиц Rose\n==============================\n\nФормат файла: PNG или JPG/JPEG\n(можно даже JPG, переименованный в .png — тоже подхватит)\n\nИмя в меню: имя файла без расширения\n  abemish.png  ->  \"abemish\"\n  weslo.jpg    ->  \"weslo\"\n\nРазмер картинки:\n  - лучше квадрат (256x256, 512x512 или 1000x1000)\n  - можно меньше/больше — размер партикла задаётся слайдером в модуле\n  - слишком маленькие (<64) будут мыльными, слишком большие (>2048) зря жрут память\n\nКак рисовать:\n  - прозрачный фон (для PNG)\n  - сама форма — белая или светлая (цвет партикла красится сверху)\n  - чёрный/тёмный почти не видно (аддитивный бленд)\n\nПосле добавления файлов нажми «Загрузить свои» ещё раз, чтобы обновить список.\n";
    private static final Set<String> ж = Set.of(
       CustomParticleTextureCatalog.ВНЯ, CustomParticleTextureCatalog.ВНХ, CustomParticleTextureCatalog.ВНе, CustomParticleTextureCatalog.ВНА, CustomParticleTextureCatalog.ВН4, CustomParticleTextureCatalog.ВНп, CustomParticleTextureCatalog.ВНД, CustomParticleTextureCatalog.ВНЪ, CustomParticleTextureCatalog.ВНт, CustomParticleTextureCatalog.ВНа, CustomParticleTextureCatalog.ВНЮ, CustomParticleTextureCatalog.ВНЧ, CustomParticleTextureCatalog.ВНЛ
@@ -45,7 +45,7 @@ public final class CustomParticleTextureCatalog implements MinecraftAccess {
    private static final String ВМц = "не удалось конвертировать в PNG";
    private static final String ВМя = "rose-custom-particle";
    private static final String ВНс = "SystemDrive";
-   private static final String ВНВ = "rose/particles";
+   private static final String ВНВ = "particles";
    private static final String ВНЯ = "корона";
    private static final String ВНХ = "взрыв куба";
    private static final String ВНе = "доллар";

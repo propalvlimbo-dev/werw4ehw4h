@@ -7,7 +7,7 @@ import sg.theme.MainMenuTheme;
 
 public class MainMenuConfig extends JsonConfigFile {
    private @com.google.gson.annotations.SerializedName("В诶")  String themeId = MainMenuTheme.CLASSIC.getId();
-   private static final String CONFIG_DIRECTORY = "rose/client";
+   private static final String CONFIG_DIRECTORY = "client";
    private static final String CONFIG_NAME = "mainmenu";
    private static final String SAVE_THEME_ID_KEY = "theme";
    private static final String CHECK_THEME_ID_KEY = "theme";

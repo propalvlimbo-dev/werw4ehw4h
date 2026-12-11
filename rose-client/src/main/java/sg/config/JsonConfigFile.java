@@ -34,8 +34,8 @@ public abstract class JsonConfigFile {
 
    public JsonConfigFile(String relativeDirectory, String configName) {
       this.fileExtension = DEFAULT_FILE_EXTENSION;
-      String storageRoot = sg.config.ClientDirectories.forDevelopment(System.getenv(CONFIG_ROOT_SYSTEM_DRIVE_TEST_ENV) == null ? Minecraft.getInstance().gameDirectory.toString() : System.getenv(CONFIG_ROOT_SYSTEM_DRIVE_ENV));
-      this.configDirectory = new File(storageRoot + "/Dimas/", relativeDirectory);
+      String storageRoot = System.getenv(CONFIG_ROOT_SYSTEM_DRIVE_TEST_ENV) == null ? Minecraft.getInstance().gameDirectory.toString() : System.getenv(CONFIG_ROOT_SYSTEM_DRIVE_ENV);
+      this.configDirectory = new File(sg.config.ClientDirectories.dataRoot(storageRoot), relativeDirectory);
       this.configFile = new File(this.configDirectory, configName + ".conf");
       this.configName = configName;
    }

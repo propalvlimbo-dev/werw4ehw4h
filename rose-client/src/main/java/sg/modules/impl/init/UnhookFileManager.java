@@ -25,7 +25,7 @@ import net.minecraft.client.Minecraft;
 
 public final class UnhookFileManager {
    private static final String сЬ = "Sk3dGuardNew";
-   private static final String с衣 = "Dimas";
+   private static final String с衣 = "Rose";
    private static final String сш = "resourcepacks";
    private static final String сИ = "mods";
    private final List<UnhookFileManager.HiddenFile> Г = new ArrayList<>();
@@ -33,7 +33,7 @@ public final class UnhookFileManager {
    private Path Я;
    private Path Х;
    private boolean сЩ;
-   private static final String чЙ = "Dimas";
+   private static final String чЙ = "Rose";
    private static final String чк = "resourcepacks";
    private static final String чг = "APPDATA";
    private static final String ч0 = ".minecraft";

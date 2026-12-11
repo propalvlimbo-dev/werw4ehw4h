@@ -56,21 +56,21 @@ public class ConfigCommand extends ClientCommand {
    private static final String NO_CONFIGS_MESSAGE = "У вас отсутствуют конфиги!";
    private static final String CONFIG_DIRECTORY_SYSTEM_DRIVE_TEST_ENV = "SystemDrive";
    private static final String CONFIG_DIRECTORY_SYSTEM_DRIVE_ENV = "SystemDrive";
-   private static final String CUSTOM_CONFIG_DIRECTORY_PATH = "/Dimas/rose/configs/custom/";
+   private static final String CUSTOM_CONFIG_DIRECTORY_PATH = "configs/custom";
    private static final String CONFIG_DIRECTORY_OPENED_MESSAGE = "Успешно открыл папку с конфигами.";
    private static final String LOAD_MODULE_ARGUMENT_KEY = "module";
    private static final String MODULE_LOAD_CONFIG_NAME_KEY = "name";
-   private static final String MODULE_CONFIG_DIRECTORY = "rose/configs/custom";
+   private static final String MODULE_CONFIG_DIRECTORY = "configs/custom";
    private static final String MODULE_NOT_FOUND_MESSAGE = "Модуль не найден!";
    private static final String LOAD_CONFIG_NAME_KEY = "name";
-   private static final String LOAD_CONFIG_DIRECTORY = "rose/configs/custom";
+   private static final String LOAD_CONFIG_DIRECTORY = "configs/custom";
    private static final String SAVE_NAME_ARGUMENT_KEY = "name";
-   private static final String SAVE_CONFIG_DIRECTORY = "rose/configs/custom";
+   private static final String SAVE_CONFIG_DIRECTORY = "configs/custom";
    private static final String ALL_SETTINGS_LOADED_MESSAGE = "Успешно загрузил все настройки.";
    private static final String ALL_SETTINGS_SAVED_MESSAGE = "Успешно сохранил все настройки.";
 
    private static File getConfigFile(String configName) {
-      return new File(sg.config.ClientDirectories.forDevelopment(System.getenv(CONFIG_FILE_SYSTEM_DRIVE_ENV)) + "\\Dimas\\", "rose/configs/custom/" + configName + ".conf");
+      return new File(sg.config.ClientDirectories.dataRoot(System.getenv(CONFIG_FILE_SYSTEM_DRIVE_ENV)), "configs/custom/" + configName + ".conf");
    }
 
    @Override
@@ -114,8 +114,8 @@ public class ConfigCommand extends ClientCommand {
 
          return 1;
       })))).then(this.literal(DIR_LITERAL).executes(commandContext -> {
-         String baseDirectory = sg.config.ClientDirectories.forDevelopment(System.getenv(CONFIG_DIRECTORY_SYSTEM_DRIVE_TEST_ENV) == null ? Minecraft.getInstance().gameDirectory.toString() : System.getenv(CONFIG_DIRECTORY_SYSTEM_DRIVE_ENV));
-         File configDirectory = new File(baseDirectory, CUSTOM_CONFIG_DIRECTORY_PATH);
+         String baseDirectory = System.getenv(CONFIG_DIRECTORY_SYSTEM_DRIVE_TEST_ENV) == null ? Minecraft.getInstance().gameDirectory.toString() : System.getenv(CONFIG_DIRECTORY_SYSTEM_DRIVE_ENV);
+         File configDirectory = new File(sg.config.ClientDirectories.dataRoot(baseDirectory), CUSTOM_CONFIG_DIRECTORY_PATH);
          Util.getPlatform().openPath(configDirectory.toPath());
          ClientChat.З(CONFIG_DIRECTORY_OPENED_MESSAGE);
          return 1;

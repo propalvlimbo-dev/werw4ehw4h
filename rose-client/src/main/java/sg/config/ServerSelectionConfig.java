@@ -12,7 +12,7 @@ import sg.modules.impl.init.SupportedServer;
 
 public final class ServerSelectionConfig extends JsonConfigFile {
    private final @com.google.gson.annotations.SerializedName("Ш")  Map<SupportedServer, ServerSelectionConfig.Selection> selectionsByServer = new EnumMap<>(SupportedServer.class);
-   private static final String CONFIG_DIRECTORY = "rose/client";
+   private static final String CONFIG_DIRECTORY = "client";
    private static final String CONFIG_NAME = "servers";
    private static final String SAVE_GRIEF_NUMBER_KEY = "grief";
    private static final String SAVE_HOLY_CATEGORY_KEY = "category";

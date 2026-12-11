@@ -22,7 +22,7 @@ import sg.ec.MinecraftAccess;
 import sg.network.ClientChat;
 
 public final class CustomPictureCatalog implements MinecraftAccess {
-   public static final File field_4 = new File(sg.config.ClientDirectories.forDevelopment(System.getenv(CustomPictureCatalog.счМ)) + "\\Dimas\\", CustomPictureCatalog.счН);
+   public static final File field_4 = new File(sg.config.ClientDirectories.dataRoot(System.getenv(CustomPictureCatalog.счМ)), CustomPictureCatalog.счН);
    private static final String Я西 = "Пользовательские картинки для модуля Picture\n=============================================\n\nПоложите сюда PNG, JPG, JPEG или WebP.\nИмя файла без расширения появится в списке «Картинка».\n\nПосле добавления файлов нажмите «Загрузить свои» в настройках Picture ещё раз.\nЛучше использовать изображения не больше 4096x4096 пикселей.\n";
    private static final Set<String> field_9 = Set.of(CustomPictureCatalog.счн, CustomPictureCatalog.счЦ);
    private static final Map<String, CustomPictureCatalog.PictureTexture> ВД = new LinkedHashMap<>();
@@ -44,7 +44,7 @@ public final class CustomPictureCatalog implements MinecraftAccess {
    private static final String счв = ", ";
    private static final String счъ = "rose-custom-picture";
    private static final String счМ = "SystemDrive";
-   private static final String счН = "rose/pictures";
+   private static final String счН = "pictures";
    private static final String счн = "сюся";
    private static final String счЦ = "могучий орёл";
 
