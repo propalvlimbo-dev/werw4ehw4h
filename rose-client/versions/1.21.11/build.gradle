@@ -43,6 +43,11 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/ItemFeatureRendererQuadAnimationMixin.java',
             'sg/mixin/ItemModelGeneratorGapFixMixin.java',
             'sg/mixin/HudCustomizationMixin.java',
+            'sg/mixin/FeatureRenderDispatcherCosmeticsMixin.java',
+            'sg/mixin/LevelExtractorEntityVisibilityMixin.java',
+            'sg/mixinbridge/HmiBlockItemRenderer.java',
+            'sg/ec/ClientTextureLookup.java',
+            'sg/mixin/SodiumShaderChunkRendererAnimationMixin.java',
             'sg/render/UiProjectionBuffer.java',
             'sg/render/WingPreview.java',
             'sg/render/HatPreview.java',
@@ -72,6 +77,9 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('.gui.extractDeferredSubtitles()', '.gui.renderDeferredSubtitles()')
                                 .replace('.gui.screen()', '.screen')
                                 .replace('.getDeviceInfo().backendName()', '.getBackendName()')
+                                // Rain submits custom perspective matrices for each reflection plane.
+                                .replace('net.minecraft.client.renderer.ProjectionMatrixBuffer', 'net.minecraft.client.renderer.PerspectiveProjectionMatrixBuffer')
+                                .replaceAll(/\bProjectionMatrixBuffer\b/, 'PerspectiveProjectionMatrixBuffer')
                                 // ViewModel editor readback: mapping moved from the
                                 // buffer slice to CommandEncoder; texture formats
                                 // report pixelSize instead of blockSize.
@@ -196,7 +204,13 @@ tasks.named('processResources') {
     }
     filesMatching('rose.mixins.json') {
         filter { String line -> line.replace('"compatibilityLevel": "JAVA_25"', '"compatibilityLevel": "JAVA_21"')
-                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",\n    "GameRendererScreenFlushMixin",\n    "RenderSetupTextureBindingAccessor",\n    "LevelRendererGizmoDepthMixin",') }
+                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",\n    "GameRendererScreenFlushMixin",\n    "RenderSetupTextureBindingAccessor",\n    "LevelRendererGizmoDepthMixin",')
+                                    // Sodium's old BindGroupLayout hook cannot be applied to its
+                                    // 1.21.11 pipeline; don't load the incomplete animation set.
+                                    .replace('"SodiumRenderRegionAnimationMixin",', '')
+                                    .replace('"SodiumDefaultChunkRendererAnimationMixin",', '')
+                                    .replace('"SodiumRenderSectionAnimationMixin",', '')
+                                    .replace('"SodiumShaderChunkRendererAnimationMixin",', '') }
     }
 }
 

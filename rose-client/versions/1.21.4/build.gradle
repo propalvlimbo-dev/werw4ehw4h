@@ -61,6 +61,12 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('net.minecraft.world.level.block.VegetationBlock', 'net.minecraft.world.level.block.BushBlock')
                                 .replaceAll(/\bVegetationBlock\b/, 'BushBlock')
                                 .replace('net.minecraft.world.entity.monster.zombie.Zombie', 'net.minecraft.world.entity.monster.Zombie')
+                                // Pre-1.21.11 entity class hierarchy and utility location.
+                                .replace('net.minecraft.world.entity.vehicle.boat.Boat', 'net.minecraft.world.entity.vehicle.Boat')
+                                .replace('net.minecraft.world.entity.vehicle.minecart.MinecartChest', 'net.minecraft.world.entity.vehicle.MinecartChest')
+                                .replace('net.minecraft.world.entity.monster.spider.Spider', 'net.minecraft.world.entity.monster.Spider')
+                                .replace('net.minecraft.world.entity.projectile.arrow.AbstractArrow', 'net.minecraft.world.entity.projectile.AbstractArrow')
+                                .replace('net.minecraft.util.Util', 'net.minecraft.Util')
                                 .replace('net.minecraft.world.entity.npc.villager.Villager', 'net.minecraft.world.entity.npc.Villager')
                                 .replace('net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
