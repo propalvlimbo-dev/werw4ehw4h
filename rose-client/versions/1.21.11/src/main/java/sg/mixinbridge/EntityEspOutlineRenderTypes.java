@@ -47,6 +47,10 @@ public final class EntityEspOutlineRenderTypes {
       return esp != null && esp.isEnabled() && esp.getSurfaceRenderer() != null && esp.getSurfaceRenderer().shouldUseCustomOutline();
    }
 
+   public static RenderType б(Identifier texture) {
+      return OUTLINE_TYPES.apply(texture);
+   }
+
    public static boolean isCaptureType(RenderType type) {
       return type.pipeline() == CAPTURE_PIPELINE && method_9Ц();
    }

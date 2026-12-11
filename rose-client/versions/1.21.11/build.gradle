@@ -76,6 +76,26 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replaceAll(/(?<!sg)\.gui\.hud\b/, '.gui')
                                 .replace('.gui.extractDeferredSubtitles()', '.gui.renderDeferredSubtitles()')
                                 .replace('.gui.screen()', '.screen')
+                                .replace('.gui.setScreen(', '.setScreen(')
+                                .replace('.gameRenderer.mainCamera()', '.gameRenderer.getMainCamera()')
+                                .replace('.levelExtractor.allChanged()', '.levelRenderer.allChanged()')
+                                .replace('.levelExtractor.setBlocksDirty(', '.levelRenderer.setBlocksDirty(')
+                                .replace('.gameRenderer.gameRenderState().levelRenderState', '.gameRenderer.getLevelRenderState()')
+                                .replace('.gameRenderer.featureRenderDispatcher()', '.gameRenderer.getFeatureRenderDispatcher()')
+                                .replace('.gameRenderer.lighting()', '.gameRenderer.getLighting()')
+                                // Keep offscreen feature collections isolated from the
+                                // dispatcher's scene storage in the older renderer.
+                                .replaceAll(/([\w.]+)\.renderAllFeatures\((this\.\w+)\)/,
+                                    'sg.mixinbridge.FeatureRenderDispatcherBridge.render($1, $2)')
+                                .replace('.toastManager()', '.getToastManager()')
+                                .replace('.getOverworldClockTime()', '.getDayTime()')
+                                .replace('.tags().toList()', '.getTags().toList()')
+                                // The 1.21.11 registry exposes individual dyed items
+                                // rather than 26.2's colored item families.
+                                .replaceAll(/Items\.STAINED_GLASS_PANE\.(\w+)\(\)/) { all, color -> "Items.${color.toUpperCase()}_STAINED_GLASS_PANE" }
+                                .replaceAll(/Items\.DYE\.(\w+)\(\)/) { all, color -> "Items.${color.toUpperCase()}_DYE" }
+                                .replaceAll(/Blocks\.BANNER\.(\w+)\(\)/) { all, color -> "Blocks.${color.toUpperCase()}_BANNER" }
+                                .replaceAll(/Blocks\.WALL_BANNER\.(\w+)\(\)/) { all, color -> "Blocks.${color.toUpperCase()}_WALL_BANNER" }
                                 .replace('.getDeviceInfo().backendName()', '.getBackendName()')
                                 // Rain submits custom perspective matrices for each reflection plane.
                                 .replace('net.minecraft.client.renderer.ProjectionMatrixBuffer', 'net.minecraft.client.renderer.PerspectiveProjectionMatrixBuffer')
