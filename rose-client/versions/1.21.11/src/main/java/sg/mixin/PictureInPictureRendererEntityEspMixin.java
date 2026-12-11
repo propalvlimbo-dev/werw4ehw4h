@@ -1,6 +1,7 @@
 package sg.mixin;
 
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
@@ -38,9 +39,10 @@ public abstract class PictureInPictureRendererEntityEspMixin {
       Window window = Minecraft.getInstance().getWindow();
       long width = (long)state.x1() - state.x0();
       long height = (long)state.y1() - state.y0();
+      int maxTextureSize = RenderSystem.getDevice().getMaxTextureSize();
       if (window.isIconified() || window.getScreenWidth() <= 0 || window.getScreenHeight() <= 0
          || guiScale <= 0 || width <= 0 || height <= 0
-         || width * guiScale > Integer.MAX_VALUE || height * guiScale > Integer.MAX_VALUE
+         || width * guiScale > maxTextureSize || height * guiScale > maxTextureSize
          || !Float.isFinite(state.scale()) || state.scale() <= 0.0F) {
          if (state instanceof HatPreviewRenderState) {
             PreviewDiag.cancelled("iconified=" + window.isIconified() + " guiScale=" + guiScale

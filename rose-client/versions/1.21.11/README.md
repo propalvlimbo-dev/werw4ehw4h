@@ -9,8 +9,10 @@ a target-specific LightTexture adapter rather than 26.2 LightCoordsUtil.
 Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32
-texture names are translated; the missing HDR formats are *not* silently
-substituted. TransientGpuUpload has a versioned standalone GPU-buffer
+texture names are translated; HandsItemBloom's explicitly allocated RED8
+attachment uses the older two-argument RenderTarget constructor. Its dynamic
+TextureTarget format and the missing HDR formats still require an actual LDR
+fallback or redesigned glow path; they are *not* silently substituted. TransientGpuUpload has a versioned standalone GPU-buffer
 implementation released after GameRenderer.render's GUI pass; its lifetime
 still needs in-game verification. RenderPipelineBuilder now delegates state to
 the 1.21.11 builder; the old reversed-depth GREATER_OR_EQUAL maps to LEQUAL,
@@ -40,7 +42,8 @@ removed SubmitNodeCollector callback, and the renderer map is registered with
 the versioned GuiRenderer constructor. The entity preview hook now targets
 the three-argument PiP prepare and post-BufferSource geometry flush, using an
 inverted-Y orthographic projection with near/far -1000/1000 and restoring the
-original texture view after blitting. PiP projection, mixin injection points,
+original texture view after blitting. Invalid and GPU-oversized preview
+rectangles are discarded before texture allocation. PiP projection, mixin injection points,
 and visual bounds still require game validation.
 These source mappings have not been validated by a full build or in-game run.
 Minecraft GUI/render changes, access wideners and mixins still need to be

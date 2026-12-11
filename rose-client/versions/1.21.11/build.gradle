@@ -93,6 +93,10 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('.addAttribute(lе, TextureFormat.RG16_SINT)', '.add(lе, com.mojang.blaze3d.vertex.VertexFormatElement.UV1)')
                                 .replace('.addAttribute(lА, TextureFormat.RG16_SINT)', '.add(lА, com.mojang.blaze3d.vertex.VertexFormatElement.UV2)')
                                 .replaceAll(/(new TextureTarget\([^;]*), TextureFormat\.RGBA8\)/, '$1)')
+                                // RenderTarget's constructor no longer takes a format.
+                                // HandsItemBloom.SingleChannelTarget still creates its
+                                // RED8 attachment explicitly in createBuffers().
+                                .replace('super(targetLabel, false, TextureFormat.RED8);', 'super(targetLabel, false);')
                                 .replace('net.minecraft.client.renderer.state.gui', 'net.minecraft.client.gui.render.state')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
