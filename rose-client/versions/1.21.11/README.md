@@ -16,7 +16,13 @@ still needs in-game verification. RenderPipelineBuilder now delegates state to
 the 1.21.11 builder; the old reversed-depth GREATER_OR_EQUAL maps to LEQUAL,
 and the old unified blend factors are translated by RoseBlend. The older
 render-target format is not a pipeline state; unsupported HDR targets still
-require their own implementation.
+require their own implementation. Generated 1.21.11 RenderPass callers now use
+packed ARGB/OptionalInt clears, conventional far-depth 1.0, two-argument
+non-indexed draws and the older indexed-draw/vertex-buffer signatures.
+Supported UI batch vertex attributes use the named VertexFormatElements.
+GpuDevice capability queries use its older direct accessors, and the old
+non-generic DynamicUniformStorage retains writeUniform/endFrame behavior.
+These source mappings have not been validated by a full build or in-game run.
 Minecraft GUI/render changes, access wideners and mixins still need to be
 ported and tested against the 1.21.11 game libraries; this adapter alone does
 not make the 1.21.11 target a playable jar.
