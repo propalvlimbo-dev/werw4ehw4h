@@ -12,7 +12,8 @@ package, and the world-clock override now targets client overworld day time
 instead of the removed ClientClockManager. These mixins still need compile
 and game verification. Fluid suppression now targets LiquidBlockRenderer's
 VertexConsumer path, and chat protection hooks the old direct chat draw and
-message insertion instead of the removed DisplayMode extractor.
+message insertion instead of the removed DisplayMode extractor. Vegetation
+suppression targets BakedModel tessellation and the older BushBlock class.
 The primitive GLFW keyboard, mouse and chat-release mixins have versioned
 implementations. Direct Rose screens now use `RoseScreen` to route their newer
 extract/render and key/mouse handlers through 1.21.4's immediate GUI callbacks;

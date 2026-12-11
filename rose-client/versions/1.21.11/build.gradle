@@ -36,6 +36,7 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/ClientClockManagerTimeOverrideMixin.java',
             'sg/mixin/FluidRendererSuppressionMixin.java',
             'sg/mixin/ChatComponentNameProtectionMixin.java',
+            'sg/mixin/ModelBlockRendererVegetationMixin.java',
             'sg/render/UiProjectionBuffer.java',
             'sg/render/WingPreview.java',
             'sg/render/HatPreview.java',

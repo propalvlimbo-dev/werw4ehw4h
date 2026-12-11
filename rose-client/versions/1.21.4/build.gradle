@@ -34,7 +34,8 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/LightCoordsUtilFullBrightMixin.java',
             'sg/mixin/ClientClockManagerTimeOverrideMixin.java',
             'sg/mixin/FluidRendererSuppressionMixin.java',
-            'sg/mixin/ChatComponentNameProtectionMixin.java'
+            'sg/mixin/ChatComponentNameProtectionMixin.java',
+            'sg/mixin/ModelBlockRendererVegetationMixin.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.4/java')
     filter { String line -> line.replaceAll(/\bIdentifier\b/, 'ResourceLocation')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
@@ -55,6 +56,8 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 // superclass must stay the actual Minecraft Screen.
                                 .replaceAll(/(\bclass\s+(?!AbstractContainerScreenActionsMixin\b)\w+\s+extends\s+)Screen\b/, '$1sg.platform.RoseScreen')
                                 .replace('class EditorScreen extends ChatScreen', 'class EditorScreen extends sg.platform.RoseChatScreen')
+                                .replace('net.minecraft.world.level.block.VegetationBlock', 'net.minecraft.world.level.block.BushBlock')
+                                .replaceAll(/\bVegetationBlock\b/, 'BushBlock')
                                 .replace('net.minecraft.world.entity.monster.zombie.Zombie', 'net.minecraft.world.entity.monster.Zombie')
                                 .replace('net.minecraft.world.entity.npc.villager.Villager', 'net.minecraft.world.entity.npc.Villager')
                                 .replace('net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin')
