@@ -29,6 +29,11 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/ec/GuiRenderFlush.java',
             'sg/mixin/GuiRendererPassCleanupMixin.java',
             'sg/mixin/GuiScreenRoutingMixin.java',
+            'sg/mixin/GuiRendererCosmeticsEventsMixin.java',
+            'sg/mixin/PictureInPictureRendererEntityEspMixin.java',
+            'sg/render/WingPreview.java',
+            'sg/render/HatPreview.java',
+            'sg/render/BackpackPreview.java',
             'sg/render/pipeline/RenderPipelineBuilder.java',
             'sg/mixin/ShaderManagerReloadEventMixin.java',
             'sg/mixin/RenderTypeFeatureRendererEntityEspMixin.java',
@@ -88,6 +93,7 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('.addAttribute(lе, TextureFormat.RG16_SINT)', '.add(lе, com.mojang.blaze3d.vertex.VertexFormatElement.UV1)')
                                 .replace('.addAttribute(lА, TextureFormat.RG16_SINT)', '.add(lА, com.mojang.blaze3d.vertex.VertexFormatElement.UV2)')
                                 .replaceAll(/(new TextureTarget\([^;]*), TextureFormat\.RGBA8\)/, '$1)')
+                                .replace('net.minecraft.client.renderer.state.gui', 'net.minecraft.client.gui.render.state')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')

@@ -34,7 +34,14 @@ now backs up main depth before its gizmo clear and restores it afterwards;
 its lambda target still requires build and in-game validation. HUD-before-screen
 flush uses GameRenderer's screen call and explicit no-fog buffer; oversized GUI
 item renderers are retained through the early pass and released at the final
-GUI render. Title routing targets Minecraft.setScreen.
+GUI render. Title routing targets Minecraft.setScreen. Hat, wing, and
+backpack PiP renderers now build into 1.21.11's BufferSource instead of the
+removed SubmitNodeCollector callback, and the renderer map is registered with
+the versioned GuiRenderer constructor. The entity preview hook now targets
+the three-argument PiP prepare and post-BufferSource geometry flush, using an
+inverted-Y orthographic projection with near/far -1000/1000 and restoring the
+original texture view after blitting. PiP projection, mixin injection points,
+and visual bounds still require game validation.
 These source mappings have not been validated by a full build or in-game run.
 Minecraft GUI/render changes, access wideners and mixins still need to be
 ported and tested against the 1.21.11 game libraries; this adapter alone does
