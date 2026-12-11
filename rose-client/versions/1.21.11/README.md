@@ -23,7 +23,11 @@ ScreenEffectRenderer geometry rather than removed submit-node methods.
 SectionCullEvent now modifies SectionOcclusionGraph's boolean smartCull
 argument instead of the removed camera-state field. The fast-transparency
 option hooks Minecraft.useShaderTransparency rather than GameRenderState,
-and particle extraction uses the relocated ParticlesRenderState.
+and particle extraction uses the relocated ParticlesRenderState. HMI item
+quad animation follows ItemFeatureRenderer's direct ItemRenderer.renderItem
+calls, drawing each scripted quad with its own pose instead of using the
+removed FeatureFrameContext/QuadInstance path; tint and glint remain delegated
+to the vanilla renderer. This path needs game and mixin validation.
 Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32

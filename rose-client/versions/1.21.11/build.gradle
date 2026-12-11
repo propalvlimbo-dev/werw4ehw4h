@@ -40,6 +40,7 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/ScreenEffectRendererSuppressionMixin.java',
             'sg/mixin/SectionOcclusionGraphCullEventMixin.java',
             'sg/mixin/GameRenderStateTransparencyMixin.java',
+            'sg/mixin/ItemFeatureRendererQuadAnimationMixin.java',
             'sg/render/UiProjectionBuffer.java',
             'sg/render/WingPreview.java',
             'sg/render/HatPreview.java',
