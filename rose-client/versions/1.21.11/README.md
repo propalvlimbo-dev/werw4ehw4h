@@ -8,7 +8,11 @@ mixins still need to be ported and tested against the 1.21.11 game libraries.
 From `rose-client`, use `gradle build` for the existing 26.2 jar. The planned
 combined task is `gradle buildVersions`; it runs this build too and **will fail**
 until the 1.21.11 port compiles. Do not distribute an output from this subproject
-before its client startup and rendering are tested in-game.
+before its client startup and rendering are tested in-game. A test compilation
+against 1.21.11 reached Java compilation and failed on 26.2-only APIs such as
+`net.minecraft.client.gui.GuiGraphicsExtractor` and
+`PictureInPictureRenderState`. These need version-specific implementations;
+changing the Gradle Minecraft version alone cannot produce a working jar.
 
 The Fabric API coordinate in this project is from FabricMC/fabric's `1.21.11`
 branch (`0.141.7+1.21.11`). A third target for 1.21.4 is not configured yet.
