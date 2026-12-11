@@ -44,6 +44,7 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/ItemModelGeneratorGapFixMixin.java',
             'sg/mixin/HudCustomizationMixin.java',
             'sg/mixin/FeatureRenderDispatcherCosmeticsMixin.java',
+            'sg/mixin/FogRendererCustomizationMixin.java',
             'sg/mixin/LevelExtractorEntityVisibilityMixin.java',
             'sg/mixinbridge/HmiBlockItemRenderer.java',
             'sg/ec/ClientTextureLookup.java',
@@ -67,6 +68,7 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replaceAll(/\bPrimitiveTopology\b/, 'com.mojang.blaze3d.vertex.VertexFormat.Mode')
                                 .replaceAll(/\bIndexType\b/, 'com.mojang.blaze3d.vertex.VertexFormat.IndexType')
                                 .replace('.primitiveTopology()', '.mode()')
+                                .replace('DefaultVertexFormat.ENTITY', 'DefaultVertexFormat.NEW_ENTITY')
                                 .replace('RenderSystem.getModelViewMatrixCopy()', 'RenderSystem.getModelViewMatrix()')
                                 // The framebuffer moved from GameRenderer back to Minecraft.
                                 .replace('.gameRenderer.mainRenderTarget()', '.getMainRenderTarget()')
@@ -85,18 +87,25 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('.gameRenderer.lighting()', '.gameRenderer.getLighting()')
                                 // Keep offscreen feature collections isolated from the
                                 // dispatcher's scene storage in the older renderer.
-                                .replaceAll(/([\w.]+)\.renderAllFeatures\((this\.\w+)\)/,
+                                .replaceAll(/(\S+)\.renderAllFeatures\((this\.[^)]+)\)/,
                                     'sg.mixinbridge.FeatureRenderDispatcherBridge.render($1, $2)')
                                 .replace('.gui.toastManager()', '.getToastManager()')
                                 .replace('.toastManager()', '.getToastManager()')
                                 .replaceAll(/Items\.BANNER\.(\w+)\(\)/) { all, color -> "Items.${color.toUpperCase()}_BANNER" }
                                 .replace('.getOverworldClockTime()', '.getDayTime()')
                                 .replace('.allItemsCopyStream()', '.stream()')
+                                .replace('.addPicturesInPictureState(', '.submitPicturesInPictureState(')
+                                .replace('new OptionsScreen(this, minecraftClient.options, false)', 'new OptionsScreen(this, minecraftClient.options)')
+                                .replace('.text(client.font, String.valueOf(rankGlyph),', '.drawString(client.font, String.valueOf(rankGlyph),')
                                 .replace('.itemDecorations(', '.renderItemDecorations(')
                                 .replace('var1.item(var7,', 'var1.renderItem(var7,')
                                 .replace('.tags().toList()', '.getTags().toList()')
                                 .replace('var5.x() << 4', 'var5.x << 4')
                                 .replace('var5.z() << 4', 'var5.z << 4')
+                                .replace('var2.id() == MINECRAFT_CLIENT.player.getId()', 'var2.getId() == MINECRAFT_CLIENT.player.getId()')
+                                .replace('.value().isInstantaneous()', '.value().isInstantenous()')
+                                .replace('gameMode.interact(MINECRAFT_CLIENT.player, this.В_6bde07c5, var4,',
+                                    'gameMode.interactAt(MINECRAFT_CLIENT.player, this.В_6bde07c5, var4,')
                                 // The 1.21.11 registry exposes individual dyed items
                                 // rather than 26.2's colored item families.
                                 .replaceAll(/Items\.STAINED_GLASS_PANE\.(\w+)\(\)/) { all, color -> "Items.${color.toUpperCase()}_STAINED_GLASS_PANE" }
@@ -145,11 +154,11 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 // RenderPass changed argument order and buffer binding.
                                 .replace('.draw(3, 1, 0, 0)', '.draw(0, 3)')
                                 .replace('.draw(4, 1, 0, 0)', '.draw(0, 4)')
-                                .replaceAll(/\.drawIndexed\(([\w.()]+), ([\w.()]+), ([\w.()]+), ([\w.()]+), 0\)/, '.drawIndexed($4, $3, $1, $2)')
-                                .replaceAll(/\.setVertexBuffer\(0, ([\w.]+)\.slice\(\)\)/, '.setVertexBuffer(0, $1)')
-                                // Immediate full-buffer uploads can bind the backing
-                                // buffer; 1.21.11 RenderPass does not accept slices.
+                                .replaceAll(/\.drawIndexed\(([\p{L}\p{N}_.()]+), ([\p{L}\p{N}_.()]+), ([\p{L}\p{N}_.()]+), ([\p{L}\p{N}_.()]+), 0\)/, '.drawIndexed($4, $3, $1, $2)')
+                                // Match explicit full-buffer uploads before stripping
+                                // .slice() from callers that already hold a GpuBuffer.
                                 .replace('renderPass.setVertexBuffer(0, vertexBuffer)', 'renderPass.setVertexBuffer(0, vertexBuffer.buffer())')
+                                .replaceAll(/\.setVertexBuffer\(0, ([\p{L}\p{N}_.]+)\.slice\(\)\)/, '.setVertexBuffer(0, $1)')
                                 .replace('var14.setVertexBuffer(0, var10)', 'var14.setVertexBuffer(0, var10.buffer())')
                                 .replace('var11.setVertexBuffer(0, var8)', 'var11.setVertexBuffer(0, var8.buffer())')
                                 .replace('var16.setVertexBuffer(0, var12)', 'var16.setVertexBuffer(0, var12.buffer())')
@@ -187,6 +196,7 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('extractEntityInInventoryFollowsMouse', 'renderEntityInInventoryFollowsMouse')
                                 .replace('extractTransparentBackground', 'renderTransparentBackground')
                                 .replace('extractBlurredBackground', 'renderBlurredBackground')
+                                .replace('extractBackground(', 'renderBackground(')
                                 .replace('extractMenuBackground', 'renderMenuBackground')
                                 .replace('extractPanorama', 'renderPanorama')
                                 .replace('extractRenderState(', 'render(')
