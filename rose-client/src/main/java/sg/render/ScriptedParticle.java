@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
+import sg.platform.RoseLightCoords;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
@@ -381,7 +381,7 @@ public class ScriptedParticle {
          var7.rotate(new Quaternionf().rotateZ((float)Math.toRadians(this.х)));
          Matrix3f var11 = var1.last().normal();
          if (Objects.equals(this.Ж_388008bb, ВдБ)) {
-            var3 = LightCoordsUtil.pack(15, 15);
+            var3 = RoseLightCoords.pack(15, 15);
          }
 
          double var12 = ВдС;

@@ -54,7 +54,8 @@ tasks.named('compileJava') {
 // Check this layer in isolation even while other 26.2 render classes still fail.
 tasks.register('compileLayerAdapter', JavaCompile) {
     source files('../../common/src/main/java/sg/platform/RoseResourceKey.java',
-                 'src/main/java/sg/platform/RoseResourceIds.java')
+                 'src/main/java/sg/platform/RoseResourceIds.java',
+                 'src/main/java/sg/platform/RoseLightCoords.java')
     classpath = sourceSets.main.compileClasspath
     destinationDirectory = layout.buildDirectory.dir('classes/java/layer-check')
     options.encoding = 'UTF-8'

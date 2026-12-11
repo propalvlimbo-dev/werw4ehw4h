@@ -1,7 +1,7 @@
 package sg.modules.impl.render;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.LightCoordsUtil;
+import sg.platform.RoseLightCoords;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import sg.modules.ClientModule;
@@ -183,13 +183,13 @@ public class FullBright extends ClientModule {
       if (var3 != null && var4 > 0) {
          double var5 = var2.distanceTo(var3);
          int var7 = Math.clamp((int)Math.floor(var4 - var5 + ЫЖ), 0, 15);
-         int var8 = LightCoordsUtil.block(var1);
+         int var8 = RoseLightCoords.block(var1);
          if (var7 <= var8) {
             return var1;
          }
 
-         int var9 = LightCoordsUtil.sky(var1);
-         return LightCoordsUtil.pack(var7, var9);
+         int var9 = RoseLightCoords.sky(var1);
+         return RoseLightCoords.pack(var7, var9);
       } else {
          return var1;
       }

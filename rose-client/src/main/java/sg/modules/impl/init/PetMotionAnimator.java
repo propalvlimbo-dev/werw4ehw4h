@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.LightCoordsUtil;
+import sg.platform.RoseLightCoords;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -433,11 +433,11 @@ public final class PetMotionAnimator implements MinecraftAccess {
 
    private int ЯЫ() {
       if (MINECRAFT_CLIENT.level == null) {
-         return LightCoordsUtil.pack(15, 15);
+         return RoseLightCoords.pack(15, 15);
       }
 
       BlockPos var1 = BlockPos.containing(this.Вб, this.ВЫ + сбИ, this.Вl);
-      return LightCoordsUtil.pack(MINECRAFT_CLIENT.level.getBrightness(LightLayer.BLOCK, var1), MINECRAFT_CLIENT.level.getBrightness(LightLayer.SKY, var1));
+      return RoseLightCoords.pack(MINECRAFT_CLIENT.level.getBrightness(LightLayer.BLOCK, var1), MINECRAFT_CLIENT.level.getBrightness(LightLayer.SKY, var1));
    }
 
    private void В(Player var1) {
