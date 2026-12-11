@@ -25,4 +25,15 @@ jobs:
         with:
           gradle-version: '9.2.0'
       - name: Compile 1.21.11 sources
-        run: gradle -p rose-client/versions/1.21.11 compileJava --no-daemon --console=plain
+        shell: bash
+        run: |
+          set +e
+          gradle -p rose-client/versions/1.21.11 compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
+          result=$?
+          {
+            echo '### 1.21.11 compile output (last 250 lines)'
+            echo '```text'
+            tail -n 250 "$RUNNER_TEMP/rose-build.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"
