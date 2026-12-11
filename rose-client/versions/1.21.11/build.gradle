@@ -26,7 +26,8 @@ tasks.register('adaptMinecraftSources', Sync) {
     from '../../src/main/java'
     include '**/*.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.11/java')
-    filter { String line -> line.replaceAll(/\bEntityTypes\b/, 'EntityType')
+    filter { String line -> line.replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
+                                .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')
                                 .replaceAll(/\bContainerInput\b/, 'ClickType')
                                 .replace('handleContainerInput(', 'handleInventoryMouseClick(') }
