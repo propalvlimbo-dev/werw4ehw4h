@@ -18,6 +18,8 @@ Fluid suppression now hooks LiquidBlockRenderer's direct VertexConsumer path;
 chat protection and hover reset target ChatComponent.addMessage/render rather
 than the removed extractor and DisplayMode. Vegetation suppression hooks
 the direct ModelBlockRenderer.tesselateBlock path with model-part lists.
+Fire, wall, and water overlay suppression now intercept immediate
+ScreenEffectRenderer geometry rather than removed submit-node methods.
 Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32

@@ -35,7 +35,8 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/ClientClockManagerTimeOverrideMixin.java',
             'sg/mixin/FluidRendererSuppressionMixin.java',
             'sg/mixin/ChatComponentNameProtectionMixin.java',
-            'sg/mixin/ModelBlockRendererVegetationMixin.java'
+            'sg/mixin/ModelBlockRendererVegetationMixin.java',
+            'sg/mixin/ScreenEffectRendererSuppressionMixin.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.4/java')
     filter { String line -> line.replaceAll(/\bIdentifier\b/, 'ResourceLocation')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')

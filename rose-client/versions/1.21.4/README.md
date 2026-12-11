@@ -14,6 +14,8 @@ and game verification. Fluid suppression now targets LiquidBlockRenderer's
 VertexConsumer path, and chat protection hooks the old direct chat draw and
 message insertion instead of the removed DisplayMode extractor. Vegetation
 suppression targets BakedModel tessellation and the older BushBlock class.
+Fire, wall, and water overlays target the pre-26.2 immediate render path;
+method descriptors still require compilation and game verification.
 The primitive GLFW keyboard, mouse and chat-release mixins have versioned
 implementations. Direct Rose screens now use `RoseScreen` to route their newer
 extract/render and key/mouse handlers through 1.21.4's immediate GUI callbacks;
