@@ -31,7 +31,10 @@ adapter. WorldGeometryBuffer queues BufferBuilder meshes in draw order instead
 of relying on the removed StagedVertexBuffer. These hooks need mixin and game
 verification and do not solve the missing HDR targets. The late-debug pass
 now backs up main depth before its gizmo clear and restores it afterwards;
-its lambda target still requires build and in-game validation.
+its lambda target still requires build and in-game validation. HUD-before-screen
+flush uses GameRenderer's screen call and explicit no-fog buffer; oversized GUI
+item renderers are retained through the early pass and released at the final
+GUI render. Title routing targets Minecraft.setScreen.
 These source mappings have not been validated by a full build or in-game run.
 Minecraft GUI/render changes, access wideners and mixins still need to be
 ported and tested against the 1.21.11 game libraries; this adapter alone does

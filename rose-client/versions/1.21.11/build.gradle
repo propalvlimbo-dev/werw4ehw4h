@@ -26,6 +26,9 @@ tasks.register('adaptMinecraftSources', Sync) {
     from '../../src/main/java'
     include '**/*.java'
     exclude 'sg/ec/TransientGpuUpload.java',
+            'sg/ec/GuiRenderFlush.java',
+            'sg/mixin/GuiRendererPassCleanupMixin.java',
+            'sg/mixin/GuiScreenRoutingMixin.java',
             'sg/render/pipeline/RenderPipelineBuilder.java',
             'sg/mixin/ShaderManagerReloadEventMixin.java',
             'sg/mixin/RenderTypeFeatureRendererEntityEspMixin.java',
@@ -143,7 +146,7 @@ tasks.named('processResources') {
     }
     filesMatching('rose.mixins.json') {
         filter { String line -> line.replace('"compatibilityLevel": "JAVA_25"', '"compatibilityLevel": "JAVA_21"')
-                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",\n    "RenderSetupTextureBindingAccessor",\n    "LevelRendererGizmoDepthMixin",') }
+                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",\n    "GameRendererScreenFlushMixin",\n    "RenderSetupTextureBindingAccessor",\n    "LevelRendererGizmoDepthMixin",') }
     }
 }
 
