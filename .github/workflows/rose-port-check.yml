@@ -1,4 +1,4 @@
-name: Check older Rose ports
+name: Check Rose version builds
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
           if [ '${{ matrix.version }}' = '26.2' ]; then
             gradle -p rose-client build --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           else
-            gradle -p rose-client/versions/${{ matrix.version }} compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
+            gradle -p rose-client/versions/${{ matrix.version }} processResources compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           fi
           result=$?
           {
