@@ -6,8 +6,8 @@ points at the 26.2 Java and resource source trees, rather than shipping a fake
 mixins still need to be ported and tested against the 1.21.11 game libraries.
 
 From `rose-client`, use `gradle build` for the existing 26.2 jar. The planned
-combined task is `gradle buildVersions`; it runs this build too and **will fail**
-until the 1.21.11 port compiles. Do not distribute an output from this subproject
+three-version task is `gradle buildVersions`; it runs both older builds too and
+**will fail** until the 1.21.11 and 1.21.4 ports compile. Do not distribute an output from this subproject
 before its client startup and rendering are tested in-game. A test compilation
 against 1.21.11 reached Java compilation and failed on 26.2-only APIs such as
 `net.minecraft.client.gui.GuiGraphicsExtractor` and
