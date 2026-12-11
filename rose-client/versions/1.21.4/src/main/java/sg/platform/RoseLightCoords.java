@@ -18,4 +18,10 @@ public final class RoseLightCoords {
    public static int sky(int packed) {
       return LightTexture.sky(packed);
    }
+
+   /** Preserve both packed channels when applying block emission. */
+   public static int lightCoordsWithEmission(int packed, int emission) {
+      if (emission == 0) return packed;
+      return pack(Math.max(block(packed), emission), Math.max(sky(packed), emission));
+   }
 }

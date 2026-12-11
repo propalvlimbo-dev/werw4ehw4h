@@ -6,6 +6,10 @@ registries and inventory click names) and uses the shared resources, rather
 than shipping a fake 1.21.11 jar without Rose features. It targets Java 21.
 Packed lighting in FullBright, scripted particles and pet animation now uses
 a target-specific LightTexture adapter rather than 26.2 LightCoordsUtil.
+The remaining packed-light consumers use that adapter too; adaptive FullBright
+hooks LevelRenderer.getLightColor, while orthographic UI matrices use the older
+CachedOrthoProjectionMatrixBuffer. Generated chat messages and the surviving
+camera/level/sky render states use their 1.21.11 package locations.
 Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32

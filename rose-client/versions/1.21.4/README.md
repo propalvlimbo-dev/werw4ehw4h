@@ -5,6 +5,10 @@ from the shared 26.2 sources, translating Minecraft's `Identifier` type to
 `ResourceLocation`, entity registry names and inventory click names without
 changing the 26.2 build. This target uses Java 21. The 26.2 GUI, render,
 mixins and access wideners still need a real 1.21.4 port before this can ship.
+The remaining packed-light call sites use RoseLightCoords rather than the
+removed LightCoordsUtil, and adaptive FullBright hooks the older
+LevelRenderer.getLightColor overload. Chat messages use the older client
+package. These mappings still need compile and game verification.
 The primitive GLFW keyboard, mouse and chat-release mixins have versioned
 implementations. Direct Rose screens now use `RoseScreen` to route their newer
 extract/render and key/mouse handlers through 1.21.4's immediate GUI callbacks;

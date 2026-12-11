@@ -31,6 +31,8 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/GuiScreenRoutingMixin.java',
             'sg/mixin/GuiRendererCosmeticsEventsMixin.java',
             'sg/mixin/PictureInPictureRendererEntityEspMixin.java',
+            'sg/mixin/LightCoordsUtilFullBrightMixin.java',
+            'sg/render/UiProjectionBuffer.java',
             'sg/render/WingPreview.java',
             'sg/render/HatPreview.java',
             'sg/render/BackpackPreview.java',
@@ -106,6 +108,15 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 // RED8 attachment explicitly in createBuffers().
                                 .replace('super(targetLabel, false, TextureFormat.RED8);', 'super(targetLabel, false);')
                                 .replace('net.minecraft.client.renderer.state.gui', 'net.minecraft.client.gui.render.state')
+                                .replace('net.minecraft.client.renderer.state.level.CameraRenderState', 'net.minecraft.client.renderer.state.CameraRenderState')
+                                .replace('net.minecraft.client.renderer.state.level.LevelRenderState', 'net.minecraft.client.renderer.state.LevelRenderState')
+                                .replace('net.minecraft.client.renderer.state.level.SkyRenderState', 'net.minecraft.client.renderer.state.SkyRenderState')
+                                .replace('net/minecraft/client/renderer/state/level/CameraRenderState', 'net/minecraft/client/renderer/state/CameraRenderState')
+                                .replace('net/minecraft/client/renderer/state/level/LevelRenderState', 'net/minecraft/client/renderer/state/LevelRenderState')
+                                .replace('net/minecraft/client/renderer/state/level/SkyRenderState', 'net/minecraft/client/renderer/state/SkyRenderState')
+                                .replace('net.minecraft.client.multiplayer.chat.GuiMessage', 'net.minecraft.client.GuiMessage')
+                                .replace('import net.minecraft.util.LightCoordsUtil;', 'import sg.platform.RoseLightCoords;')
+                                .replace('LightCoordsUtil.', 'RoseLightCoords.')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')

@@ -18,4 +18,8 @@ public final class RoseLightCoords {
    public static int sky(int packed) {
       return LightTexture.sky(packed);
    }
+
+   public static int lightCoordsWithEmission(int packed, int emission) {
+      return LightTexture.lightCoordsWithEmission(packed, emission);
+   }
 }

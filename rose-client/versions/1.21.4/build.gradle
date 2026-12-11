@@ -30,10 +30,14 @@ tasks.register('adaptMinecraftSources', Sync) {
     exclude 'sg/mixin/KeyboardHandlerInputEventsMixin.java',
             'sg/mixin/MouseHandlerInputEventsMixin.java',
             'sg/mixin/ContainerEventHandlerMouseEventsMixin.java',
-            'sg/mixin/GuiScreenRoutingMixin.java'
+            'sg/mixin/GuiScreenRoutingMixin.java',
+            'sg/mixin/LightCoordsUtilFullBrightMixin.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.4/java')
     filter { String line -> line.replaceAll(/\bIdentifier\b/, 'ResourceLocation')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
+                                .replace('net.minecraft.client.multiplayer.chat.GuiMessage', 'net.minecraft.client.GuiMessage')
+                                .replace('import net.minecraft.util.LightCoordsUtil;', 'import sg.platform.RoseLightCoords;')
+                                .replace('LightCoordsUtil.', 'RoseLightCoords.')
                                 // Older Minecraft owns screen and framebuffer;
                                 // its Gui is the HUD rather than a HUD container.
                                 .replace('.gameRenderer.mainRenderTarget()', '.getMainRenderTarget()')
