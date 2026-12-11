@@ -25,7 +25,11 @@ non-generic DynamicUniformStorage retains writeUniform/endFrame behavior.
 Shader reload cache cleanup now hooks ShaderManager.apply without the removed
 Vulkan-only CommandEncoder.submit method; outline RenderType selection now hooks
 OutlineBufferSource.getBuffer instead of removed RenderTypeFeatureRenderer.
-The subsequent GPU-surface capture still requires a versioned implementation.
+The absent PreparedRenderType GPU-surface hook now captures 1.21.11's
+immediate RenderType.draw buffers and per-draw state through a versioned
+adapter. WorldGeometryBuffer queues BufferBuilder meshes in draw order instead
+of relying on the removed StagedVertexBuffer. These hooks need mixin and game
+verification and do not solve the missing HDR targets.
 These source mappings have not been validated by a full build or in-game run.
 Minecraft GUI/render changes, access wideners and mixins still need to be
 ported and tested against the 1.21.11 game libraries; this adapter alone does

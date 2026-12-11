@@ -28,9 +28,15 @@ tasks.register('adaptMinecraftSources', Sync) {
     exclude 'sg/ec/TransientGpuUpload.java',
             'sg/render/pipeline/RenderPipelineBuilder.java',
             'sg/mixin/ShaderManagerReloadEventMixin.java',
-            'sg/mixin/RenderTypeFeatureRendererEntityEspMixin.java'
+            'sg/mixin/RenderTypeFeatureRendererEntityEspMixin.java',
+            'sg/mixin/PreparedRenderTypeEntityEspMixin.java',
+            'sg/mixin/RenderSetupAccessor.java',
+            'sg/mixinbridge/EntityEspOutlineRenderTypes.java',
+            'sg/events/impl/WorldGeometryBuffer.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.11/java')
-    filter { String line -> line.replace('import com.mojang.blaze3d.PrimitiveTopology;', '')
+    filter { String line -> line.replace('import net.minecraft.client.renderer.rendertype.PreparedRenderType;', 'import sg.mixinbridge.PreparedRenderTypeAdapter;')
+                                .replaceAll(/\bPreparedRenderType\b/, 'PreparedRenderTypeAdapter')
+                                .replace('import com.mojang.blaze3d.PrimitiveTopology;', '')
                                 .replace('import com.mojang.blaze3d.IndexType;', '')
                                 .replaceAll(/\bPrimitiveTopology\b/, 'com.mojang.blaze3d.vertex.VertexFormat.Mode')
                                 .replaceAll(/\bIndexType\b/, 'com.mojang.blaze3d.vertex.VertexFormat.IndexType')
@@ -137,7 +143,7 @@ tasks.named('processResources') {
     }
     filesMatching('rose.mixins.json') {
         filter { String line -> line.replace('"compatibilityLevel": "JAVA_25"', '"compatibilityLevel": "JAVA_21"')
-                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",') }
+                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",\n    "RenderSetupTextureBindingAccessor",') }
     }
 }
 
