@@ -37,7 +37,7 @@ jobs:
           if [ '${{ matrix.version }}' = '26.2' ]; then
             gradle -p rose-client build --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           else
-            gradle -p rose-client/versions/${{ matrix.version }} processResources compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
+            gradle -p rose-client :rose-${{ matrix.version }}:processResources :rose-${{ matrix.version }}:compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           fi
           result=$?
           {
@@ -55,7 +55,7 @@ jobs:
           lines = Path(os.environ['RUNNER_TEMP'], 'rose-build.log').read_text(errors='replace').splitlines()
           # Keep compiler diagnostics accessible via GitHub annotations when the
           # runner's logs endpoint is unavailable. Split on lines, not bytes.
-          start = next((i for i, line in enumerate(lines) if 'Task :compileJava' in line), 0)
+          start = next((i for i, line in enumerate(lines) if line.startswith('> Task ') and ':compileJava' in line), 0)
           selected = lines[start:]
           chunks = []
           current = []

@@ -50,20 +50,13 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 25
 }
 
-// Keep runClient/build for 26.2 working while the older Minecraft APIs are ported.
-// buildVersions intentionally fails if either older target does not compile.
-tasks.register('build12111', GradleBuild) {
-    dir = file('versions/1.21.11')
-    tasks = ['build']
-}
-
-tasks.register('build1214', GradleBuild) {
-    dir = file('versions/1.21.4')
-    tasks = ['build']
-}
-
+// Keep `gradle build` / runClient targeting 26.2. Included builds do not run
+// unless explicitly requested; `buildVersions` is one composite Gradle build.
+// This deliberately fails rather than distributing a misleading incomplete jar.
 tasks.register('buildVersions', Copy) {
-    dependsOn tasks.named('build'), tasks.named('build12111'), tasks.named('build1214')
+    dependsOn tasks.named('build'),
+        gradle.includedBuild('rose-1.21.11').task(':build'),
+        gradle.includedBuild('rose-1.21.4').task(':build')
     for (mcVersion in ['1.21.11', '1.21.4']) {
         from("versions/${mcVersion}/build/libs") {
             include 'rose-*.jar'
