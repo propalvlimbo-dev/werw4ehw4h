@@ -1,0 +1,28 @@
+name: Check Rose 1.21.11 port
+
+on:
+  push:
+    branches: [arena/fd725b04-werw4ehw4h]
+    paths:
+      - 'rose-client/**'
+      - '.github/workflows/rose-12111-port.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.0'
+      - name: Compile 1.21.11 sources
+        run: gradle -p rose-client/versions/1.21.11 compileJava --no-daemon --console=plain
