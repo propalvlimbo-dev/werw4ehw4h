@@ -45,9 +45,11 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/HudCustomizationMixin.java',
             'sg/mixin/FeatureRenderDispatcherCosmeticsMixin.java',
             'sg/mixin/FogRendererCustomizationMixin.java',
+            'sg/mixin/CommandSuggestionsClientCommandsMixin.java',
             'sg/mixin/LevelExtractorEntityVisibilityMixin.java',
             'sg/mixinbridge/HmiBlockItemRenderer.java',
             'sg/ec/ClientTextureLookup.java',
+            'sg/modules/impl/init/UnhookDisplayState.java',
             'sg/mixin/SodiumShaderChunkRendererAnimationMixin.java',
             'sg/render/UiProjectionBuffer.java',
             'sg/render/WingPreview.java',
@@ -79,12 +81,14 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('.gui.extractDeferredSubtitles()', '.gui.renderDeferredSubtitles()')
                                 .replace('.gui.screen()', '.screen')
                                 .replace('.gui.setScreen(', '.setScreen(')
+                                .replace('.gui.setOverlay(', '.setOverlay(')
                                 .replace('.gameRenderer.mainCamera()', '.gameRenderer.getMainCamera()')
                                 .replace('.levelExtractor.allChanged()', '.levelRenderer.allChanged()')
                                 .replace('.levelExtractor.setBlocksDirty(', '.levelRenderer.setBlocksDirty(')
                                 .replace('.gameRenderer.gameRenderState().levelRenderState', '.gameRenderer.getLevelRenderState()')
                                 .replace('.gameRenderer.featureRenderDispatcher()', '.gameRenderer.getFeatureRenderDispatcher()')
                                 .replace('.gameRenderer.lighting()', '.gameRenderer.getLighting()')
+                                .replace('.lighting()', '.getLighting()')
                                 // Keep offscreen feature collections isolated from the
                                 // dispatcher's scene storage in the older renderer.
                                 .replaceAll(/(\S+)\.renderAllFeatures\((this\.[^)]+)\)/,
@@ -95,7 +99,10 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('.getOverworldClockTime()', '.getDayTime()')
                                 .replace('.allItemsCopyStream()', '.stream()')
                                 .replace('.addPicturesInPictureState(', '.submitPicturesInPictureState(')
+                                .replace('var1.entity(var13, var8, var17,', 'var1.submitEntityRenderState(var13, var8, var17,')
                                 .replace('new OptionsScreen(this, minecraftClient.options, false)', 'new OptionsScreen(this, minecraftClient.options)')
+                                .replace('new EditBox(this.minecraft.font, net.minecraft.network.chat.Component.empty())',
+                                    'new EditBox(this.minecraft.font, 200, 20, net.minecraft.network.chat.Component.empty())')
                                 .replace('.text(client.font, String.valueOf(rankGlyph),', '.drawString(client.font, String.valueOf(rankGlyph),')
                                 .replace('.itemDecorations(', '.renderItemDecorations(')
                                 .replace('var1.item(var7,', 'var1.renderItem(var7,')
@@ -162,6 +169,9 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('var14.setVertexBuffer(0, var10)', 'var14.setVertexBuffer(0, var10.buffer())')
                                 .replace('var11.setVertexBuffer(0, var8)', 'var11.setVertexBuffer(0, var8.buffer())')
                                 .replace('var16.setVertexBuffer(0, var12)', 'var16.setVertexBuffer(0, var12.buffer())')
+                                .replace('maskPass.setVertexBuffer(0, vertices)', 'maskPass.setVertexBuffer(0, vertices.buffer())')
+                                .replace('writeToTexture(this.В_be9bcd64.getTexture(), var4, 0, 0, var7.x(), var7.y())',
+                                    'writeToTexture(this.В_be9bcd64.getTexture(), var4, 0, 0, var7.x(), var7.y(), var5, var6, 0, 0)')
                                 // Only the UI batch format uses 26.2's attribute builder.
                                 // Its position/color/UV0/UV1/UV2 layout is 32 bytes.
                                 .replace('this.vertexFormat = VertexFormat.builder(0)', 'this.vertexFormat = VertexFormat.builder()')

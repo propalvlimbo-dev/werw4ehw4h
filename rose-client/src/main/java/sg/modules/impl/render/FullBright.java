@@ -147,8 +147,7 @@ public class FullBright extends ClientModule {
       if (var2 != null && var3 > 0 && MINECRAFT_CLIENT.levelRenderer != null) {
          int var4 = var3 + 2;
          Vec3 var5 = var1 == null ? var2 : var1;
-         MINECRAFT_CLIENT.levelExtractor
-            .setBlocksDirty(
+         MINECRAFT_CLIENT.levelExtractor.setBlocksDirty(
                (int)Math.floor(Math.min(var5.x, var2.x)) - var4,
                (int)Math.floor(Math.min(var5.y, var2.y)) - var4,
                (int)Math.floor(Math.min(var5.z, var2.z)) - var4,
