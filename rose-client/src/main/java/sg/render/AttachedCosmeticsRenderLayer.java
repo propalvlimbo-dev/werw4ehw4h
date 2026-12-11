@@ -110,9 +110,18 @@ public final class AttachedCosmeticsRenderLayer extends RenderLayer<AvatarRender
          var4.translate(var2.x(), var2.y(), var2.z());
       } else {
          var4.mulPose(Axis.ZP.rotationDegrees(ВыЕ));
-         var4.scale(var2.scale(), var2.scale(), var2.scale());
-         var4.translate(var2.x(), var2.y(), var2.z());
-         var4.translate(ВыП, Вы西, Выд);
+         if (var2.name().startsWith("pulse_")) {
+            // Pulse positions the model relative to the animated body/head BEFORE
+            // scaling it. The old Rose half-block offset (and scaling the position)
+            // puts imported wings above the player's head instead of on the back.
+            float attachmentY = var1 == var11.head ? 0.5F : -0.3F;
+            var4.translate(var2.x(), var2.y() + attachmentY, var2.z());
+            var4.scale(var2.scale(), var2.scale(), var2.scale());
+         } else {
+            var4.scale(var2.scale(), var2.scale(), var2.scale());
+            var4.translate(var2.x(), var2.y(), var2.z());
+            var4.translate(ВыП, Вы西, Выд);
+         }
       }
 
       float var12 = (float)(System.nanoTime() % ВыБ) / ВыС;
