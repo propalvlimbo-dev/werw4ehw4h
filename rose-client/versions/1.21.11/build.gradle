@@ -21,12 +21,27 @@ repositories {
     }
 }
 
+// Keep old-Minecraft API renames in this target, without changing the 26.2 sources.
+tasks.register('adaptMinecraftSources', Sync) {
+    from '../../src/main/java'
+    include '**/*.java'
+    into layout.buildDirectory.dir('generated/sources/minecraft-1.21.11/java')
+    filter { String line -> line.replaceAll(/\bEntityTypes\b/, 'EntityType')
+                                .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')
+                                .replaceAll(/\bContainerInput\b/, 'ClickType')
+                                .replace('handleContainerInput(', 'handleInventoryMouseClick(') }
+}
+
 sourceSets {
     main {
-        java.srcDir '../../src/main/java'
+        java.srcDir tasks.named('adaptMinecraftSources')
         resources.srcDir '../../src/main/resources'
         resources.exclude 'rose.accesswidener'
     }
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('adaptMinecraftSources')
 }
 
 loom {
@@ -51,18 +66,22 @@ tasks.named('processResources') {
     from('rose.accesswidener')
     filesMatching('fabric.mod.json') {
         filter { String line -> line.replace('"version": "0.1.0+26.2"', '"version": "0.1.0+1.21.11"')
-                                    .replace('"minecraft": "~26.2"', '"minecraft": "~1.21.11"') }
+                                    .replace('"minecraft": "~26.2"', '"minecraft": "~1.21.11"')
+                                    .replace('"java": ">=25"', '"java": ">=21"') }
+    }
+    filesMatching('rose.mixins.json') {
+        filter { String line -> line.replace('"compatibilityLevel": "JAVA_25"', '"compatibilityLevel": "JAVA_21"') }
     }
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = 'UTF-8'
-    it.options.release = 25
+    it.options.release = 21
     it.options.compilerArgs += ['-Xmaxerrs', '500']
 }

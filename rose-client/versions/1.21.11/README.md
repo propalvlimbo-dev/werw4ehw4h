@@ -1,9 +1,11 @@
 # Minecraft 1.21.11 port (work in progress)
 
 The build is an independent Fabric Loom project in the same checkout. It currently
-points at the 26.2 Java and resource source trees, rather than shipping a fake
-1.21.11 jar without Rose features. Minecraft API changes, access wideners and
-mixins still need to be ported and tested against the 1.21.11 game libraries.
+generates target-specific Java from the shared 26.2 sources (adapting entity
+registries and inventory click names) and uses the shared resources, rather
+than shipping a fake 1.21.11 jar without Rose features. It targets Java 21.
+Minecraft GUI/render changes, access wideners and mixins still need to be
+ported and tested against the 1.21.11 game libraries.
 
 From `rose-client`, use `gradle build` for the existing 26.2 jar. The planned
 three-version task is `gradle buildVersions`; it runs both older builds too and
