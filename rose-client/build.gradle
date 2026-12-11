@@ -64,4 +64,29 @@ tasks.register('buildVersions', Copy) {
         }
     }
     into layout.buildDirectory.dir('libs')
+    outputs.upToDateWhen { false }
+
+    // Do not report a successful three-version build when a stale or mislabeled
+    // jar happens to be present in build/libs from an earlier build.
+    doLast {
+        def jars = file('build/libs').listFiles()?.findAll { file ->
+            file.name.startsWith('rose-') && file.name.endsWith('.jar') && !file.name.endsWith('-sources.jar') && !file.name.endsWith('-dev.jar')
+        } ?: []
+        for (mcVersion in ['26.2', '1.21.11', '1.21.4']) {
+            def matching = jars.findAll { it.name.endsWith("+${mcVersion}.jar") }
+            if (matching.size() != 1) {
+                throw new GradleException("Expected exactly one Rose jar for ${mcVersion}, found ${matching.size()}")
+            }
+            new java.util.zip.ZipFile(matching[0]).withCloseable { zip ->
+                def manifest = zip.getEntry('fabric.mod.json')
+                if (manifest == null) {
+                    throw new GradleException("${matching[0].name}: missing fabric.mod.json")
+                }
+                def metadata = new groovy.json.JsonSlurper().parse(zip.getInputStream(manifest))
+                if (metadata.id != 'rose' || !metadata.version?.toString()?.endsWith("+${mcVersion}") || metadata.depends?.minecraft != "~${mcVersion}") {
+                    throw new GradleException("${matching[0].name}: wrong Rose/Minecraft version metadata")
+                }
+            }
+        }
+    }
 }

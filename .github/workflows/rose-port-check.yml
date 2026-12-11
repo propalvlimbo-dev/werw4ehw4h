@@ -35,7 +35,8 @@ jobs:
         run: |
           set +e
           if [ '${{ matrix.version }}' = '26.2' ]; then
-            gradle -p rose-client build --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
+            gradle -p rose-client :buildVersions --dry-run --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1 && \
+              gradle -p rose-client :build --no-daemon --console=plain >> "$RUNNER_TEMP/rose-build.log" 2>&1
           else
             gradle -p rose-client :rose-${{ matrix.version }}:processResources :rose-${{ matrix.version }}:compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           fi
