@@ -143,7 +143,7 @@ tasks.named('processResources') {
     }
     filesMatching('rose.mixins.json') {
         filter { String line -> line.replace('"compatibilityLevel": "JAVA_25"', '"compatibilityLevel": "JAVA_21"')
-                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",\n    "RenderSetupTextureBindingAccessor",') }
+                                    .replace('"GameRendererWorldEffectsMixin",', '"GameRendererWorldEffectsMixin",\n    "GameRendererTransientUploadMixin",\n    "RenderSetupTextureBindingAccessor",\n    "LevelRendererGizmoDepthMixin",') }
     }
 }
 

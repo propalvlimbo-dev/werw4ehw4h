@@ -29,7 +29,9 @@ The absent PreparedRenderType GPU-surface hook now captures 1.21.11's
 immediate RenderType.draw buffers and per-draw state through a versioned
 adapter. WorldGeometryBuffer queues BufferBuilder meshes in draw order instead
 of relying on the removed StagedVertexBuffer. These hooks need mixin and game
-verification and do not solve the missing HDR targets.
+verification and do not solve the missing HDR targets. The late-debug pass
+now backs up main depth before its gizmo clear and restores it afterwards;
+its lambda target still requires build and in-game validation.
 These source mappings have not been validated by a full build or in-game run.
 Minecraft GUI/render changes, access wideners and mixins still need to be
 ported and tested against the 1.21.11 game libraries; this adapter alone does
