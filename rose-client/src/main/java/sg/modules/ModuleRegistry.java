@@ -261,7 +261,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final ShaderMist shaderMist = new ShaderMist();
    @SerializedName("В")
-   @SerializedName("В")
    private final Party party = new Party();
    @SerializedName("В")
    private final Speed speed = new Speed();
