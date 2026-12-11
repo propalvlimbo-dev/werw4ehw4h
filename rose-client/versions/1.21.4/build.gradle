@@ -1,0 +1,65 @@
+// An independent Loom project inside the same checkout. Source is shared for now;
+// Minecraft API differences must be ported here before this is a release build.
+plugins {
+    id 'fabric-loom' version '1.14-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven {
+        name = 'MavenCentralLWJGL'
+        url = 'https://libraries.minecraft.net/'
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDir '../../src/main/java'
+        resources.srcDir '../../src/main/resources'
+    }
+}
+
+loom {
+    accessWidenerPath = file('../../src/main/resources/rose.accesswidener')
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // 1.21.4 Fabric API still ships intermediary access wideners; unlike 26.2,
+    // Loom must retain intermediary mappings while exposing official class names.
+    mappings loom.officialMojangMappings()
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    compileOnly 'org.projectlombok:lombok:1.18.42'
+    annotationProcessor 'org.projectlombok:lombok:1.18.42'
+
+    implementation files('../../src/main/resources/META-INF/jars/luaj-jse-3.0.1.jar')
+}
+
+tasks.named('processResources') {
+    filesMatching('fabric.mod.json') {
+        filter { String line -> line.replace('"version": "0.1.0+26.2"', '"version": "0.1.0+1.21.4"')
+                                    .replace('"minecraft": "~26.2"', '"minecraft": "~1.21.4"') }
+    }
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 25
+}

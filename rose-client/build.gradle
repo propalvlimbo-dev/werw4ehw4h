@@ -50,18 +50,25 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 25
 }
 
-// Keep runClient/build for 26.2 working while the older Minecraft API is ported.
-// Once the 1.21.11 sources compile, this single task collects both release jars.
+// Keep runClient/build for 26.2 working while the older Minecraft APIs are ported.
+// buildVersions intentionally fails if either older target does not compile.
 tasks.register('build12111', GradleBuild) {
     dir = file('versions/1.21.11')
     tasks = ['build']
 }
 
+tasks.register('build1214', GradleBuild) {
+    dir = file('versions/1.21.4')
+    tasks = ['build']
+}
+
 tasks.register('buildVersions', Copy) {
-    dependsOn tasks.named('build'), tasks.named('build12111')
-    from('versions/1.21.11/build/libs') {
-        include 'rose-*.jar'
-        exclude '*-sources.jar', '*-dev.jar'
+    dependsOn tasks.named('build'), tasks.named('build12111'), tasks.named('build1214')
+    for (mcVersion in ['1.21.11', '1.21.4']) {
+        from("versions/${mcVersion}/build/libs") {
+            include 'rose-*.jar'
+            exclude '*-sources.jar', '*-dev.jar'
+        }
     }
     into layout.buildDirectory.dir('libs')
 }

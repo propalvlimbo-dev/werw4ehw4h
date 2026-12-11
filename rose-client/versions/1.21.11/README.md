@@ -15,4 +15,5 @@ against 1.21.11 reached Java compilation and failed on 26.2-only APIs such as
 changing the Gradle Minecraft version alone cannot produce a working jar.
 
 The Fabric API coordinate in this project is from FabricMC/fabric's `1.21.11`
-branch (`0.141.7+1.21.11`). A third target for 1.21.4 is not configured yet.
+branch (`0.141.7+1.21.11`). The 1.21.4 target is also scaffolded but still
+needs its own Minecraft API port.

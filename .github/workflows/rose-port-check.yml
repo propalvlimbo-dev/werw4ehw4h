@@ -1,0 +1,55 @@
+name: Check older Rose ports
+
+on:
+  push:
+    branches: [arena/fd725b04-werw4ehw4h]
+    paths:
+      - 'rose-client/**'
+      - '.github/workflows/rose-port-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.21.11', '1.21.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.0'
+      - name: Compile ${{ matrix.version }} sources
+        shell: bash
+        run: |
+          set +e
+          gradle -p rose-client/versions/${{ matrix.version }} compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
+          result=$?
+          {
+            echo '### ${{ matrix.version }} compiler output (first 100 lines and last 20 lines)'
+            echo '```text'
+            head -n 100 "$RUNNER_TEMP/rose-build.log"
+            echo '...'
+            tail -n 20 "$RUNNER_TEMP/rose-build.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$result" -ne 0 ]; then
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          lines = Path(os.environ['RUNNER_TEMP'], 'rose-build.log').read_text(errors='replace').splitlines()
+          message = '\n'.join(lines[:65] + ['...'] + lines[-12:])[-6500:]
+          message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print(f'::error title=Rose port build failure::{message}')
+          PY
+          fi
+          exit "$result"
