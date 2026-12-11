@@ -26,9 +26,21 @@ repositories {
 tasks.register('adaptMinecraftSources', Sync) {
     from '../../src/main/java'
     include '**/*.java'
+    // Older GLFW callbacks and screen routing have versioned mixins below.
+    exclude 'sg/mixin/KeyboardHandlerInputEventsMixin.java',
+            'sg/mixin/MouseHandlerInputEventsMixin.java',
+            'sg/mixin/ContainerEventHandlerMouseEventsMixin.java',
+            'sg/mixin/GuiScreenRoutingMixin.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.4/java')
     filter { String line -> line.replaceAll(/\bIdentifier\b/, 'ResourceLocation')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
+                                .replace('import net.minecraft.client.input.KeyEvent;', 'import sg.platform.input.KeyEvent;')
+                                .replace('import net.minecraft.client.input.CharacterEvent;', 'import sg.platform.input.CharacterEvent;')
+                                .replace('import net.minecraft.client.input.MouseButtonEvent;', 'import sg.platform.input.MouseButtonEvent;')
+                                // Only real Rose screens change superclass. A mixin's
+                                // superclass must stay the actual Minecraft Screen.
+                                .replaceAll(/(\bclass\s+(?!AbstractContainerScreenActionsMixin\b)\w+\s+extends\s+)Screen\b/, '$1sg.platform.RoseScreen')
+                                .replace('class EditorScreen extends ChatScreen', 'class EditorScreen extends sg.platform.RoseChatScreen')
                                 .replace('net.minecraft.world.entity.monster.zombie.Zombie', 'net.minecraft.world.entity.monster.Zombie')
                                 .replace('net.minecraft.world.entity.npc.villager.Villager', 'net.minecraft.world.entity.npc.Villager')
                                 .replace('net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin')

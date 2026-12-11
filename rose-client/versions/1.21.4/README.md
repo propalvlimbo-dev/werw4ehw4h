@@ -5,7 +5,12 @@ from the shared 26.2 sources, translating Minecraft's `Identifier` type to
 `ResourceLocation`, entity registry names and inventory click names without
 changing the 26.2 build. This target uses Java 21. The 26.2 GUI, render,
 mixins and access wideners still need a real 1.21.4 port before this can ship.
-Java compilation still fails on removed APIs including `GuiGraphicsExtractor`
-and `net.minecraft.client.input` event classes.
+The primitive GLFW keyboard, mouse and chat-release mixins have versioned
+implementations. Direct Rose screens now use `RoseScreen` to route their newer
+extract/render and key/mouse handlers through 1.21.4's immediate GUI callbacks;
+ViewModel's chat-based editor uses `RoseChatScreen`. Title routing hooks
+Minecraft.setScreen instead of the removed Gui.setScreen. These changes still
+require compilation and in-game validation; other 26.2-only GUI and renderer
+APIs remain unresolved. No partial JAR is considered working.
 `buildVersions` intentionally fails until all targets compile and launch; do
 not distribute a partial jar. The existing 26.2 `gradle build` remains usable.
