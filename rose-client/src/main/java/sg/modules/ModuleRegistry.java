@@ -119,7 +119,6 @@ import sg.modules.impl.movement.TpBack;
 import sg.modules.impl.movement.WaterSpeed;
 import sg.modules.impl.movement.WindHop;
 import sg.modules.impl.render.AntiAim;
-import sg.modules.impl.render.Arrows;
 import sg.modules.impl.render.AspectRatio;
 import sg.modules.impl.render.BetterMinecraft;
 import sg.modules.impl.render.Chams;
@@ -262,7 +261,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    @SerializedName("В")
    private final ShaderMist shaderMist = new ShaderMist();
    @SerializedName("В")
-   private final Arrows arrows = new Arrows();
    @SerializedName("В")
    private final Party party = new Party();
    @SerializedName("В")
@@ -505,7 +503,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
       this.add(this.elytraSwap);
       this.add(this.headSwap);
       this.add(this.fogAtmosphere);
-      this.add(this.arrows);
       this.add(this.party);
       this.add(this.noInteract);
       this.add(this.aspectRatio);
@@ -842,12 +839,6 @@ public class ModuleRegistry extends ArrayList<ClientModule> {
    public Optimization getOptimization() {
       return this.optimization;
    }
-
-   @Generated
-   public Arrows getArrows() {
-      return this.arrows;
-   }
-
 
    @Generated
    public GroundLoot getGroundLoot() {

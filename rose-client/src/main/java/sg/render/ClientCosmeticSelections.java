@@ -224,22 +224,6 @@ public final class ClientCosmeticSelections {
          }
       }
 
-      if (wingsEnabled && !isCatalogModelSelected(CosmeticCategory.WINGS)) {
-         models.put(CosmeticCategory.WINGS.getConfigKey(), "@" + selectedWings.name());
-      }
-
-      if (hatsEnabled && !isCatalogModelSelected(CosmeticCategory.HATS)) {
-         models.put(CosmeticCategory.HATS.getConfigKey(), "@" + selectedHatKey);
-      }
-
-      if (masksEnabled && !isCatalogModelSelected(CosmeticCategory.MASKS)) {
-         models.put(CosmeticCategory.MASKS.getConfigKey(), "@" + selectedMask.name());
-      }
-
-      if (backpacksEnabled && !isCatalogModelSelected(CosmeticCategory.BACKPACKS)) {
-         models.put(CosmeticCategory.BACKPACKS.getConfigKey(), "@" + selectedBackpackColor.name());
-      }
-
       return new PartyCosmeticsPayload(1, Map.copyOf(models));
    }
 
@@ -401,15 +385,25 @@ public final class ClientCosmeticSelections {
    }
 
    public static void selectCatalogModel(CosmeticCategory category, String modelName) {
-      // Migrate saved selections for models removed from the catalog.
-      if (category == CosmeticCategory.HATS && "rose".equals(modelName)
-          || category == CosmeticCategory.WINGS && ("frost".equals(modelName) || "rocket".equals(modelName))) {
-         clearCatalogModelSelection(category);
-         return;
+      // Old saved names are intentionally ignored: only imported Pulse models can be selected.
+      // Configs load before the resource manager is ready: validate imported IDs
+      // without resolving assets, then let getSelectedCatalogModel handle missing files.
+      int importedId = -1;
+      if (modelName != null && modelName.matches("pulse_[0-9]{2}")) {
+         importedId = Integer.parseInt(modelName.substring(6));
       }
-      if (category != null && modelName != null && !modelName.isEmpty()) {
+      boolean valid = category != null && importedId >= 0 && importedId < 63 && switch (category) {
+         case HATS -> importedId >= 50;
+         case WINGS -> importedId >= 14 && importedId < 27;
+         case BACKPACKS -> importedId < 14 || importedId >= 27 && importedId < 38;
+         case PETS -> importedId >= 38 && importedId < 50;
+         default -> false;
+      };
+      if (valid) {
          selectedCatalogModelNames.put(category, modelName);
          catalogModelCategories.add(category);
+      } else if (category != null) {
+         clearCatalogModelSelection(category);
       }
    }
 }

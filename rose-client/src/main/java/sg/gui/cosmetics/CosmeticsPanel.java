@@ -618,26 +618,8 @@ public final class CosmeticsPanel {
    }
 
    private void Ь(GuiGraphicsExtractor var1, float var2, float var3) {
-      this.В_72939cdb.clearPreviews();
       this.В_baa6d7e8.clearPreviews();
-      WingSelection[] var4 = WingSelection.values();
-
-      for (int var5 = 0; var5 < var4.length; var5++) {
-         WingSelection var6 = var4[var5];
-         float var7 = this.Ф(var2, var5);
-         float var8 = this.Г(var5, var3);
-         if (this.Л(var8)) {
-            boolean var9 = !ClientCosmeticSelections.isCatalogModelSelected(CosmeticCategory.WINGS) && ClientCosmeticSelections.getSelectedWings() == var6;
-            float var10 = this.Ф(this.с7, var6, var9);
-            this.Ф(var7, var8, var9);
-            this.В_72939cdb
-               .queuePreview(var6, var7 + Вщс, var8 + ВщВ, this.Ьъ(), ВщЯ, (ВщХ + var10 * Вще) * this.А.getGuiAlpha() * this.с8.getValue() * this.А.getLayoutContentAlpha(0));
-            this.Ф(var6.getDisplayName(), var7, var8, var9);
-         }
-      }
-
-      this.Ф(var2, var3, CosmeticCategory.WINGS, var4.length);
-      this.В_72939cdb.submitPreviews(var1, var2, this.А.getGuiY() + this.Ья(), this.ЬЩ(), this.ЬА());
+      this.Ф(var2, var3, CosmeticCategory.WINGS, 0);
       this.В_baa6d7e8.submitPreviews(var1, var2, this.А.getGuiY() + this.Ья(), this.ЬЩ(), this.ЬА());
    }
 
@@ -693,44 +675,10 @@ public final class CosmeticsPanel {
          this.Хз = true;
       }
 
-      if (this.В_ed2fe0c8 == CosmeticsPanel.PanelTab.HATS) {
-         List var3 = HatCatalog.getHats();
-         if (!var3.equals(this.см_2571477d)) {
-            this.см_2571477d = var3;
-            this.Хз = true;
-         }
-      }
-
       if (this.Хз || this.Хц != ClientLocalization.isEnglishEnabled()) {
          ArrayList var8 = new ArrayList();
-         switch (this.В_ed2fe0c8) {
-            case HATS:
-               for (HatDefinition var18 : this.см_2571477d) {
-                  var8.add(var18.displayName());
-               }
-               break;
-            case MASKS:
-               for (EmojiMaskVariant var27 : EmojiMaskVariant.values()) {
-                  var8.add(var27.getDisplayName());
-               }
-               break;
-            case WINGS:
-               for (WingSelection var26 : WingSelection.values()) {
-                  var8.add(var26.getDisplayName());
-               }
-               break;
-            case BACKPACKS:
-               for (BackpackColorVariant var25 : BackpackColorVariant.values()) {
-                  var8.add(var25.getDisplayName());
-               }
-            case PETS:
-            case FURRY:
-            default:
-               break;
-            case ITEMS:
-               for (WeaponSkinVariant var7 : this.Ф()) {
-                  var8.add(var7.getDisplayName());
-               }
+         if (this.В_ed2fe0c8 == CosmeticsPanel.PanelTab.ITEMS) {
+            for (WeaponSkinVariant skin : this.Ф()) var8.add(skin.getDisplayName());
          }
 
          for (CosmeticDefinition var19 : this.сК_2571477d) {
@@ -837,26 +785,8 @@ public final class CosmeticsPanel {
    }
 
    private void И(GuiGraphicsExtractor var1, float var2, float var3) {
-      this.В_82353cf7.clearPreviews();
       this.В_baa6d7e8.clearPreviews();
-      BackpackColorVariant[] var4 = BackpackColorVariant.values();
-
-      for (int var5 = 0; var5 < var4.length; var5++) {
-         BackpackColorVariant var6 = var4[var5];
-         float var7 = this.Ф(var2, var5);
-         float var8 = this.Г(var5, var3);
-         if (this.Л(var8)) {
-            boolean var9 = !ClientCosmeticSelections.isCatalogModelSelected(CosmeticCategory.BACKPACKS) && ClientCosmeticSelections.getSelectedBackpackColor() == var6;
-            float var10 = this.Ф(this.с_, var6, var9);
-            this.Ф(var7, var8, var9);
-            float var11 = (Вщщ + var10 * ВщГ) * this.А.getGuiAlpha() * this.с8.getValue() * this.А.getLayoutContentAlpha(0);
-            this.В_82353cf7.queuePreview(var6, var7 + Вщл, var8 + Вщэ, this.Ьъ(), Вщю, var11);
-            this.Ф(var6.getDisplayName(), var7, var8, var9);
-         }
-      }
-
-      this.Ф(var2, var3, CosmeticCategory.BACKPACKS, var4.length);
-      this.В_82353cf7.submitPreviews(var1, var2, this.А.getGuiY() + this.Ья(), this.ЬЩ(), this.ЬА());
+      this.Ф(var2, var3, CosmeticCategory.BACKPACKS, 0);
       this.В_baa6d7e8.submitPreviews(var1, var2, this.А.getGuiY() + this.Ья(), this.ЬЩ(), this.ЬА());
    }
 
@@ -897,7 +827,7 @@ public final class CosmeticsPanel {
          return true;
       } else {
          this.method_36();
-         CosmeticsPanel.PanelTab[] var7 = CosmeticsPanel.PanelTab.values();
+         CosmeticsPanel.PanelTab[] var7 = CosmeticsPanel.PanelTab.ACTIVE_TABS;
 
          for (CosmeticsPanel.PanelTab var11 : var7) {
             float var12 = this.Ф(var11, var5);
@@ -1007,75 +937,16 @@ public final class CosmeticsPanel {
 
             switch (this.В_ed2fe0c8) {
                case HATS:
-                  List var27 = this.см_2571477d;
-
-                  for (int var35 = 0; var35 < var27.size(); var35++) {
-                     if (this.Ф(var1, var2, this.Ф(var17, var35), this.Г(var35, var18), this.Ьщ(), ВГЛ)) {
-                        ClientCosmeticSelections.selectHat(((HatDefinition)var27.get(var35)).key());
-                        this.method_3н();
-                        return true;
-                     }
-                  }
-
-                  if (this.Ф(var1, var2, var17, var18, CosmeticCategory.HATS, var27.size())) {
-                     return true;
-                  }
-                  break;
-               case MASKS:
-                  EmojiMaskVariant[] var26 = EmojiMaskVariant.values();
-
-                  for (int var34 = 0; var34 < var26.length; var34++) {
-                     if (this.Ф(var1, var2, this.Ф(var17, var34), this.Г(var34, var18), this.Ьщ(), ВГЧ)) {
-                        ClientCosmeticSelections.selectMask(var26[var34]);
-                        this.method_3н();
-                        return true;
-                     }
-                  }
-
-                  if (this.Ф(var1, var2, var17, var18, CosmeticCategory.MASKS, var26.length)) {
-                     return true;
-                  }
-                  break;
+                  return this.Ф(var1, var2, var17, var18, CosmeticCategory.HATS, 0);
                case WINGS:
-                  WingSelection[] var25 = WingSelection.values();
-
-                  for (int var33 = 0; var33 < var25.length; var33++) {
-                     if (this.Ф(var1, var2, this.Ф(var17, var33), this.Г(var33, var18), this.Ьщ(), ВГЮ)) {
-                        ClientCosmeticSelections.selectWings(var25[var33]);
-                        this.method_3н();
-                        return true;
-                     }
-                  }
-
-                  if (this.Ф(var1, var2, var17, var18, CosmeticCategory.WINGS, var25.length)) {
-                     return true;
-                  }
-                  break;
+                  return this.Ф(var1, var2, var17, var18, CosmeticCategory.WINGS, 0);
                case BACKPACKS:
-                  BackpackColorVariant[] var24 = BackpackColorVariant.values();
-
-                  for (int var32 = 0; var32 < var24.length; var32++) {
-                     if (this.Ф(var1, var2, this.Ф(var17, var32), this.Г(var32, var18), this.Ьщ(), ВГ1)) {
-                        ClientCosmeticSelections.selectBackpackColor(var24[var32]);
-                        this.method_3н();
-                        return true;
-                     }
-                  }
-
-                  if (this.Ф(var1, var2, var17, var18, CosmeticCategory.BACKPACKS, var24.length)) {
-                     return true;
-                  }
-                  break;
+                  return this.Ф(var1, var2, var17, var18, CosmeticCategory.BACKPACKS, 0);
                case PETS:
-                  if (this.Ф(var1, var2, var17, var18, CosmeticCategory.PETS, 0)) {
-                     return true;
-                  }
-                  break;
+                  return this.Ф(var1, var2, var17, var18, CosmeticCategory.PETS, 0);
+               case MASKS:
                case FURRY:
-                  if (this.Ф(var1, var2, var17, var18, this.В_1320c117.В, 0)) {
-                     return true;
-                  }
-                  break;
+                  return false;
                case ITEMS:
                   WeaponSkinVariant[] var23 = this.Ф();
 
@@ -1322,7 +1193,7 @@ public final class CosmeticsPanel {
          UiDrawing.popScissor();
       }
 
-      CosmeticsPanel.PanelTab[] var15 = CosmeticsPanel.PanelTab.values();
+      CosmeticsPanel.PanelTab[] var15 = CosmeticsPanel.PanelTab.ACTIVE_TABS;
 
       for (CosmeticsPanel.PanelTab var11 : var15) {
          float var12 = this.Ф(var11, var4);
@@ -1600,23 +1471,7 @@ public final class CosmeticsPanel {
 
    private void 衣(GuiGraphicsExtractor var1, float var2, float var3) {
       this.В_baa6d7e8.clearPreviews();
-      List var4 = this.см_2571477d;
-
-      for (int var5 = 0; var5 < var4.size(); var5++) {
-         HatDefinition var6 = (HatDefinition)var4.get(var5);
-         float var7 = this.Ф(var2, var5);
-         float var8 = this.Г(var5, var3);
-         if (this.Л(var8)) {
-            boolean var9 = !ClientCosmeticSelections.isCatalogModelSelected(CosmeticCategory.HATS) && ClientCosmeticSelections.getSelectedHatKey().equals(var6.key());
-            float var10 = this.Ф(this.с3, var6.key(), var9);
-            this.Ф(var7, var8, var9);
-            float var11 = (Вщт + var10 * Вща) * this.А.getGuiAlpha() * this.с8.getValue() * this.А.getLayoutContentAlpha(0);
-            this.В_baa6d7e8.queuePreview(var6, var7 + ВщЮ, var8 + ВщЧ, this.Ьъ(), ВщЛ, var11);
-            this.Ф(var6.displayName(), var7, var8, var9);
-         }
-      }
-
-      this.Ф(var2, var3, CosmeticCategory.HATS, var4.size());
+      this.Ф(var2, var3, CosmeticCategory.HATS, 0);
       this.В_baa6d7e8.submitPreviews(var1, var2, this.А.getGuiY() + this.Ья(), this.ЬЩ(), this.ЬА());
    }
 
@@ -1701,11 +1556,12 @@ public final class CosmeticsPanel {
       HATS("Шляпы"),
       MASKS("Маски"),
       WINGS("Крылья"),
-      BACKPACKS("Рюкзаки"),
+      BACKPACKS("Плащи и рюкзаки"),
       PETS("Питомцы"),
       FURRY("Фурри"),
       ITEMS("SkinChanger");
 
+      private static final PanelTab[] ACTIVE_TABS = {HATS, WINGS, BACKPACKS, PETS, ITEMS};
       private final String сь;
 
       PanelTab(String var3) {

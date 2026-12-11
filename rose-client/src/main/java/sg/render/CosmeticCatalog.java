@@ -84,11 +84,14 @@ public final class CosmeticCatalog {
             if (definitionJson.has(HAS_ANIMATION_KEY) && definitionJson.get(ANIMATION_ENABLED_KEY).getAsBoolean()) {
                Optional animationResource = Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(ANIMATION_NAMESPACE, resourceDirectory + "animation.json"));
                if (animationResource.isPresent()) {
+                  // A malformed animation must not hide the geometry from the catalog.
                   try (InputStream animationStream = ((Resource)animationResource.get()).open()) {
                      clips = Map.copyOf(CosmeticAnimationClip.э_ea411899(animationStream));
                      if (!clips.isEmpty()) {
                         defaultClip = (CosmeticAnimationClip)clips.values().iterator().next();
                      }
+                  } catch (Exception invalidAnimation) {
+                     clips = Map.of();
                   }
                }
             }

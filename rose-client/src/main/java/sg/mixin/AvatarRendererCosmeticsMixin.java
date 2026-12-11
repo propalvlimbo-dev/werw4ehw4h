@@ -29,9 +29,6 @@ import sg.render.PlayerEmoteController;
 public class AvatarRendererCosmeticsMixin {
    @Inject(method = "<init>", at = @At("TAIL"))
    private void addCosmeticWings(Context var1, boolean var2, CallbackInfo var3) {
-      ((LivingEntityRendererInvoker)this).invokeAddFeature(new WingsRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)this));
-      ((LivingEntityRendererInvoker)this).invokeAddFeature(new HeadCosmeticsRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)this));
-      ((LivingEntityRendererInvoker)this).invokeAddFeature(new BackpackRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)this));
       ((LivingEntityRendererInvoker)this).invokeAddFeature(new AttachedCosmeticsRenderLayer((RenderLayerParent<AvatarRenderState, PlayerModel>)this));
    }
 
