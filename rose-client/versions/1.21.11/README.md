@@ -42,15 +42,18 @@ validation. Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and th
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32
 texture names are translated; HandsItemBloom's explicitly allocated RED8
-attachment uses the older two-argument RenderTarget constructor. Its dynamic
-TextureTarget format and the missing HDR formats still require an actual LDR
-fallback or redesigned glow path; they are *not* silently substituted. TransientGpuUpload has a versioned standalone GPU-buffer
+attachment uses the older two-argument RenderTarget constructor. Minecraft
+1.21.11 cannot allocate RGBA16_FLOAT, so item bloom and Entity ESP glow now
+use RGBA8 LDR attachments for this target. RED8I is only an internal marker
+that keeps the item and scene blur pipeline identities distinct; no RED8I
+texture is bound to those pipelines. Additive highlights can clip sooner than
+on 26.2, and visual parity still needs shader tuning and in-game tests. TransientGpuUpload has a versioned standalone GPU-buffer
 implementation released after GameRenderer.render's GUI pass; its lifetime
 still needs in-game verification. RenderPipelineBuilder now delegates state to
 the 1.21.11 builder; the old reversed-depth GREATER_OR_EQUAL maps to LEQUAL,
 and the old unified blend factors are translated by RoseBlend. The older
-render-target format is not a pipeline state; unsupported HDR targets still
-require their own implementation. Generated 1.21.11 RenderPass callers now use
+render-target format is not a pipeline state; the HDR passes currently fall
+back to target-owned RGBA8 buffers on this version. Generated 1.21.11 RenderPass callers now use
 packed ARGB/OptionalInt clears, conventional far-depth 1.0, two-argument
 non-indexed draws and the older indexed-draw/vertex-buffer signatures.
 Supported UI batch vertex attributes use the named VertexFormatElements.
@@ -68,7 +71,7 @@ The absent PreparedRenderType GPU-surface hook now captures 1.21.11's
 immediate RenderType.draw buffers and per-draw state through a versioned
 adapter. WorldGeometryBuffer queues BufferBuilder meshes in draw order instead
 of relying on the removed StagedVertexBuffer. These hooks need mixin and game
-verification and do not solve the missing HDR targets. The late-debug pass
+verification; the missing HDR format uses the documented LDR fallback. The late-debug pass
 now backs up main depth before its gizmo clear and restores it afterwards;
 its lambda target still requires build and in-game validation. HUD hooks now
 target Gui's direct render methods, including hotbar/crosshair events, overlay

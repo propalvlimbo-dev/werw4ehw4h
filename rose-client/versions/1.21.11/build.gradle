@@ -149,6 +149,15 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('GpuFormat.R8_UNORM', 'TextureFormat.RED8')
                                 .replace('GpuFormat.D32_FLOAT', 'TextureFormat.DEPTH32')
                                 .replaceAll(/\bGpuFormat\b/, 'TextureFormat')
+                                // HDR attachments are unavailable in 1.21.11.
+                                // Preserve RED8I only as a private marker for the
+                                // item-bloom pipeline identity; actual attachments
+                                // and pipeline targets use supported RGBA8 (LDR).
+                                .replaceAll(/(new TextureTarget\([^;]*), TextureFormat\.RGBA16_FLOAT\)/, '$1)')
+                                .replace('TextureFormat.RGBA16_FLOAT', 'TextureFormat.RED8I')
+                                .replace('withColorTargetFormat(TextureFormat.RED8I)', 'withColorTargetFormat(TextureFormat.RGBA8)')
+                                .replace('new TextureTarget(targetLabel, width, height, false, colorFormat)',
+                                    'new TextureTarget(targetLabel, width, height, false)')
                                 // 1.21.11 uses packed ARGB/OptionalInt clears and
                                 // conventional far-depth 1.0 instead of reversed 0.0.
                                 .replaceAll(/clearColorAndDepthTextures\(([^;]*?), new Vector4f\(0\.0F\), ([^;]*?), 0\.0(?=[,)])/, 'clearColorAndDepthTextures($1, 0, $2, 1.0')

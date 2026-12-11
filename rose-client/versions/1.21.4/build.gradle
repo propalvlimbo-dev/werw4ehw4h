@@ -66,13 +66,23 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('net.minecraft.world.entity.vehicle.minecart.MinecartChest', 'net.minecraft.world.entity.vehicle.MinecartChest')
                                 .replace('net.minecraft.world.entity.monster.spider.Spider', 'net.minecraft.world.entity.monster.Spider')
                                 .replace('net.minecraft.world.entity.projectile.arrow.AbstractArrow', 'net.minecraft.world.entity.projectile.AbstractArrow')
+                                .replace('net.minecraft.client.model.object.crystal.EndCrystalModel', 'net.minecraft.client.model.EndCrystalModel')
                                 .replace('net.minecraft.util.Util', 'net.minecraft.Util')
+                                // Copper chests were added later than 1.21.4.
+                                .replace('import net.minecraft.world.level.block.CopperChestBlock;', '')
+                                .replace('CopperChestBlock.class,', '')
                                 .replace('net.minecraft.world.entity.npc.villager.Villager', 'net.minecraft.world.entity.npc.Villager')
                                 .replace('net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')
                                 .replaceAll(/\bContainerInput\b/, 'ClickType')
-                                .replace('handleContainerInput(', 'handleInventoryMouseClick(') }
+                                .replace('handleContainerInput(', 'handleInventoryMouseClick(')
+                                // ClickSlot carried an ItemStack before the hashed
+                                // stack protocol. Keep the carried item and map empty.
+                                .replace('import net.minecraft.network.HashedStack;', '')
+                                .replace('HashedStack var4 = HashedStack.create(var1.getCarried(), MINECRAFT_CLIENT.player.connection.decoratedHashOpsGenenerator());',
+                                    'ItemStack var4 = var1.getCarried().copy();')
+                                .replace('var3, Int2ObjectMaps.emptyMap(), var4)', 'var3, var4, Int2ObjectMaps.emptyMap())') }
 }
 
 sourceSets {
