@@ -50,26 +50,27 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 25
 }
 
-// Keep `gradle build` / runClient targeting 26.2. Included builds do not run
-// unless explicitly requested; `buildVersions` is one composite Gradle build.
-// This deliberately fails rather than distributing a misleading incomplete jar.
-tasks.register('buildVersions', Copy) {
+// Keep `gradle :build` / runClient targeting 26.2. Only a successful
+// all-version build publishes the three release jars to build/versions.
+// Sync clears stale releases rather than mixing old and new version outputs.
+tasks.register('buildVersions', Sync) {
     dependsOn tasks.named('build'),
         gradle.includedBuild('rose-1.21.11').task(':build'),
         gradle.includedBuild('rose-1.21.4').task(':build')
+    from('build/libs') {
+        include 'rose-*+26.2.jar'
+    }
     for (mcVersion in ['1.21.11', '1.21.4']) {
         from("versions/${mcVersion}/build/libs") {
-            include 'rose-*.jar'
-            exclude '*-sources.jar', '*-dev.jar'
+            include "rose-*+${mcVersion}.jar"
         }
     }
-    into layout.buildDirectory.dir('libs')
+    into layout.buildDirectory.dir('versions')
     outputs.upToDateWhen { false }
 
-    // Do not report a successful three-version build when a stale or mislabeled
-    // jar happens to be present in build/libs from an earlier build.
+    // A successful task must have exactly one real mod jar for each target.
     doLast {
-        def jars = file('build/libs').listFiles()?.findAll { file ->
+        def jars = file('build/versions').listFiles()?.findAll { file ->
             file.name.startsWith('rose-') && file.name.endsWith('.jar') && !file.name.endsWith('-sources.jar') && !file.name.endsWith('-dev.jar')
         } ?: []
         for (mcVersion in ['26.2', '1.21.11', '1.21.4']) {
