@@ -87,9 +87,16 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 // dispatcher's scene storage in the older renderer.
                                 .replaceAll(/([\w.]+)\.renderAllFeatures\((this\.\w+)\)/,
                                     'sg.mixinbridge.FeatureRenderDispatcherBridge.render($1, $2)')
+                                .replace('.gui.toastManager()', '.getToastManager()')
                                 .replace('.toastManager()', '.getToastManager()')
+                                .replaceAll(/Items\.BANNER\.(\w+)\(\)/) { all, color -> "Items.${color.toUpperCase()}_BANNER" }
                                 .replace('.getOverworldClockTime()', '.getDayTime()')
+                                .replace('.allItemsCopyStream()', '.stream()')
+                                .replace('.itemDecorations(', '.renderItemDecorations(')
+                                .replace('var1.item(var7,', 'var1.renderItem(var7,')
                                 .replace('.tags().toList()', '.getTags().toList()')
+                                .replace('var5.x() << 4', 'var5.x << 4')
+                                .replace('var5.z() << 4', 'var5.z << 4')
                                 // The 1.21.11 registry exposes individual dyed items
                                 // rather than 26.2's colored item families.
                                 .replaceAll(/Items\.STAINED_GLASS_PANE\.(\w+)\(\)/) { all, color -> "Items.${color.toUpperCase()}_STAINED_GLASS_PANE" }
@@ -137,8 +144,15 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replaceAll(/Optional\.empty\(\)(\s*:\s*java\.util\.OptionalInt\.of\(0\))/, 'java.util.OptionalInt.empty()$1')
                                 // RenderPass changed argument order and buffer binding.
                                 .replace('.draw(3, 1, 0, 0)', '.draw(0, 3)')
+                                .replace('.draw(4, 1, 0, 0)', '.draw(0, 4)')
                                 .replaceAll(/\.drawIndexed\(([\w.()]+), ([\w.()]+), ([\w.()]+), ([\w.()]+), 0\)/, '.drawIndexed($4, $3, $1, $2)')
                                 .replaceAll(/\.setVertexBuffer\(0, ([\w.]+)\.slice\(\)\)/, '.setVertexBuffer(0, $1)')
+                                // Immediate full-buffer uploads can bind the backing
+                                // buffer; 1.21.11 RenderPass does not accept slices.
+                                .replace('renderPass.setVertexBuffer(0, vertexBuffer)', 'renderPass.setVertexBuffer(0, vertexBuffer.buffer())')
+                                .replace('var14.setVertexBuffer(0, var10)', 'var14.setVertexBuffer(0, var10.buffer())')
+                                .replace('var11.setVertexBuffer(0, var8)', 'var11.setVertexBuffer(0, var8.buffer())')
+                                .replace('var16.setVertexBuffer(0, var12)', 'var16.setVertexBuffer(0, var12.buffer())')
                                 // Only the UI batch format uses 26.2's attribute builder.
                                 // Its position/color/UV0/UV1/UV2 layout is 32 bytes.
                                 .replace('this.vertexFormat = VertexFormat.builder(0)', 'this.vertexFormat = VertexFormat.builder()')
@@ -166,6 +180,16 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('.addClientSystemMessage(', '.addMessage(')
                                 .replace('import net.minecraft.util.LightCoordsUtil;', 'import sg.platform.RoseLightCoords;')
                                 .replace('LightCoordsUtil.', 'RoseLightCoords.')
+                                // 1.21.11 renders screens immediately instead of
+                                // extracting a deferred GUI state. Translate both
+                                // overrides and their invoked bytecode targets.
+                                .replace('extractRenderStateWithTooltipAndSubtitles', 'renderWithTooltipAndSubtitles')
+                                .replace('extractEntityInInventoryFollowsMouse', 'renderEntityInInventoryFollowsMouse')
+                                .replace('extractTransparentBackground', 'renderTransparentBackground')
+                                .replace('extractBlurredBackground', 'renderBlurredBackground')
+                                .replace('extractMenuBackground', 'renderMenuBackground')
+                                .replace('extractPanorama', 'renderPanorama')
+                                .replace('extractRenderState(', 'render(')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')
