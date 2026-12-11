@@ -41,6 +41,7 @@ tasks.register('adaptMinecraftSources', Sync) {
 sourceSets {
     main {
         java.srcDir tasks.named('adaptMinecraftSources')
+        java.srcDir '../../common/src/main/java'
         resources.srcDir '../../src/main/resources'
         resources.exclude 'rose.accesswidener'
     }
@@ -48,6 +49,16 @@ sourceSets {
 
 tasks.named('compileJava') {
     dependsOn tasks.named('adaptMinecraftSources')
+}
+
+// Check this layer in isolation even while other 26.2 render classes still fail.
+tasks.register('compileLayerAdapter', JavaCompile) {
+    source files('../../common/src/main/java/sg/platform/RoseResourceKey.java',
+                 'src/main/java/sg/platform/RoseResourceIds.java')
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/java/layer-check')
+    options.encoding = 'UTF-8'
+    options.release = 21
 }
 
 loom {

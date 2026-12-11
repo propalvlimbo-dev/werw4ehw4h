@@ -15,6 +15,8 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import sg.platform.RoseResourceIds;
+import sg.platform.RoseResourceKey;
 
 public final class CosmeticCatalog {
    private static final Map<CosmeticCategory, List<CosmeticDefinition>> modelsByCategory = new EnumMap<>(CosmeticCategory.class);
@@ -45,7 +47,7 @@ public final class CosmeticCatalog {
    private static void ensureLoaded() {
       if (!loadAttempted) {
          loadAttempted = true;
-         Identifier catalogId = Identifier.fromNamespaceAndPath(CATALOG_NAMESPACE, CATALOG_PATH);
+         Identifier catalogId = RoseResourceIds.of(new RoseResourceKey(CATALOG_NAMESPACE, CATALOG_PATH));
          Optional catalogResource = Minecraft.getInstance().getResourceManager().getResource(catalogId);
          if (!catalogResource.isEmpty()) {
             try (InputStream catalogStream = ((Resource)catalogResource.get()).open()) {
@@ -74,15 +76,15 @@ public final class CosmeticCatalog {
       String displayName = definitionJson.get(DISPLAY_NAME_KEY).getAsString();
       CosmeticCategory category = CosmeticCategory.fromConfigKey(definitionJson.get(CATEGORY_KEY).getAsString());
       String resourceDirectory = "cosmetics/" + category.getConfigKey() + "/" + modelName + "/";
-      Identifier modelId = Identifier.fromNamespaceAndPath(MODEL_NAMESPACE, resourceDirectory + "model.geo.json");
-      Identifier textureId = Identifier.fromNamespaceAndPath(TEXTURE_NAMESPACE, resourceDirectory + "texture.png");
+      Identifier modelId = RoseResourceIds.of(new RoseResourceKey(MODEL_NAMESPACE, resourceDirectory + "model.geo.json"));
+      Identifier textureId = RoseResourceIds.of(new RoseResourceKey(TEXTURE_NAMESPACE, resourceDirectory + "texture.png"));
       Optional modelResource = Minecraft.getInstance().getResourceManager().getResource(modelId);
       if (!modelResource.isEmpty()) {
          try (InputStream modelStream = ((Resource)modelResource.get()).open()) {
             CosmeticAnimationClip defaultClip = null;
             Map clips = Map.of();
             if (definitionJson.has(HAS_ANIMATION_KEY) && definitionJson.get(ANIMATION_ENABLED_KEY).getAsBoolean()) {
-               Optional animationResource = Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(ANIMATION_NAMESPACE, resourceDirectory + "animation.json"));
+               Optional animationResource = Minecraft.getInstance().getResourceManager().getResource(RoseResourceIds.of(new RoseResourceKey(ANIMATION_NAMESPACE, resourceDirectory + "animation.json")));
                if (animationResource.isPresent()) {
                   // A malformed animation must not hide the geometry from the catalog.
                   try (InputStream animationStream = ((Resource)animationResource.get()).open()) {

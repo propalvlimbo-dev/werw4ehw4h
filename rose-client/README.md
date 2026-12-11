@@ -2,6 +2,21 @@
 
 One checkout, one Gradle composite build, three version-specific targets:
 
+```
+common/src/main/java/            shared config, animation and cosmetics model logic
+src/main/java/                   existing 26.2 implementation (being separated)
+versions/26.2/src/main/java/     26.2 Minecraft-specific adapters
+versions/1.21.11/src/main/java/  1.21.11 Minecraft-specific adapters
+versions/1.21.4/src/main/java/   1.21.4 Minecraft-specific adapters
+```
+
+The common classes are compiled into **each** target, not shipped as an extra
+JAR. `RoseResourceKey` is version-independent; each target supplies its own
+`RoseResourceIds` implementation with the correct Minecraft resource type.
+Cosmetic catalog loading uses this adapter rather than constructing 26.2-only
+identifiers directly. More renderer, GUI, input and mixin code still needs to
+move behind target-specific implementations before the older builds can ship.
+
 | Target | Build | Output (when successful) |
 | --- | --- | --- |
 | 26.2 | `gradle :build` | `build/libs/rose-0.1.0+26.2.jar` |

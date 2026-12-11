@@ -10,6 +10,15 @@ base {
     archivesName = project.archives_base_name
 }
 
+// 26.2 sources stay in src/main/java; version-neutral classes are compiled
+// from common and Minecraft-specific adapters from versions/26.2.
+sourceSets {
+    main {
+        java.srcDir 'common/src/main/java'
+        java.srcDir 'versions/26.2/src/main/java'
+    }
+}
+
 repositories {
     mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }
