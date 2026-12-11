@@ -16,6 +16,7 @@ sourceSets {
     main {
         java.srcDir 'common/src/main/java'
         java.srcDir 'versions/26.2/src/main/java'
+        resources.srcDir 'versions/26.2/src/main/resources'
     }
 }
 
@@ -33,7 +34,7 @@ repositories {
 }
 
 loom {
-    accessWidenerPath = file('src/main/resources/rose.accesswidener')
+    accessWidenerPath = file('versions/26.2/src/main/resources/rose.accesswidener')
     noIntermediateMappings()
 }
 

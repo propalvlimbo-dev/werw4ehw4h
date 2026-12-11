@@ -14,7 +14,9 @@ The common classes are compiled into **each** target, not shipped as an extra
 JAR. `RoseResourceKey` is version-independent; each target supplies its own
 `RoseResourceIds` implementation with the correct Minecraft resource type.
 Cosmetic catalog loading uses this adapter rather than constructing 26.2-only
-identifiers directly. More renderer, GUI, input and mixin code still needs to
+identifiers directly. The 26.2 access widener lives in its own resource layer;
+the older targets use their own named access wideners. More renderer, GUI,
+input and mixin code still needs to
 move behind target-specific implementations before the older builds can ship.
 
 | Target | Build | Output (when successful) |
