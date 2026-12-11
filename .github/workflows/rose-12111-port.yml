@@ -36,4 +36,14 @@ jobs:
             tail -n 250 "$RUNNER_TEMP/rose-build.log"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$result" -ne 0 ]; then
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          lines = Path(os.environ['RUNNER_TEMP'], 'rose-build.log').read_text(errors='replace').splitlines()
+          message = '\n'.join(lines[-80:])[-6000:]
+          message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print(f'::error title=Rose 1.21.11 build failure::{message}')
+          PY
+          fi
           exit "$result"
