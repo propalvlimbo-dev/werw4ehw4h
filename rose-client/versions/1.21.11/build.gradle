@@ -26,7 +26,9 @@ tasks.register('adaptMinecraftSources', Sync) {
     from '../../src/main/java'
     include '**/*.java'
     exclude 'sg/ec/TransientGpuUpload.java',
-            'sg/render/pipeline/RenderPipelineBuilder.java'
+            'sg/render/pipeline/RenderPipelineBuilder.java',
+            'sg/mixin/ShaderManagerReloadEventMixin.java',
+            'sg/mixin/RenderTypeFeatureRendererEntityEspMixin.java'
     into layout.buildDirectory.dir('generated/sources/minecraft-1.21.11/java')
     filter { String line -> line.replace('import com.mojang.blaze3d.PrimitiveTopology;', '')
                                 .replace('import com.mojang.blaze3d.IndexType;', '')

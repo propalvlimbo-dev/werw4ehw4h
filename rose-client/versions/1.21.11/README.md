@@ -22,6 +22,10 @@ non-indexed draws and the older indexed-draw/vertex-buffer signatures.
 Supported UI batch vertex attributes use the named VertexFormatElements.
 GpuDevice capability queries use its older direct accessors, and the old
 non-generic DynamicUniformStorage retains writeUniform/endFrame behavior.
+Shader reload cache cleanup now hooks ShaderManager.apply without the removed
+Vulkan-only CommandEncoder.submit method; outline RenderType selection now hooks
+OutlineBufferSource.getBuffer instead of removed RenderTypeFeatureRenderer.
+The subsequent GPU-surface capture still requires a versioned implementation.
 These source mappings have not been validated by a full build or in-game run.
 Minecraft GUI/render changes, access wideners and mixins still need to be
 ported and tested against the 1.21.11 game libraries; this adapter alone does
