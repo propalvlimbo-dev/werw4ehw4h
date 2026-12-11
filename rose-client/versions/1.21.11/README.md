@@ -21,7 +21,9 @@ the direct ModelBlockRenderer.tesselateBlock path with model-part lists.
 Fire, wall, and water overlay suppression now intercept immediate
 ScreenEffectRenderer geometry rather than removed submit-node methods.
 SectionCullEvent now modifies SectionOcclusionGraph's boolean smartCull
-argument instead of the removed camera-state field.
+argument instead of the removed camera-state field. The fast-transparency
+option hooks Minecraft.useShaderTransparency rather than GameRenderState,
+and particle extraction uses the relocated ParticlesRenderState.
 Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32

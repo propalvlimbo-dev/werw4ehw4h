@@ -39,6 +39,7 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/ModelBlockRendererVegetationMixin.java',
             'sg/mixin/ScreenEffectRendererSuppressionMixin.java',
             'sg/mixin/SectionOcclusionGraphCullEventMixin.java',
+            'sg/mixin/GameRenderStateTransparencyMixin.java',
             'sg/render/UiProjectionBuffer.java',
             'sg/render/WingPreview.java',
             'sg/render/HatPreview.java',
@@ -124,6 +125,7 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('net.minecraft.client.renderer.state.level.CameraRenderState', 'net.minecraft.client.renderer.state.CameraRenderState')
                                 .replace('net.minecraft.client.renderer.state.level.LevelRenderState', 'net.minecraft.client.renderer.state.LevelRenderState')
                                 .replace('net.minecraft.client.renderer.state.level.SkyRenderState', 'net.minecraft.client.renderer.state.SkyRenderState')
+                                .replace('net.minecraft.client.renderer.state.level.ParticlesRenderState', 'net.minecraft.client.renderer.state.ParticlesRenderState')
                                 .replace('net/minecraft/client/renderer/state/level/CameraRenderState', 'net/minecraft/client/renderer/state/CameraRenderState')
                                 .replace('net/minecraft/client/renderer/state/level/LevelRenderState', 'net/minecraft/client/renderer/state/LevelRenderState')
                                 .replace('net/minecraft/client/renderer/state/level/SkyRenderState', 'net/minecraft/client/renderer/state/SkyRenderState')
