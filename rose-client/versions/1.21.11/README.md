@@ -31,13 +31,18 @@ to the vanilla renderer. The generated-item gap fix now adjusts each
 BlockElement side face before baking instead of targeting the removed cuboid
 FaceBakery signature. Both paths need game and mixin validation.
 The 1.21.11 feature dispatcher now has a versioned storage bridge for Rose's
-isolated offscreen passes; entity visibility hooks moved to LevelRenderer and
+isolated offscreen passes; world-effects hooks now target LevelRenderer.renderLevel,
+GameRenderer's direct hand pass, and the Minecraft-owned framebuffer. The
+removed GUI extraction callback is not invoked a second time. These mixin
+injection points still require in-game validation. Entity visibility hooks moved to LevelRenderer and
 block-item geometry uses SubmitNodeStorage.submitBlock. The old Sodium chunk
 animation mixins are excluded on this target until the 1.21.11 Sodium pipeline
 has an equivalent of its removed BindGroupLayout hook (not silently enabled).
 Screen callback names are mapped to the immediate GuiGraphics rendering path,
 and the fog mixin modifies the UBO write rather than treating setupFog's color
-return value as a FogData object. All of these still need compiler and in-game
+return value as a FogData object. Rain reflection now invokes the older
+LevelRenderer.renderLevel entry point, which extracts while drawing; its
+state restoration and resulting visual parity still require a live game test. All of these still need compiler and in-game
 validation. Generated draw states use 1.21.11 VertexFormat.Mode/IndexType and the
 DrawState.mode() accessor, and model-view snapshots use the older
 RenderSystem.getModelViewMatrix() accessor. Supported RGBA8, RED8 and DEPTH32
