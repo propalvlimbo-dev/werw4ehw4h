@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      # Three simultaneous cold Gradle/Loom downloads can hit Maven Central's 429 limit.
+      max-parallel: 1
       matrix:
         version: ['26.2', '1.21.11', '1.21.4']
     steps:
@@ -64,7 +66,8 @@ jobs:
               current.append(line)
           if current:
               chunks.append('\n'.join(current))
-          for i, message in enumerate(chunks[:40], 1):
+          # GitHub exposes at most ten annotations from this step.
+          for i, message in enumerate(chunks[:10], 1):
               message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
               print(f'::error title=Rose port diagnostics {i} of {len(chunks)}::{message}')
           PY
