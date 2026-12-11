@@ -9,7 +9,11 @@ The primitive GLFW keyboard, mouse and chat-release mixins have versioned
 implementations. Direct Rose screens now use `RoseScreen` to route their newer
 extract/render and key/mouse handlers through 1.21.4's immediate GUI callbacks;
 ViewModel's chat-based editor uses `RoseChatScreen`. Title routing hooks
-Minecraft.setScreen instead of the removed Gui.setScreen. These changes still
+Minecraft.setScreen instead of the removed Gui.setScreen. Generated sources
+also route screen, HUD, and framebuffer access to Minecraft.screen,
+Minecraft.gui, and Minecraft.getMainRenderTarget() instead of their 26.2
+owners; the source transform leaves Rose's sg.gui.hud package untouched.
+These changes still
 require compilation and in-game validation; other 26.2-only GUI and renderer
 APIs remain unresolved. No partial JAR is considered working.
 `buildVersions` intentionally fails until all targets compile and launch; do

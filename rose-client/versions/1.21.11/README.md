@@ -22,6 +22,11 @@ require their own implementation. Generated 1.21.11 RenderPass callers now use
 packed ARGB/OptionalInt clears, conventional far-depth 1.0, two-argument
 non-indexed draws and the older indexed-draw/vertex-buffer signatures.
 Supported UI batch vertex attributes use the named VertexFormatElements.
+Generated screen, HUD, and main-framebuffer access now follows Minecraft's
+1.21.11 ownership: Minecraft.screen, Minecraft.getMainRenderTarget(), Gui,
+and Options.hideGui. The HUD's deferred subtitle method is renamed to
+renderDeferredSubtitles; the source transformer preserves Rose's sg.gui.hud
+package references.
 GpuDevice capability queries use its older direct accessors, and the old
 non-generic DynamicUniformStorage retains writeUniform/endFrame behavior.
 Shader reload cache cleanup now hooks ShaderManager.apply without the removed

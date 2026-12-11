@@ -50,6 +50,14 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replaceAll(/\bIndexType\b/, 'com.mojang.blaze3d.vertex.VertexFormat.IndexType')
                                 .replace('.primitiveTopology()', '.mode()')
                                 .replace('RenderSystem.getModelViewMatrixCopy()', 'RenderSystem.getModelViewMatrix()')
+                                // The framebuffer moved from GameRenderer back to Minecraft.
+                                .replace('.gameRenderer.mainRenderTarget()', '.getMainRenderTarget()')
+                                // Prior to 26.2, Minecraft owns the active Screen
+                                // and Gui itself is the HUD (not Gui.hud).
+                                .replace('.gui.hud.isHidden()', '.options.hideGui')
+                                .replaceAll(/(?<!sg)\.gui\.hud\b/, '.gui')
+                                .replace('.gui.extractDeferredSubtitles()', '.gui.renderDeferredSubtitles()')
+                                .replace('.gui.screen()', '.screen')
                                 .replace('.getDeviceInfo().backendName()', '.getBackendName()')
                                 .replace('.getDeviceInfo().limits().maxTextureSize()', '.getMaxTextureSize()')
                                 // 1.21.11 JOML perspective defaults to OpenGL [-1,1] clip depth.
