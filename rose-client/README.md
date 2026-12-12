@@ -35,10 +35,14 @@ filename. `gradle :build` only builds 26.2 and does not
 invoke either older target. Generated old-version Java sources live under the
 respective build directories; the shared 26.2 source tree remains unchanged.
 
-**Release status:** 26.2 builds. The complete 1.21.11 Loom build (including
-access-widener validation and remapped JAR) passed CI at commit `8e12db8`,
-but client startup, mixin application and rendering have not been checked. The 1.21.4 target still
-fails Java compilation on older Minecraft rendering APIs.
+**Release status:** 26.2 and 1.21.11 build and pass the graphical startup
+smoke test in CI. At commit `9752649`, 26.2 reached the menu, while 1.21.11
+reached the menu and ran a new integrated flat world for 100 client ticks;
+each stayed alive for another 30 seconds. This exercises mixin application
+and basic in-world rendering, but does **not** verify visual fidelity, controls,
+all Rose modules, other render paths, or production performance. 1.21.11 uses
+LDR rendering fallbacks, so it is **not** feature/visual parity with 26.2.
+The 1.21.4 target still fails Java compilation on older Minecraft rendering APIs.
 `buildVersions` does **not** currently produce three working release jars.
-Do not distribute partial or unvalidated outputs. Both older versions need
-mixin validation and in-game startup/rendering tests before release.
+Do not distribute partial or unvalidated outputs; finish module-level and
+visual in-game validation before a release.

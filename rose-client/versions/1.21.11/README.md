@@ -96,14 +96,15 @@ original texture view after blitting. Invalid and GPU-oversized preview
 rectangles are discarded before texture allocation. PiP projection, mixin injection points,
 and visual bounds still require game validation.
 The full Loom build, including the corrected access widener and remapped JAR,
-passed CI at commit `8e12db8`. This is a build check, not a game test.
-The remaining `Cannot remap modifiers` warning has no matching project mixin
-accessor; it still needs investigation before game validation. The 1.21.11 camera fallback preserves scripted offsets but does not
-restore 26.2 shoulder and perspective-transition animations. Several other
-mixin targets still need porting, and startup/rendering remain unverified.
-Minecraft GUI/render changes, access wideners and mixin injection targets
-still need runtime validation. Java compilation alone does not prove that
-this target starts or renders in-game.
+passes CI. The graphical smoke test at commit `9752649` also reached the menu,
+created an integrated flat world, ticked the loaded client 100 times, and kept
+it alive for 30 further seconds under Xvfb/llvmpipe. This validates only the
+executed startup/world paths, not the visuals or module behavior. The
+remaining `Cannot remap modifiers` warning has no matching project mixin
+accessor and needs investigation. The 1.21.11 camera fallback preserves
+scripted offsets but does not restore 26.2 shoulder and perspective-transition
+animations. LDR fallback and other ported renderer paths require screenshot,
+module-level, performance, and hands-on in-game testing before release.
 
 From `rose-client`, use `gradle build` for the existing 26.2 jar. The planned
 three-version task is `gradle buildVersions`; it runs both older builds too and

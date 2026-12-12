@@ -34,7 +34,7 @@ jobs:
         with:
           gradle-version: '9.2.0'
       - name: Install narrator native library for the Linux runner
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends flite1-dev
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends flite1-dev imagemagick
       - name: Start ${{ matrix.version }} through title screen
         shell: bash
         env:
@@ -63,13 +63,21 @@ jobs:
           attempt_startup() {
             : > "$log"
             timeout --signal=TERM --kill-after=10s 480s \
-              xvfb-run -a -s '-screen 0 1280x720x24' \
+              xvfb-run -n 82 -s '-screen 0 1280x720x24' \
               gradle -p rose-client "$target" --no-daemon --console=plain > "$log" 2>&1 &
             local runner=$! ready=0 marker='ROSE_SMOKE_CLIENT_MENU_READY'
             if [ "$ROSE_SMOKE_WORLD" = 1 ]; then marker='ROSE_SMOKE_CLIENT_WORLD_READY'; fi
             for ((i=0; i<150; i++)); do
               if grep -q "$marker" "$log"; then
                 sleep 30
+                # Preserve the actual rendered screen for manual visual review.
+                # A menu/world tick marker alone cannot establish visual parity.
+                if kill -0 "$runner" 2>/dev/null; then
+                  timeout 15s env DISPLAY=:82 import -silent -window root "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" || true
+                  if [ -s "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" ]; then
+                    echo "Rendered screen colors: $(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png")" >> "$GITHUB_STEP_SUMMARY"
+                  fi
+                fi
                 if kill -0 "$runner" 2>/dev/null && \
                   ! grep -Eq 'MixinApplyError|MixinTransformerError|Reported exception thrown|Unreported exception thrown|BUILD FAILED|^[[:space:]]*Caused by: ' "$log"; then
                   ready=1
@@ -118,6 +126,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rose-${{ matrix.version }}-startup-log
-          path: ${{ runner.temp }}/rose-client-smoke.log
+          path: |
+            ${{ runner.temp }}/rose-client-smoke.log
+            ${{ runner.temp }}/rose-${{ matrix.version }}-smoke.png
           if-no-files-found: warn
           retention-days: 3
