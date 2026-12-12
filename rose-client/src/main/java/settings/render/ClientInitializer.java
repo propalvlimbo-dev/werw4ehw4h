@@ -25,6 +25,10 @@ public class ClientInitializer implements ClientModInitializer {
                      Class.forName("sg.platform.RoseWorldSmoke")
                         .getMethod("open", net.minecraft.client.Minecraft.class).invoke(null, client);
                   } catch (ReflectiveOperationException exception) {
+                     Throwable cause = exception instanceof java.lang.reflect.InvocationTargetException invocation
+                        ? invocation.getCause() : exception;
+                     System.out.println("ROSE_SMOKE_WORLD_OPEN_FAILURE: " + cause);
+                     cause.printStackTrace(System.out);
                      throw new IllegalStateException("Rose smoke world could not be opened", exception);
                   }
                }

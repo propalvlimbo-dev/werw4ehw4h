@@ -39,6 +39,7 @@ jobs:
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+          ALSOFT_DRIVERS: 'null'
           ROSE_SMOKE_TEST: '1'
           ROSE_SMOKE_WORLD: '1'
         run: |
@@ -113,7 +114,8 @@ jobs:
                      'exception', 'error', 'failure:', 'build failed', 'game crashed',
                      'could not resolve', 'received status code 429', 'rose_smoke')
           detail = [line[:550] for line in lines if any(word in line.lower() for word in needles)]
-          excerpt = ('\n'.join(detail[:20] + detail[-8:] + lines[-55:]))[-9000:]
+          priority = [line[:550] for line in lines if 'ROSE_SMOKE' in line or 'Caused by:' in line or 'Exception' in line]
+          excerpt = ('\n'.join(priority[:24] + detail[-20:] + lines[-25:]))[:9000]
           excerpt = excerpt.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print('::error title=Rose startup diagnostics::' + excerpt)
           PY
