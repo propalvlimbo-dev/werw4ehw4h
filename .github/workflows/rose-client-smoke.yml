@@ -40,7 +40,7 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ROSE_SMOKE_TEST: '1'
-          ROSE_SMOKE_WORLD: ${{ matrix.version == '1.21.11' && '1' || '0' }}
+          ROSE_SMOKE_WORLD: '1'
         run: |
           # GitHub starts bash with -e; handle expected nonzero probe results
           # ourselves so diagnostics and the Maven retry always execute.
