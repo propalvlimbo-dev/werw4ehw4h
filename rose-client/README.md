@@ -36,7 +36,8 @@ invoke either older target. Generated old-version Java sources live under the
 respective build directories; the shared 26.2 source tree remains unchanged.
 
 **Release status:** 26.2 builds; 1.21.11 Java compilation has passed CI, but
-its complete Loom JAR build and client startup/rendering have not been checked.
+its complete Loom JAR build failed access-widener validation and client
+startup/rendering have not been checked. The widener fix awaits CI.
 1.21.4 still fails Java compilation on older Minecraft rendering APIs.
 `buildVersions` does **not** currently produce three working release jars.
 Do not distribute partial or unvalidated outputs. Both older versions need

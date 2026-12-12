@@ -47,6 +47,7 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/FogRendererCustomizationMixin.java',
             'sg/mixin/CommandSuggestionsClientCommandsMixin.java',
             'sg/mixin/GameRendererWorldEffectsMixin.java',
+            'sg/mixin/LevelRendererWorldEffectsMixin.java',
             'sg/mixin/LevelExtractorEntityVisibilityMixin.java',
             'sg/mixinbridge/HmiBlockItemRenderer.java',
             'sg/ec/ClientTextureLookup.java',

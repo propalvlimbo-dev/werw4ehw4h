@@ -2,7 +2,7 @@ accessWidener v2 named
 accessible method net/minecraft/world/inventory/AbstractContainerMenu addSlot (Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;
 accessible method net/minecraft/client/Camera setRotation (FF)V
 accessible method net/minecraft/client/Camera setPosition (Lnet/minecraft/world/phys/Vec3;)V
-accessible method net/minecraft/client/gui/components/CommandSuggestions updateUsageInfo (Lcom/mojang/brigadier/ParseResults;Lcom/mojang/brigadier/suggestion/Suggestions;)V
+accessible method net/minecraft/client/gui/components/CommandSuggestions updateUsageInfo ()V
 accessible method net/minecraft/client/player/KeyboardInput calculateImpulse (ZZ)F
 accessible field net/minecraft/client/player/ClientInput moveVector Lnet/minecraft/world/phys/Vec2;
 accessible field net/minecraft/client/Minecraft rightClickDelay I

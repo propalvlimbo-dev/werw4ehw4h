@@ -93,8 +93,10 @@ inverted-Y orthographic projection with near/far -1000/1000 and restoring the
 original texture view after blitting. Invalid and GPU-oversized preview
 rectangles are discarded before texture allocation. PiP projection, mixin injection points,
 and visual bounds still require game validation.
-The 1.21.11 Java sources compiled in CI at commit cedb01e, but a complete
-Loom build and an in-game run have not yet been validated.
+The 1.21.11 Java sources compiled in CI at commit cedb01e. A subsequent
+Loom build reached remapJar but failed access-widener validation because the
+old updateUsageInfo signature had changed; the widener has been corrected but
+that fix and in-game startup still require validation.
 Minecraft GUI/render changes, access wideners and mixin injection targets
 still need runtime validation. Java compilation alone does not prove that
 this target starts or renders in-game.
