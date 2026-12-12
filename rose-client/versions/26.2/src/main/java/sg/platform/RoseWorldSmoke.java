@@ -12,7 +12,9 @@ public final class RoseWorldSmoke {
 
    public static void open(Minecraft client) throws ReflectiveOperationException {
       Class<?> createScreen = Class.forName("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen");
+      System.out.println("ROSE_SMOKE_OPEN_FRESH_SCREEN");
       createScreen.getMethod("openFresh", Minecraft.class, Runnable.class).invoke(null, client, (Runnable)() -> {});
+      System.out.println("ROSE_SMOKE_FRESH_SCREEN_REQUESTED");
       AtomicBoolean started = new AtomicBoolean();
       ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
          if (started.get()) return;
