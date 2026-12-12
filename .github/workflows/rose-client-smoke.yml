@@ -54,39 +54,51 @@ jobs:
           else
             target=':rose-1.21.11:runClient'
           fi
-          timeout --signal=TERM --kill-after=10s 480s \
-            xvfb-run -a -s '-screen 0 1280x720x24' \
-            gradle -p rose-client "$target" --no-daemon --console=plain > "$log" 2>&1 &
-          runner=$!
-          ready=0
-          for ((i=0; i<150; i++)); do
-            if grep -q 'ROSE_SMOKE_CLIENT_MENU_READY' "$log"; then
-              sleep 30
-              if kill -0 "$runner" 2>/dev/null && \
-                ! grep -Eq 'MixinApplyError|MixinTransformerError|Reported exception thrown|Unreported exception thrown|BUILD FAILED|^\s*Caused by: ' "$log"; then
-                ready=1
+          attempt_startup() {
+            : > "$log"
+            timeout --signal=TERM --kill-after=10s 480s \
+              xvfb-run -a -s '-screen 0 1280x720x24' \
+              gradle -p rose-client "$target" --no-daemon --console=plain > "$log" 2>&1 &
+            local runner=$! ready=0
+            for ((i=0; i<150; i++)); do
+              if grep -q 'ROSE_SMOKE_CLIENT_MENU_READY' "$log"; then
+                sleep 30
+                if kill -0 "$runner" 2>/dev/null && \
+                  ! grep -Eq 'MixinApplyError|MixinTransformerError|Reported exception thrown|Unreported exception thrown|BUILD FAILED|^[[:space:]]*Caused by: ' "$log"; then
+                  ready=1
+                fi
+                break
               fi
-              break
+              if ! kill -0 "$runner" 2>/dev/null; then break; fi
+              sleep 3
+            done
+            if kill -0 "$runner" 2>/dev/null; then
+              kill -TERM "$runner" 2>/dev/null || true
             fi
-            if ! kill -0 "$runner" 2>/dev/null; then
-              break
-            fi
-            sleep 3
-          done
-          if kill -0 "$runner" 2>/dev/null; then
-            kill -TERM "$runner" 2>/dev/null || true
+            wait "$runner" 2>/dev/null || true
+            [ "$ready" -eq 1 ]
+          }
+          attempt_startup
+          result=$?
+          if [ "$result" -ne 0 ] && grep -Eq 'Received status code 429|HTTP 429|Too Many Requests' "$log"; then
+            echo 'Maven returned 429; retrying startup after a short pause.'
+            sleep 45
+            attempt_startup
+            result=$?
           fi
-          wait "$runner" 2>/dev/null || true
           echo '### ${{ matrix.version }} graphical startup log (last 100 lines)' >> "$GITHUB_STEP_SUMMARY"
           { echo '```text'; tail -n 100 "$log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$ready" -ne 1 ]; then
+          if [ "$result" -ne 0 ]; then
             python3 - <<'PY'
           import os
           from pathlib import Path
           lines = Path(os.environ['RUNNER_TEMP'], 'rose-client-smoke.log').read_text(errors='replace').splitlines()
-          needles = ('error', 'exception', 'mixin', 'failed', 'crash', 'unable to', 'could not', 'no display')
-          detail = [line[:500] for line in lines if any(word in line.lower() for word in needles)]
-          excerpt = ('\n'.join(detail[-25:]) or '\n'.join(lines[-30:]))[:9000]
+          needles = ('mixin apply failed', 'invalidinject', 'mixinapplyerror', 'mixintransformererror',
+                     'sugarapplicationexception', 'found 0 candidate', 'caused by:',
+                     'exception in thread', 'failure:', 'build failed', 'game crashed',
+                     'could not resolve', 'received status code 429')
+          detail = [line[:550] for line in lines if any(word in line.lower() for word in needles)]
+          excerpt = ('\n'.join(detail[:20] + detail[-4:]) or '\n'.join(lines[-30:]))[:9000]
           excerpt = excerpt.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print('::error title=Rose startup diagnostics::' + excerpt)
           PY
