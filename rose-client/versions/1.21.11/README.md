@@ -96,8 +96,9 @@ original texture view after blitting. Invalid and GPU-oversized preview
 rectangles are discarded before texture allocation. PiP projection, mixin injection points,
 and visual bounds still require game validation.
 The full Loom build, including the corrected access widener and remapped JAR,
-passed CI at commit `3baf94a`. This is a build check, not a game test.
-The later fluid-interaction retarget still needs CI. The 1.21.11 camera fallback preserves scripted offsets but does not
+passed CI at commit `8e12db8`. This is a build check, not a game test.
+The remaining `Cannot remap modifiers` warning has no matching project mixin
+accessor; it still needs investigation before game validation. The 1.21.11 camera fallback preserves scripted offsets but does not
 restore 26.2 shoulder and perspective-transition animations. Several other
 mixin targets still need porting, and startup/rendering remain unverified.
 Minecraft GUI/render changes, access wideners and mixin injection targets
