@@ -60,6 +60,7 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/ItemEntityRendererPhysicsMixin.java',
             'sg/mixin/LoadingOverlayCustomizationMixin.java',
             'sg/mixin/CameraPerspectiveHmiMixin.java',
+            'sg/mixin/ClientLevelWeatherSuppressionMixin.java',
             'sg/mixinbridge/HmiBlockItemRenderer.java',
             'sg/ec/ClientTextureLookup.java',
             'sg/modules/impl/init/UnhookDisplayState.java',
@@ -234,6 +235,13 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('extractMenuBackground', 'renderMenuBackground')
                                 .replace('extractPanorama', 'renderPanorama')
                                 .replace('extractRenderState(', 'render(')
+                                // Entity extraction methods survive; GUI-only renaming
+                                // must not retarget entity mixin descriptors to render.
+                                .replace('method = "render(Lnet/minecraft/world/entity/LivingEntity;', 'method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;')
+                                .replace('method = "render(Lnet/minecraft/world/entity/Avatar;', 'method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;')
+                                .replace('submitNameDisplay(', 'submitNameTag(')
+                                .replace('submitHandsWithItems', 'renderHandsWithItems')
+                                .replace('submitArmWithItem', 'renderArmWithItem')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')
