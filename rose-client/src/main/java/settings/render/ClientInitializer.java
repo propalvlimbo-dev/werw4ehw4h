@@ -18,6 +18,7 @@ public class ClientInitializer implements ClientModInitializer {
       if ("1".equals(System.getenv("ROSE_SMOKE_TEST"))) {
          AtomicInteger menuTicks = new AtomicInteger();
          AtomicInteger worldTicks = new AtomicInteger();
+         AtomicInteger guiTicks = new AtomicInteger();
          AtomicBoolean dismissedOnboarding = new AtomicBoolean();
          AtomicReference<String> lastScreen = new AtomicReference<>();
          ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -53,19 +54,33 @@ public class ClientInitializer implements ClientModInitializer {
                   }
                }
             }
-            if (client.level != null && client.player != null && client.gui.screen() == null
-               && worldTicks.incrementAndGet() == 100) {
-               System.out.println("ROSE_SMOKE_CLIENT_WORLD_READY");
-               try {
-                  Class.forName("sg.platform.RoseWorldSmoke")
-                     .getMethod("capture", net.minecraft.client.Minecraft.class).invoke(null, client);
-               } catch (ReflectiveOperationException exception) {
-                  Throwable cause = exception instanceof java.lang.reflect.InvocationTargetException invocation
-                     ? invocation.getCause() : exception;
-                  System.out.println("ROSE_SMOKE_SCREENSHOT_FAILURE: " + cause);
+            if (client.level != null && client.player != null && client.gui.screen() == null) {
+               int ticks = worldTicks.incrementAndGet();
+               if (ticks == 100) {
+                  System.out.println("ROSE_SMOKE_CLIENT_WORLD_READY");
+                  captureSmokeScreenshot(client);
+               }
+               if (ticks == 140 && "1".equals(System.getenv("ROSE_SMOKE_GUI"))) {
+                  RoseClient.getInstance().getServices().getModules().getClickGui().toggle();
                }
             }
+            if (worldTicks.get() >= 140 && screenName.startsWith("sg.gui.")
+               && guiTicks.incrementAndGet() == 20) {
+               System.out.println("ROSE_SMOKE_CLIENT_GUI_READY: " + screenName);
+               captureSmokeScreenshot(client);
+            }
          });
+      }
+   }
+
+   private static void captureSmokeScreenshot(net.minecraft.client.Minecraft client) {
+      try {
+         Class.forName("sg.platform.RoseWorldSmoke")
+            .getMethod("capture", net.minecraft.client.Minecraft.class).invoke(null, client);
+      } catch (ReflectiveOperationException exception) {
+         Throwable cause = exception instanceof java.lang.reflect.InvocationTargetException invocation
+            ? invocation.getCause() : exception;
+         System.out.println("ROSE_SMOKE_SCREENSHOT_FAILURE: " + cause);
       }
    }
 }

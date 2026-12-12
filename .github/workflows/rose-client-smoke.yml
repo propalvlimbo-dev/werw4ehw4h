@@ -42,6 +42,7 @@ jobs:
           ALSOFT_DRIVERS: 'null'
           ROSE_SMOKE_TEST: '1'
           ROSE_SMOKE_WORLD: '1'
+          ROSE_SMOKE_GUI: '1'
         run: |
           # GitHub starts bash with -e; handle expected nonzero probe results
           # ourselves so diagnostics and the Maven retry always execute.
@@ -65,7 +66,7 @@ jobs:
             timeout --signal=TERM --kill-after=10s 480s \
               xvfb-run -n 82 -s '-screen 0 1280x720x24 -ac' \
               gradle -p rose-client "$target" --no-daemon --console=plain > "$log" 2>&1 &
-            local runner=$! ready=0 marker='ROSE_SMOKE_CLIENT_WORLD_READY'
+            local runner=$! ready=0 marker='ROSE_SMOKE_CLIENT_GUI_READY'
             for ((i=0; i<150; i++)); do
               if grep -q "$marker" "$log"; then
                 sleep 30
@@ -73,15 +74,17 @@ jobs:
                 if [ '${{ matrix.version }}' = '1.21.11' ]; then
                   screenshot_dir='rose-client/versions/1.21.11/run/screenshots'
                 fi
-                screenshot=$(find "$screenshot_dir" -maxdepth 1 -name '*.png' -type f -print -quit 2>/dev/null)
+                mapfile -t screenshots < <(find "$screenshot_dir" -maxdepth 1 -name '*.png' -type f | sort)
                 screenshot_ok=0
-                if [ -n "$screenshot" ]; then
-                  cp "$screenshot" "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png"
-                  colors=$(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png")
-                  if [ "$colors" -gt 4 ]; then screenshot_ok=1; fi
-                  echo "::notice title=Rose framebuffer::${{ matrix.version }} native capture: $colors distinct colors"
+                if [ "${#screenshots[@]}" -ge 2 ]; then
+                  cp "${screenshots[0]}" "$RUNNER_TEMP/rose-${{ matrix.version }}-world.png"
+                  cp "${screenshots[${#screenshots[@]}-1]}" "$RUNNER_TEMP/rose-${{ matrix.version }}-gui.png"
+                  world_colors=$(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-world.png")
+                  gui_colors=$(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-gui.png")
+                  if [ "$world_colors" -gt 4 ] && [ "$gui_colors" -gt 4 ]; then screenshot_ok=1; fi
+                  echo "::notice title=Rose framebuffers::${{ matrix.version }} world: $world_colors colors; ClickGui: $gui_colors colors"
                 else
-                  echo "::warning title=Rose framebuffer::${{ matrix.version }} game framebuffer screenshot unavailable"
+                  echo "::warning title=Rose framebuffers::${{ matrix.version }} expected two native world and ClickGui screenshots, got ${#screenshots[@]}"
                 fi
                 if [ "$screenshot_ok" -eq 1 ] && kill -0 "$runner" 2>/dev/null && \
                   ! grep -Eq 'MixinApplyError|MixinTransformerError|Reported exception thrown|Unreported exception thrown|BUILD FAILED|^[[:space:]]*Caused by: ' "$log"; then
@@ -123,10 +126,10 @@ jobs:
           excerpt = excerpt.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print('::error title=Rose startup diagnostics::' + excerpt)
           PY
-            echo '::error title=Rose ${{ matrix.version }} startup::Client did not reach a loaded world with a nonblank native screenshot and remain alive for thirty seconds; inspect rose-client-smoke.log and the step summary.'
+            echo '::error title=Rose ${{ matrix.version }} startup::Client did not reach a loaded world with nonblank world and ClickGui screenshots and remain alive for thirty seconds; inspect rose-client-smoke.log and the step summary.'
             exit 1
           fi
-          echo 'Rose ${{ matrix.version }} reached a loaded world with a nonblank framebuffer capture and remained alive for thirty seconds.'
+          echo 'Rose ${{ matrix.version }} reached a loaded world with nonblank world and ClickGui framebuffer captures and remained alive for thirty seconds.'
       - name: Retain startup diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -134,6 +137,7 @@ jobs:
           name: rose-${{ matrix.version }}-startup-log
           path: |
             ${{ runner.temp }}/rose-client-smoke.log
-            ${{ runner.temp }}/rose-${{ matrix.version }}-smoke.png
+            ${{ runner.temp }}/rose-${{ matrix.version }}-world.png
+            ${{ runner.temp }}/rose-${{ matrix.version }}-gui.png
           if-no-files-found: warn
           retention-days: 3
