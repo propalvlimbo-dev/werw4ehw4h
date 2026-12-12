@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import sg.modules.impl.misc.Optimization;
 import sg.modules.impl.render.CustomCrystal;
 import sg.modules.impl.render.EntityESP;
 import sg.modules.impl.render.ImpactNova;
@@ -22,12 +23,6 @@ import sg.render.pipeline.EntityEspSurface;
 public class LevelRendererWorldEffectsMixin {
    @Shadow
    private RenderTarget entityOutlineTarget;
-   @Unique
-   private TextureTarget gizmoDepthBackup;
-   @Unique
-   private boolean restoreGizmoDepth;
-   private static final String ВуД = "rose-gizmo-depth";
-
    @Inject(method = "addCloudsPass", at = @At("HEAD"), cancellable = true, require = 0)
    private void skipClouds(CallbackInfo var1) {
       if (Optimization.method_76()) {
