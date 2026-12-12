@@ -39,6 +39,9 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ROSE_SMOKE_TEST: '1'
         run: |
+          # GitHub starts bash with -e; handle expected nonzero probe results
+          # ourselves so diagnostics and the Maven retry always execute.
+          set +e
           set -uo pipefail
           log="$RUNNER_TEMP/rose-client-smoke.log"
           : > "$log"
