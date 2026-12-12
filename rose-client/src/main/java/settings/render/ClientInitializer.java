@@ -2,6 +2,7 @@ package settings.render;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import sg.client.RoseClient;
 
@@ -16,12 +17,25 @@ public class ClientInitializer implements ClientModInitializer {
       if ("1".equals(System.getenv("ROSE_SMOKE_TEST"))) {
          AtomicInteger menuTicks = new AtomicInteger();
          AtomicInteger worldTicks = new AtomicInteger();
+         AtomicBoolean dismissedOnboarding = new AtomicBoolean();
          ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.level == null && client.gui.screen() != null && menuTicks.incrementAndGet() == 20) {
+            Object screen = client.gui.screen();
+            if (screen != null && screen.getClass().getSimpleName().equals("AccessibilityOnboardingScreen")
+               && dismissedOnboarding.compareAndSet(false, true)) {
+               try {
+                  screen.getClass().getMethod("onClose").invoke(screen);
+               } catch (ReflectiveOperationException exception) {
+                  throw new IllegalStateException("Could not dismiss smoke-run onboarding screen", exception);
+               }
+            }
+            // An onboarding screen is not the title menu; only signal after
+            // the actual title has had twenty client ticks.
+            if (client.level == null && screen != null && screen.getClass().getSimpleName().equals("TitleScreen")
+               && menuTicks.incrementAndGet() == 20) {
                System.out.println("ROSE_SMOKE_CLIENT_MENU_READY");
                if ("1".equals(System.getenv("ROSE_SMOKE_WORLD"))) {
                   try {
-                     // The world creator is version-specific; keep this probe out of the 26.2 binary.
+                     // The world creator is version-specific; each target provides its own CI probe.
                      Class.forName("sg.platform.RoseWorldSmoke")
                         .getMethod("open", net.minecraft.client.Minecraft.class).invoke(null, client);
                   } catch (ReflectiveOperationException exception) {
