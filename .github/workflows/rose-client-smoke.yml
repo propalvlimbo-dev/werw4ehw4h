@@ -40,6 +40,7 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           ROSE_SMOKE_TEST: '1'
+          ROSE_SMOKE_WORLD: ${{ matrix.version == '1.21.11' && '1' || '0' }}
         run: |
           # GitHub starts bash with -e; handle expected nonzero probe results
           # ourselves so diagnostics and the Maven retry always execute.
@@ -64,9 +65,10 @@ jobs:
             timeout --signal=TERM --kill-after=10s 480s \
               xvfb-run -a -s '-screen 0 1280x720x24' \
               gradle -p rose-client "$target" --no-daemon --console=plain > "$log" 2>&1 &
-            local runner=$! ready=0
+            local runner=$! ready=0 marker='ROSE_SMOKE_CLIENT_MENU_READY'
+            if [ "$ROSE_SMOKE_WORLD" = 1 ]; then marker='ROSE_SMOKE_CLIENT_WORLD_READY'; fi
             for ((i=0; i<150; i++)); do
-              if grep -q 'ROSE_SMOKE_CLIENT_MENU_READY' "$log"; then
+              if grep -q "$marker" "$log"; then
                 sleep 30
                 if kill -0 "$runner" 2>/dev/null && \
                   ! grep -Eq 'MixinApplyError|MixinTransformerError|Reported exception thrown|Unreported exception thrown|BUILD FAILED|^[[:space:]]*Caused by: ' "$log"; then
@@ -107,10 +109,10 @@ jobs:
           excerpt = excerpt.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print('::error title=Rose startup diagnostics::' + excerpt)
           PY
-            echo '::error title=Rose ${{ matrix.version }} startup::Client never remained alive at the menu for thirty seconds; inspect rose-client-smoke.log and the step summary.'
+            echo '::error title=Rose ${{ matrix.version }} startup::Client did not reach the requested menu/world marker and remain alive for thirty seconds; inspect rose-client-smoke.log and the step summary.'
             exit 1
           fi
-          echo 'Rose ${{ matrix.version }} reached the menu and remained alive for thirty seconds.'
+          echo 'Rose ${{ matrix.version }} reached the requested screen/world and remained alive for thirty seconds.'
       - name: Retain startup diagnostics
         if: always()
         uses: actions/upload-artifact@v4
