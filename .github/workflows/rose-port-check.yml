@@ -41,8 +41,21 @@ jobs:
         run: |
           set +e
           if [ '${{ matrix.version }}' = '26.2' ]; then
-            gradle -p rose-client :buildVersions --dry-run --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1 && \
-              gradle -p rose-client :build --no-daemon --console=plain >> "$RUNNER_TEMP/rose-build.log" 2>&1
+            build_current() {
+              gradle -p rose-client :buildVersions --dry-run --no-daemon --console=plain >> "$RUNNER_TEMP/rose-build.log" 2>&1 && \
+                gradle -p rose-client :build --no-daemon --console=plain >> "$RUNNER_TEMP/rose-build.log" 2>&1
+            }
+            : > "$RUNNER_TEMP/rose-build.log"
+            build_current
+            if [ "$?" -ne 0 ]; then
+              if grep -Eq 'Received status code 429|HTTP 429|Too Many Requests' "$RUNNER_TEMP/rose-build.log"; then
+                echo 'Maven returned 429; retrying the same build after a short pause.' >> "$RUNNER_TEMP/rose-build.log"
+                sleep 45
+                build_current
+              else
+                false
+              fi
+            fi
           elif [ '${{ matrix.version }}' = '1.21.11' ]; then
             # Java compilation now passes; verify resource processing and Loom's
             # remapped distribution instead of treating compileJava as a jar.
