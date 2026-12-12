@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sg.modules.impl.misc.Optimization;
 import sg.modules.impl.render.CustomCrystal;
@@ -30,15 +31,16 @@ public class LevelRendererWorldEffectsMixin {
       }
    }
 
-   @Inject(
-      method = "lambda$addMainPass$0",
-      at = @At(
-         value = "FIELD",
-         target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;TRANSLUCENT:Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;"
-      )
-   )
-   private void renderWorldEffectsBeforeWater(CallbackInfo var1) {
-      ((WorldEffectsRendererAccess)Minecraft.getInstance().gameRenderer).rose$renderWorldEffects();
+   // A synthetic lambda name is not stable across Loom remapping. Wrap the
+   // registered main pass instead: effects now render after translucent terrain,
+   // but still before particles/weather and exactly once per world frame.
+   @ModifyArg(method = "addMainPass", at = @At(value = "INVOKE",
+      target = "Lcom/mojang/blaze3d/framegraph/FramePass;executes(Ljava/lang/Runnable;)V"), index = 0)
+   private Runnable rose$worldEffectsAfterMainPass(Runnable mainPass) {
+      return () -> {
+         mainPass.run();
+         ((WorldEffectsRendererAccess)Minecraft.getInstance().gameRenderer).rose$renderWorldEffects();
+      };
    }
 
    @ModifyExpressionValue(

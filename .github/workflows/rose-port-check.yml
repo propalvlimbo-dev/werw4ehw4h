@@ -47,6 +47,17 @@ jobs:
             # Java compilation now passes; verify resource processing and Loom's
             # remapped distribution instead of treating compileJava as a jar.
             gradle -p rose-client :rose-1.21.11:compileLayerAdapter :rose-1.21.11:build --info --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
+            # Maven Central occasionally rate-limits cold Loom dependency
+            # resolution. Retry that transient response once, not Java errors.
+            if [ "$?" -ne 0 ]; then
+              if grep -Eq 'Received status code 429|HTTP 429|Too Many Requests' "$RUNNER_TEMP/rose-build.log"; then
+                echo 'Maven returned 429; retrying the same build after a short pause.' >> "$RUNNER_TEMP/rose-build.log"
+                sleep 45
+                gradle -p rose-client :rose-1.21.11:compileLayerAdapter :rose-1.21.11:build --info --no-daemon --console=plain >> "$RUNNER_TEMP/rose-build.log" 2>&1
+              else
+                false
+              fi
+            fi
           else
             gradle -p rose-client :rose-${{ matrix.version }}:compileLayerAdapter :rose-${{ matrix.version }}:processResources :rose-${{ matrix.version }}:compileJava --no-daemon --console=plain > "$RUNNER_TEMP/rose-build.log" 2>&1
           fi

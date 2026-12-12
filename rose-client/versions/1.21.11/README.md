@@ -77,8 +77,10 @@ immediate RenderType.draw buffers and per-draw state through a versioned
 adapter. WorldGeometryBuffer queues BufferBuilder meshes in draw order instead
 of relying on the removed StagedVertexBuffer. These hooks need mixin and game
 verification; the missing HDR format uses the documented LDR fallback. The late-debug pass
-now backs up main depth before its gizmo clear and restores it afterwards;
-its lambda target still requires build and in-game validation. HUD hooks now
+now backs up and restores main depth around the whole pass using a stable
+frame-graph callback (an extra depth copy each frame). World effects similarly
+run after the main pass rather than before translucent water. Both fallbacks
+need build, performance and in-game visual validation. HUD hooks now
 target Gui's direct render methods, including hotbar/crosshair events, overlay
 suppression, scoreboard text protection and selected-slot override. The GUI
 calls and mixin targets require compilation and in-game verification. HUD-before-screen
