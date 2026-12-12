@@ -34,9 +34,9 @@ public class ClientInitializer implements ClientModInitializer {
                   throw new IllegalStateException("Could not dismiss smoke-run onboarding screen", exception);
                }
             }
-            // An onboarding screen is not the title menu; only signal after
-            // the actual title has had twenty client ticks.
-            if (client.level == null && screen != null && screen.getClass().getSimpleName().equals("TitleScreen")
+            // Onboarding and Rose's WelcomeScreen are not the playable menu.
+            // Wait for Rose's actual MainMenuScreen to render and tick.
+            if (client.level == null && screenName.equals("sg.gui.manager.now.MainMenuScreen")
                && menuTicks.incrementAndGet() == 20) {
                System.out.println("ROSE_SMOKE_CLIENT_MENU_READY");
                if ("1".equals(System.getenv("ROSE_SMOKE_WORLD"))) {
