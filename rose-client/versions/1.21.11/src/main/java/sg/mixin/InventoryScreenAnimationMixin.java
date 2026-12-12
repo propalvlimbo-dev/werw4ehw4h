@@ -83,7 +83,7 @@ public abstract class InventoryScreenAnimationMixin extends AbstractContainerScr
 
             this.minecraft
                .gameMode
-               .handleClickType(this.menu.containerId, var4.index, var4.getItem().getCount() > 1 ? 1 : 0, ClickType.THROW, this.minecraft.player);
+               .handleInventoryMouseClick(this.menu.containerId, var4.index, var4.getItem().getCount() > 1 ? 1 : 0, ClickType.THROW, this.minecraft.player);
             var2 = true;
          }
 
