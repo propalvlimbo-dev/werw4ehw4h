@@ -242,6 +242,7 @@ tasks.register('adaptMinecraftSources', Sync) {
                                 .replace('submitNameDisplay(', 'submitNameTag(')
                                 .replace('submitHandsWithItems', 'renderHandsWithItems')
                                 .replace('submitArmWithItem', 'renderArmWithItem')
+                                .replace('updateFluidInteraction()Z', 'updateInWaterStateAndDoFluidPushing()Z')
                                 .replaceAll(/\bGuiGraphicsExtractor\b/, 'GuiGraphics')
                                 .replaceAll(/\bEntityTypes\b/, 'EntityType')
                                 .replaceAll(/\bBlockEntityTypes\b/, 'BlockEntityType')
