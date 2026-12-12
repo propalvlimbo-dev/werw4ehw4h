@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import sg.client.RoseClient;
 
 public class ClientInitializer implements ClientModInitializer {
@@ -18,8 +19,13 @@ public class ClientInitializer implements ClientModInitializer {
          AtomicInteger menuTicks = new AtomicInteger();
          AtomicInteger worldTicks = new AtomicInteger();
          AtomicBoolean dismissedOnboarding = new AtomicBoolean();
+         AtomicReference<String> lastScreen = new AtomicReference<>();
          ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Object screen = client.gui.screen();
+            String screenName = screen == null ? "null" : screen.getClass().getName();
+            if (!screenName.equals(lastScreen.getAndSet(screenName))) {
+               System.out.println("ROSE_SMOKE_SCREEN: " + screenName);
+            }
             if (screen != null && screen.getClass().getSimpleName().equals("AccessibilityOnboardingScreen")
                && dismissedOnboarding.compareAndSet(false, true)) {
                try {
