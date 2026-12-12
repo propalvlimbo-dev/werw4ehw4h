@@ -68,7 +68,7 @@ public final class EntityEspOutlineRenderTypes {
       RenderType cached = REPLACEMENTS.get(original);
       if (cached != null) return cached;
       RenderSetup setup = ((RenderTypeAccessor)original).getRenderSetup();
-      Object binding = ((RenderSetupAccessor)(Object)setup).getTextures().get("Sampler0");
+      Object binding = ((RenderSetupAccessor)(Object)setup).rose$getTextureBindings().get("Sampler0");
       Identifier texture = binding == null ? null : ((RenderSetupTextureBindingAccessor)binding).rose$location();
       RenderType replacement = texture == null ? original : OUTLINE_TYPES.apply(texture);
       if (REPLACEMENTS.size() >= 1024) REPLACEMENTS.clear();

@@ -8,5 +8,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(RenderSetup.class)
 public interface RenderSetupAccessor {
    @Accessor("textures")
-   Map<String, Object> getTextures();
+   Map<String, Object> rose$getTextureBindings();
 }
