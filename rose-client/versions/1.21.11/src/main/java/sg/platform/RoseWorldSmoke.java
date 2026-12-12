@@ -1,6 +1,7 @@
 package sg.platform;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -12,6 +13,11 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 /** Open a throwaway flat world in the isolated CI client run, never in normal use. */
 public final class RoseWorldSmoke {
    private RoseWorldSmoke() {
+   }
+
+   public static void capture(Minecraft client) {
+      Screenshot.grab(client.gameDirectory, client.getMainRenderTarget(),
+         message -> System.out.println("ROSE_SMOKE_NATIVE_SCREENSHOT: " + message.getString()));
    }
 
    public static void open(Minecraft client) {

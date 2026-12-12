@@ -53,8 +53,16 @@ public class ClientInitializer implements ClientModInitializer {
                   }
                }
             }
-            if (client.level != null && worldTicks.incrementAndGet() == 100) {
+            if (client.level != null && client.player != null && worldTicks.incrementAndGet() == 100) {
                System.out.println("ROSE_SMOKE_CLIENT_WORLD_READY");
+               try {
+                  Class.forName("sg.platform.RoseWorldSmoke")
+                     .getMethod("capture", net.minecraft.client.Minecraft.class).invoke(null, client);
+               } catch (ReflectiveOperationException exception) {
+                  Throwable cause = exception instanceof java.lang.reflect.InvocationTargetException invocation
+                     ? invocation.getCause() : exception;
+                  System.out.println("ROSE_SMOKE_SCREENSHOT_FAILURE: " + cause);
+               }
             }
          });
       }

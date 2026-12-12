@@ -34,7 +34,7 @@ jobs:
         with:
           gradle-version: '9.2.0'
       - name: Install narrator native library for the Linux runner
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends flite1-dev imagemagick xdotool x11-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends flite1-dev imagemagick
       - name: Start ${{ matrix.version }} through title screen
         shell: bash
         env:
@@ -53,9 +53,8 @@ jobs:
             echo 'xvfb-run is not installed on this runner' | tee -a "$log"
             exit 1
           fi
-          # The JVM and Gradle stay alive at the menu. Stop them only after
-          # Rose prints its CI-only marker from twenty client ticks, then
-          # observe another thirty seconds for delayed mixin/render failures.
+          # Require a real loaded world, a nonblank framebuffer screenshot and
+          # thirty seconds without delayed mixin/render failures.
           if [ '${{ matrix.version }}' = '26.2' ]; then
             target=':runClient'
           else
@@ -66,33 +65,25 @@ jobs:
             timeout --signal=TERM --kill-after=10s 480s \
               xvfb-run -n 82 -s '-screen 0 1280x720x24 -ac' \
               gradle -p rose-client "$target" --no-daemon --console=plain > "$log" 2>&1 &
-            local runner=$! ready=0 marker='ROSE_SMOKE_CLIENT_MENU_READY'
-            if [ "$ROSE_SMOKE_WORLD" = 1 ]; then marker='ROSE_SMOKE_CLIENT_WORLD_READY'; fi
+            local runner=$! ready=0 marker='ROSE_SMOKE_CLIENT_WORLD_READY'
             for ((i=0; i<150; i++)); do
               if grep -q "$marker" "$log"; then
                 sleep 30
-                # Preserve the actual rendered screen for manual visual review.
-                # A menu/world tick marker alone cannot establish visual parity.
-                if kill -0 "$runner" 2>/dev/null; then
-                  echo 'X11 windows:' >> "$GITHUB_STEP_SUMMARY"
-                  env DISPLAY=:82 xwininfo -root -tree >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
-                  window=$(env DISPLAY=:82 xdotool search --onlyvisible --name 'Minecraft|Rose' 2>/dev/null | tail -n 1)
-                  if [ -n "$window" ]; then
-                    timeout 15s env DISPLAY=:82 import -silent -window "$window" "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" || true
-                  fi
-                  if [ -s "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" ]; then
-                    colors=$(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png")
-                    echo "Rendered window colors: $colors" >> "$GITHUB_STEP_SUMMARY"
-                    if [ "$colors" -gt 4 ]; then
-                      echo "::notice title=Rose screenshot::${{ matrix.version }} window captured: $colors distinct colors"
-                    else
-                      echo "::warning title=Rose screenshot::${{ matrix.version }} window capture is blank: $colors colors"
-                    fi
-                  else
-                    echo "::warning title=Rose screenshot::${{ matrix.version }} game window capture was unavailable; $(env DISPLAY=:82 xwininfo -root -tree | tail -n 5 | tr '\n' ' ')"
-                  fi
+                screenshot_dir='rose-client/run/screenshots'
+                if [ '${{ matrix.version }}' = '1.21.11' ]; then
+                  screenshot_dir='rose-client/versions/1.21.11/run/screenshots'
                 fi
-                if kill -0 "$runner" 2>/dev/null && \
+                screenshot=$(find "$screenshot_dir" -maxdepth 1 -name '*.png' -type f -print -quit 2>/dev/null)
+                screenshot_ok=0
+                if [ -n "$screenshot" ]; then
+                  cp "$screenshot" "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png"
+                  colors=$(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png")
+                  if [ "$colors" -gt 4 ]; then screenshot_ok=1; fi
+                  echo "::notice title=Rose framebuffer::${{ matrix.version }} native capture: $colors distinct colors"
+                else
+                  echo "::warning title=Rose framebuffer::${{ matrix.version }} game framebuffer screenshot unavailable"
+                fi
+                if [ "$screenshot_ok" -eq 1 ] && kill -0 "$runner" 2>/dev/null && \
                   ! grep -Eq 'MixinApplyError|MixinTransformerError|Reported exception thrown|Unreported exception thrown|BUILD FAILED|^[[:space:]]*Caused by: ' "$log"; then
                   ready=1
                 fi
@@ -132,10 +123,10 @@ jobs:
           excerpt = excerpt.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
           print('::error title=Rose startup diagnostics::' + excerpt)
           PY
-            echo '::error title=Rose ${{ matrix.version }} startup::Client did not reach the requested menu/world marker and remain alive for thirty seconds; inspect rose-client-smoke.log and the step summary.'
+            echo '::error title=Rose ${{ matrix.version }} startup::Client did not reach a loaded world with a nonblank native screenshot and remain alive for thirty seconds; inspect rose-client-smoke.log and the step summary.'
             exit 1
           fi
-          echo 'Rose ${{ matrix.version }} reached the requested screen/world and remained alive for thirty seconds.'
+          echo 'Rose ${{ matrix.version }} reached a loaded world with a nonblank framebuffer capture and remained alive for thirty seconds.'
       - name: Retain startup diagnostics
         if: always()
         uses: actions/upload-artifact@v4
