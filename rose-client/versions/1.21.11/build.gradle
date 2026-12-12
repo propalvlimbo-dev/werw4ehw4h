@@ -61,6 +61,7 @@ tasks.register('adaptMinecraftSources', Sync) {
             'sg/mixin/LoadingOverlayCustomizationMixin.java',
             'sg/mixin/CameraPerspectiveHmiMixin.java',
             'sg/mixin/ClientLevelWeatherSuppressionMixin.java',
+            'sg/mixin/BlockEntityRenderDispatcherDistanceMixin.java',
             'sg/mixinbridge/HmiBlockItemRenderer.java',
             'sg/ec/ClientTextureLookup.java',
             'sg/modules/impl/init/UnhookDisplayState.java',
