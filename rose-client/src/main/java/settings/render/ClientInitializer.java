@@ -53,7 +53,8 @@ public class ClientInitializer implements ClientModInitializer {
                   }
                }
             }
-            if (client.level != null && client.player != null && worldTicks.incrementAndGet() == 100) {
+            if (client.level != null && client.player != null && client.gui.screen() == null
+               && worldTicks.incrementAndGet() == 100) {
                System.out.println("ROSE_SMOKE_CLIENT_WORLD_READY");
                try {
                   Class.forName("sg.platform.RoseWorldSmoke")

@@ -36,13 +36,14 @@ invoke either older target. Generated old-version Java sources live under the
 respective build directories; the shared 26.2 source tree remains unchanged.
 
 **Release status:** 26.2 and 1.21.11 build and pass the graphical startup
-smoke test in CI. At commit `21a202b`, both reached Rose's actual main menu
+smoke test in CI. At commit `6b2645b`, both reached Rose's actual main menu
 (after dismissing accessibility onboarding) and ran an integrated world for
 100 client ticks: a fresh vanilla world on 26.2 and a flat world on 1.21.11.
-Both stayed alive for another 30 seconds. CI attempts a rendered-screen
-PNG for review in its startup-log artifacts; inspect the screenshot notice to
-confirm capture. This exercises mixin application
-and basic in-world rendering, but does **not** verify visual fidelity, controls,
+Both stayed alive for another 30 seconds. Minecraft's own framebuffer capture
+produced nonblank in-world PNGs (14,658 and 8,187 distinct colors,
+respectively), retained in the CI startup-log artifacts for visual review.
+This exercises mixin application and basic in-world rendering, but does **not**
+verify visual fidelity, controls,
 all Rose modules, other render paths, or production performance. 1.21.11 uses
 LDR rendering fallbacks, so it is **not** feature/visual parity with 26.2.
 The 1.21.4 target still fails Java compilation on older Minecraft rendering APIs.

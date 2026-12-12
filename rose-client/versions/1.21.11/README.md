@@ -96,11 +96,12 @@ original texture view after blitting. Invalid and GPU-oversized preview
 rectangles are discarded before texture allocation. PiP projection, mixin injection points,
 and visual bounds still require game validation.
 The full Loom build, including the corrected access widener and remapped JAR,
-passes CI. The graphical smoke test at commit `21a202b` reached Rose's main
+passes CI. The graphical smoke test at commit `6b2645b` reached Rose's main
 menu, created an integrated flat world, ticked the loaded client 100 times,
-and kept it alive for 30 further seconds under Xvfb/llvmpipe. CI attempts
-to retain a screenshot artifact for manual review (check its capture notice). This validates only the
-executed startup/world paths, not visual fidelity or module behavior. The
+and kept it alive for 30 further seconds under Xvfb/llvmpipe. A native
+Minecraft framebuffer screenshot with 8,187 distinct colors is retained as a
+CI artifact for manual review. This validates the executed startup/world paths
+and a nonblank render, not visual fidelity or module behavior. The
 remaining `Cannot remap modifiers` warning has no matching project mixin
 accessor and needs investigation. The 1.21.11 camera fallback preserves
 scripted offsets but does not restore 26.2 shoulder and perspective-transition
