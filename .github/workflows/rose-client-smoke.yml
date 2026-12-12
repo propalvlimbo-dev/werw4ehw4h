@@ -34,7 +34,7 @@ jobs:
         with:
           gradle-version: '9.2.0'
       - name: Install narrator native library for the Linux runner
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends flite1-dev imagemagick
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends flite1-dev imagemagick xdotool x11-utils
       - name: Start ${{ matrix.version }} through title screen
         shell: bash
         env:
@@ -74,13 +74,22 @@ jobs:
                 # Preserve the actual rendered screen for manual visual review.
                 # A menu/world tick marker alone cannot establish visual parity.
                 if kill -0 "$runner" 2>/dev/null; then
-                  timeout 15s env DISPLAY=:82 import -silent -window root "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" || true
+                  echo 'X11 windows:' >> "$GITHUB_STEP_SUMMARY"
+                  env DISPLAY=:82 xwininfo -root -tree >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+                  window=$(env DISPLAY=:82 xdotool search --onlyvisible --name 'Minecraft|Rose' 2>/dev/null | tail -n 1)
+                  if [ -n "$window" ]; then
+                    timeout 15s env DISPLAY=:82 import -silent -window "$window" "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" || true
+                  fi
                   if [ -s "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" ]; then
                     colors=$(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png")
-                    echo "Rendered screen colors: $colors" >> "$GITHUB_STEP_SUMMARY"
-                    echo "::notice title=Rose screenshot::${{ matrix.version }} captured: $colors distinct colors"
+                    echo "Rendered window colors: $colors" >> "$GITHUB_STEP_SUMMARY"
+                    if [ "$colors" -gt 4 ]; then
+                      echo "::notice title=Rose screenshot::${{ matrix.version }} window captured: $colors distinct colors"
+                    else
+                      echo "::warning title=Rose screenshot::${{ matrix.version }} window capture is blank: $colors colors"
+                    fi
                   else
-                    echo "::warning title=Rose screenshot::${{ matrix.version }} screen capture was unavailable"
+                    echo "::warning title=Rose screenshot::${{ matrix.version }} game window capture was unavailable; $(env DISPLAY=:82 xwininfo -root -tree | tail -n 5 | tr '\n' ' ')"
                   fi
                 fi
                 if kill -0 "$runner" 2>/dev/null && \
