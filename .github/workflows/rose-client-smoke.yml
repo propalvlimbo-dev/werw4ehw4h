@@ -64,7 +64,7 @@ jobs:
           attempt_startup() {
             : > "$log"
             timeout --signal=TERM --kill-after=10s 480s \
-              xvfb-run -n 82 -s '-screen 0 1280x720x24' \
+              xvfb-run -n 82 -s '-screen 0 1280x720x24 -ac' \
               gradle -p rose-client "$target" --no-daemon --console=plain > "$log" 2>&1 &
             local runner=$! ready=0 marker='ROSE_SMOKE_CLIENT_MENU_READY'
             if [ "$ROSE_SMOKE_WORLD" = 1 ]; then marker='ROSE_SMOKE_CLIENT_WORLD_READY'; fi
@@ -76,7 +76,11 @@ jobs:
                 if kill -0 "$runner" 2>/dev/null; then
                   timeout 15s env DISPLAY=:82 import -silent -window root "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" || true
                   if [ -s "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png" ]; then
-                    echo "Rendered screen colors: $(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png")" >> "$GITHUB_STEP_SUMMARY"
+                    colors=$(identify -format %k "$RUNNER_TEMP/rose-${{ matrix.version }}-smoke.png")
+                    echo "Rendered screen colors: $colors" >> "$GITHUB_STEP_SUMMARY"
+                    echo "::notice title=Rose screenshot::${{ matrix.version }} captured: $colors distinct colors"
+                  else
+                    echo "::warning title=Rose screenshot::${{ matrix.version }} screen capture was unavailable"
                   fi
                 fi
                 if kill -0 "$runner" 2>/dev/null && \
